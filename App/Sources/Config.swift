@@ -23,13 +23,14 @@ struct Config: Codable {
         var arbeitnow = true; var remotive = false; var companies: [Company] = Config.starterCompanies
         var generic_platforms_only = true; var gradireland = true
         var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
+        var packs: [String] = ["big-tech", "ai-companies", "fintech-banking"]   // ready-made company lists
         init() {}
         // Missing keys fall back one by one, so a partial file never resets the whole section.
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Sources()
             func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
             arbeitnow = v(.arbeitnow, z.arbeitnow); remotive = v(.remotive, z.remotive); companies = v(.companies, z.companies)
             generic_platforms_only = v(.generic_platforms_only, z.generic_platforms_only); gradireland = v(.gradireland, z.gradireland)
-            linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
+            packs = v(.packs, z.packs); linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
     }
     struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20
         init() {}
@@ -167,4 +168,23 @@ func shell(_ cmd: String, in dir: String? = nil, wait: Bool = true) -> String {
 
 func today() -> String {
     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date())
+}
+
+
+/// Ready-made company lists bundled with Scout (Engine/packs.json), each board checked live when the list was built.
+struct CompanyPack: Codable, Identifiable { var id: String; var title: String; var companies: [Company] }
+enum Packs {
+    static let all: [CompanyPack] = {
+        let path = (Bundle.main.resourcePath ?? "") + "/Engine/packs.json"
+        struct File: Codable { var packs: [CompanyPack] }
+        return FileManager.default.contents(atPath: path).flatMap { try? JSONDecoder().decode(File.self, from: $0).packs } ?? []
+    }()
+    /// Your own companies plus every company in the packs you ticked, without duplicates.
+    static func companies(_ c: Config) -> [Company] {
+        var seen = Set<String>(), out: [Company] = []
+        for co in c.sources.companies + all.filter({ c.sources.packs.contains($0.id) }).flatMap(\.companies) where !co.board.isEmpty {
+            if seen.insert(co.ats + ":" + co.board.lowercased()).inserted { out.append(co) }
+        }
+        return out
+    }
 }

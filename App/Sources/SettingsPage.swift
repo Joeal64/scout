@@ -94,7 +94,8 @@ struct SettingsForm: View {
             Card(title: "Sources", icon: "network") {
                 Toggle("Arbeitnow (Europe-wide job board)", isOn: $model.c.sources.arbeitnow)
                 Toggle("Remotive (remote software jobs)", isOn: $model.c.sources.remotive)
-                CompaniesEditor(companies: $model.c.sources.companies)
+                PackPicker(selected: $model.c.sources.packs)
+                DisclosureGroup("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
                 if !model.c.usesWorkspace {
                     Divider()
                     Toggle("LinkedIn (slower, can be rate-limited)", isOn: $model.c.sources.linkedin)
@@ -190,3 +191,27 @@ struct SettingsPage: View {
 }
 
 extension Notification.Name { static let scoutRunSetup = Notification.Name("ScoutRunSetup") }
+
+
+/// Tick ready-made company lists instead of typing board ids.
+struct PackPicker: View {
+    @Binding var selected: [String]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Company lists").font(.system(size: 12, weight: .semibold))
+            Text("Scout checks every company's own job board in the lists you tick. Each board was checked to be live when the list was made.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            ForEach(Packs.all) { pack in
+                Toggle(isOn: Binding(get: { selected.contains(pack.id) },
+                                     set: { on in if on { selected.append(pack.id) } else { selected.removeAll { $0 == pack.id } } })) {
+                    HStack {
+                        Text(pack.title)
+                        Text("\(pack.companies.count) companies").font(.caption).foregroundStyle(.secondary)
+                    }
+                }.help(pack.companies.prefix(12).map(\.name).joined(separator: ", ") + (pack.companies.count > 12 ? "…" : ""))
+            }
+            let total = Set(Packs.all.filter { selected.contains($0.id) }.flatMap { $0.companies.map { $0.ats + $0.board } }).count
+            Text("\(total) companies selected. More companies make the scan take longer (about 1 second each).").font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}

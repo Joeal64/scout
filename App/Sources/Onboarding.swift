@@ -53,6 +53,7 @@ struct OnboardingView: View {
                     Picker("Posted within", selection: $s.c.posted_within_days) {
                         Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
                     }
+                    PackPicker(selected: $s.c.sources.packs)
                     Toggle("Also check LinkedIn (slower)", isOn: $s.c.sources.linkedin)
                     if s.c.sources.linkedin {
                         Text("No LinkedIn login is needed: Scout reads LinkedIn's public job pages. It waits between pages, so scans take a few minutes, and LinkedIn often rate-limits, so timeouts are likely. LinkedIn's terms don't allow automated access, so use this at your own risk.")

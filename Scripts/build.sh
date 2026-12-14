@@ -20,6 +20,7 @@ rm "$work/Scout-arm64" "$work/Scout-x86_64"
 cp App/Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 
 cp Engine/run.sh "$app/Contents/Resources/Engine/run.sh"
+cp Engine/packs.json "$app/Contents/Resources/Engine/packs.json"
 chmod +x "$app/Contents/Resources/Engine/run.sh"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

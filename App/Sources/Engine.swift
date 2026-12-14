@@ -270,7 +270,7 @@ enum ScanEngine {
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
         if c.sources.linkedin && !c.usesWorkspace { plan.append(("LinkedIn", { try linkedin(c) })) }
-        for co in c.sources.companies where !co.board.isEmpty { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
+        for co in Packs.companies(c) { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
         let total = plan.count + 1
         func progress(_ done: Int, _ phase: String, finished: Bool = false) {
             write(["percent": finished ? 100 : done * 100 / max(total, 1), "phase": finished ? "done" : phase, "done": done, "total": total,
@@ -281,7 +281,7 @@ enum ScanEngine {
         for (i, (label, fetch)) in plan.enumerated() {
             progress(i, "checking \(label)")
             do { postings += try fetch() } catch { errors.append("\(label): \(error.localizedDescription)") }
-            Thread.sleep(forTimeInterval: 1)
+            Thread.sleep(forTimeInterval: label == "LinkedIn" ? 0 : 0.4)
         }
 
         // Group duplicate listings and keep the employer's own link; remember where else it was listed.

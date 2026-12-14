@@ -1,0 +1,1048 @@
+{
+ "version": 1,
+ "checked": "2026-12-14",
+ "packs": [
+  {
+   "id": "big-tech",
+   "title": "Big tech",
+   "companies": [
+    {
+     "name": "Affirm",
+     "ats": "greenhouse",
+     "id": "affirm"
+    },
+    {
+     "name": "Airbnb",
+     "ats": "greenhouse",
+     "id": "airbnb"
+    },
+    {
+     "name": "Airtable",
+     "ats": "greenhouse",
+     "id": "airtable"
+    },
+    {
+     "name": "Asana",
+     "ats": "greenhouse",
+     "id": "asana"
+    },
+    {
+     "name": "Cloudflare",
+     "ats": "greenhouse",
+     "id": "cloudflare"
+    },
+    {
+     "name": "Coinbase",
+     "ats": "greenhouse",
+     "id": "coinbase"
+    },
+    {
+     "name": "Databricks",
+     "ats": "greenhouse",
+     "id": "databricks"
+    },
+    {
+     "name": "Datadog",
+     "ats": "greenhouse",
+     "id": "datadog"
+    },
+    {
+     "name": "Discord",
+     "ats": "greenhouse",
+     "id": "discord"
+    },
+    {
+     "name": "Dropbox",
+     "ats": "greenhouse",
+     "id": "dropbox"
+    },
+    {
+     "name": "Duolingo",
+     "ats": "greenhouse",
+     "id": "duolingo"
+    },
+    {
+     "name": "Elastic",
+     "ats": "greenhouse",
+     "id": "elastic"
+    },
+    {
+     "name": "Figma",
+     "ats": "greenhouse",
+     "id": "figma"
+    },
+    {
+     "name": "Fin",
+     "ats": "greenhouse",
+     "id": "intercom"
+    },
+    {
+     "name": "Fivetran ",
+     "ats": "greenhouse",
+     "id": "fivetran"
+    },
+    {
+     "name": "GitLab",
+     "ats": "greenhouse",
+     "id": "gitlab"
+    },
+    {
+     "name": "Instacart",
+     "ats": "greenhouse",
+     "id": "instacart"
+    },
+    {
+     "name": "Lyft",
+     "ats": "greenhouse",
+     "id": "lyft"
+    },
+    {
+     "name": "MongoDB",
+     "ats": "greenhouse",
+     "id": "mongodb"
+    },
+    {
+     "name": "New Relic",
+     "ats": "greenhouse",
+     "id": "newrelic"
+    },
+    {
+     "name": "Okta",
+     "ats": "greenhouse",
+     "id": "okta"
+    },
+    {
+     "name": "PagerDuty",
+     "ats": "greenhouse",
+     "id": "pagerduty"
+    },
+    {
+     "name": "Palantir",
+     "ats": "lever",
+     "id": "palantir"
+    },
+    {
+     "name": "Pinterest",
+     "ats": "greenhouse",
+     "id": "pinterest"
+    },
+    {
+     "name": "Reddit",
+     "ats": "greenhouse",
+     "id": "reddit"
+    },
+    {
+     "name": "Robinhood",
+     "ats": "greenhouse",
+     "id": "robinhood"
+    },
+    {
+     "name": "Roblox",
+     "ats": "greenhouse",
+     "id": "roblox"
+    },
+    {
+     "name": "Samsara",
+     "ats": "greenhouse",
+     "id": "samsara"
+    },
+    {
+     "name": "Squarespace",
+     "ats": "greenhouse",
+     "id": "squarespace"
+    },
+    {
+     "name": "Stripe",
+     "ats": "greenhouse",
+     "id": "stripe"
+    },
+    {
+     "name": "Toast",
+     "ats": "greenhouse",
+     "id": "toast"
+    },
+    {
+     "name": "Twilio",
+     "ats": "greenhouse",
+     "id": "twilio"
+    },
+    {
+     "name": "Twitch",
+     "ats": "greenhouse",
+     "id": "twitch"
+    },
+    {
+     "name": "Vercel",
+     "ats": "greenhouse",
+     "id": "vercel"
+    },
+    {
+     "name": "Yext",
+     "ats": "greenhouse",
+     "id": "yext"
+    },
+    {
+     "name": "Zscaler",
+     "ats": "greenhouse",
+     "id": "zscaler"
+    }
+   ]
+  },
+  {
+   "id": "ai-companies",
+   "title": "AI companies",
+   "companies": [
+    {
+     "name": "Anthropic",
+     "ats": "greenhouse",
+     "id": "anthropic"
+    },
+    {
+     "name": "Baseten",
+     "ats": "ashby",
+     "id": "baseten"
+    },
+    {
+     "name": "Cohere",
+     "ats": "ashby",
+     "id": "cohere"
+    },
+    {
+     "name": "Dataiku",
+     "ats": "greenhouse",
+     "id": "dataiku"
+    },
+    {
+     "name": "Decagon",
+     "ats": "ashby",
+     "id": "decagon"
+    },
+    {
+     "name": "Elevenlabs",
+     "ats": "ashby",
+     "id": "elevenlabs"
+    },
+    {
+     "name": "Graphcore",
+     "ats": "greenhouse",
+     "id": "graphcore"
+    },
+    {
+     "name": "Harvey",
+     "ats": "ashby",
+     "id": "harvey"
+    },
+    {
+     "name": "Langchain",
+     "ats": "ashby",
+     "id": "langchain"
+    },
+    {
+     "name": "Lovable",
+     "ats": "ashby",
+     "id": "lovable"
+    },
+    {
+     "name": "Modal",
+     "ats": "ashby",
+     "id": "modal"
+    },
+    {
+     "name": "N8N",
+     "ats": "ashby",
+     "id": "n8n"
+    },
+    {
+     "name": "Openai",
+     "ats": "ashby",
+     "id": "openai"
+    },
+    {
+     "name": "Perplexity",
+     "ats": "ashby",
+     "id": "perplexity"
+    },
+    {
+     "name": "Pinecone",
+     "ats": "ashby",
+     "id": "pinecone"
+    },
+    {
+     "name": "Poolside",
+     "ats": "ashby",
+     "id": "poolside"
+    },
+    {
+     "name": "Replit",
+     "ats": "ashby",
+     "id": "replit"
+    },
+    {
+     "name": "Runway",
+     "ats": "ashby",
+     "id": "runway"
+    },
+    {
+     "name": "Scale AI",
+     "ats": "greenhouse",
+     "id": "scaleai"
+    },
+    {
+     "name": "Sierra",
+     "ats": "ashby",
+     "id": "sierra"
+    },
+    {
+     "name": "Stability AI",
+     "ats": "greenhouse",
+     "id": "stabilityai"
+    },
+    {
+     "name": "Synthesia",
+     "ats": "ashby",
+     "id": "synthesia"
+    },
+    {
+     "name": "Writer",
+     "ats": "ashby",
+     "id": "writer"
+    }
+   ]
+  },
+  {
+   "id": "fintech-banking",
+   "title": "Fintech and banking",
+   "companies": [
+    {
+     "name": "Adyen",
+     "ats": "greenhouse",
+     "id": "adyen"
+    },
+    {
+     "name": "Bitpanda",
+     "ats": "greenhouse",
+     "id": "bitpanda"
+    },
+    {
+     "name": "Brex",
+     "ats": "greenhouse",
+     "id": "brex"
+    },
+    {
+     "name": "Carta",
+     "ats": "greenhouse",
+     "id": "carta"
+    },
+    {
+     "name": "Chime Financial, Inc",
+     "ats": "greenhouse",
+     "id": "chime"
+    },
+    {
+     "name": "Fireblocks",
+     "ats": "greenhouse",
+     "id": "fireblocks"
+    },
+    {
+     "name": "GoCardless",
+     "ats": "greenhouse",
+     "id": "gocardless"
+    },
+    {
+     "name": "Kraken",
+     "ats": "ashby",
+     "id": "kraken.com"
+    },
+    {
+     "name": "Mercury",
+     "ats": "greenhouse",
+     "id": "mercury"
+    },
+    {
+     "name": "Monzo",
+     "ats": "greenhouse",
+     "id": "monzo"
+    },
+    {
+     "name": "N26",
+     "ats": "greenhouse",
+     "id": "n26"
+    },
+    {
+     "name": "Payoneer",
+     "ats": "greenhouse",
+     "id": "payoneer"
+    },
+    {
+     "name": "RAMP",
+     "ats": "greenhouse",
+     "id": "ramp"
+    },
+    {
+     "name": "Solaris",
+     "ats": "greenhouse",
+     "id": "solarisbank"
+    },
+    {
+     "name": "SumUp",
+     "ats": "greenhouse",
+     "id": "sumup"
+    },
+    {
+     "name": "Wise Worksite Field Sales ",
+     "ats": "greenhouse",
+     "id": "wise"
+    }
+   ]
+  },
+  {
+   "id": "trading-quant",
+   "title": "Trading and quant",
+   "companies": [
+    {
+     "name": "Aquatic Capital Management",
+     "ats": "greenhouse",
+     "id": "aquaticcapitalmanagement"
+    },
+    {
+     "name": "Flow Traders",
+     "ats": "greenhouse",
+     "id": "flowtraders"
+    },
+    {
+     "name": "IMC",
+     "ats": "greenhouse",
+     "id": "imc"
+    },
+    {
+     "name": "Jane Street",
+     "ats": "greenhouse",
+     "id": "janestreet"
+    },
+    {
+     "name": "Jump Trading",
+     "ats": "greenhouse",
+     "id": "jumptrading"
+    },
+    {
+     "name": "Mako",
+     "ats": "greenhouse",
+     "id": "mako"
+    },
+    {
+     "name": "Squarepoint Capital",
+     "ats": "greenhouse",
+     "id": "squarepointcapital"
+    },
+    {
+     "name": "Tower Research Capital",
+     "ats": "greenhouse",
+     "id": "towerresearchcapital"
+    },
+    {
+     "name": "Virtu Financial",
+     "ats": "greenhouse",
+     "id": "virtu"
+    }
+   ]
+  },
+  {
+   "id": "ireland",
+   "title": "Ireland",
+   "companies": [
+    {
+     "name": "Datadog",
+     "ats": "greenhouse",
+     "id": "datadog"
+    },
+    {
+     "name": "Evervault",
+     "ats": "ashby",
+     "id": "evervault"
+    },
+    {
+     "name": "Fin",
+     "ats": "greenhouse",
+     "id": "intercom"
+    },
+    {
+     "name": "Flipdish",
+     "ats": "greenhouse",
+     "id": "flipdish"
+    },
+    {
+     "name": "Nory",
+     "ats": "ashby",
+     "id": "nory"
+    },
+    {
+     "name": "Solidroad",
+     "ats": "ashby",
+     "id": "solidroad"
+    },
+    {
+     "name": "Squarespace",
+     "ats": "greenhouse",
+     "id": "squarespace"
+    },
+    {
+     "name": "Stripe",
+     "ats": "greenhouse",
+     "id": "stripe"
+    },
+    {
+     "name": "Tines",
+     "ats": "greenhouse",
+     "id": "tines"
+    },
+    {
+     "name": "Wayflyer",
+     "ats": "ashby",
+     "id": "wayflyer"
+    }
+   ]
+  },
+  {
+   "id": "uk-europe-startups",
+   "title": "UK and Europe startups",
+   "companies": [
+    {
+     "name": "Alan",
+     "ats": "ashby",
+     "id": "alan"
+    },
+    {
+     "name": "Cabify",
+     "ats": "greenhouse",
+     "id": "cabify"
+    },
+    {
+     "name": "Celonis",
+     "ats": "greenhouse",
+     "id": "celonis"
+    },
+    {
+     "name": "Cleo (US) ",
+     "ats": "greenhouse",
+     "id": "cleo"
+    },
+    {
+     "name": "Contentful",
+     "ats": "greenhouse",
+     "id": "contentful"
+    },
+    {
+     "name": "Deliveroo ",
+     "ats": "greenhouse",
+     "id": "deliveroo"
+    },
+    {
+     "name": "Flix",
+     "ats": "greenhouse",
+     "id": "flix"
+    },
+    {
+     "name": "HelloFresh",
+     "ats": "greenhouse",
+     "id": "hellofresh"
+    },
+    {
+     "name": "Mirakl",
+     "ats": "greenhouse",
+     "id": "mirakl"
+    },
+    {
+     "name": "Ocado Group",
+     "ats": "greenhouse",
+     "id": "ocadogroup"
+    },
+    {
+     "name": "Typeform",
+     "ats": "greenhouse",
+     "id": "typeform"
+    },
+    {
+     "name": "Wolt - English",
+     "ats": "greenhouse",
+     "id": "wolt"
+    }
+   ]
+  },
+  {
+   "id": "more-companies",
+   "title": "More companies",
+   "companies": [
+    {
+     "name": "3Red Partners",
+     "ats": "greenhouse",
+     "id": "3redpartners"
+    },
+    {
+     "name": "Agicap",
+     "ats": "lever",
+     "id": "agicap"
+    },
+    {
+     "name": "Akuna Capital",
+     "ats": "greenhouse",
+     "id": "akunacapital"
+    },
+    {
+     "name": "Algolia",
+     "ats": "greenhouse",
+     "id": "algolia"
+    },
+    {
+     "name": "Allica Bank",
+     "ats": "ashby",
+     "id": "allica-bank"
+    },
+    {
+     "name": "Ankorstore",
+     "ats": "ashby",
+     "id": "ankorstore"
+    },
+    {
+     "name": "Babbel",
+     "ats": "ashby",
+     "id": "babbel"
+    },
+    {
+     "name": "Backmarket",
+     "ats": "ashby",
+     "id": "backmarket"
+    },
+    {
+     "name": "Bird",
+     "ats": "greenhouse",
+     "id": "bird"
+    },
+    {
+     "name": "Bitvavo",
+     "ats": "ashby",
+     "id": "bitvavo"
+    },
+    {
+     "name": "Blablacar",
+     "ats": "lever",
+     "id": "blablacar"
+    },
+    {
+     "name": "Bloomreach",
+     "ats": "greenhouse",
+     "id": "bloomreach"
+    },
+    {
+     "name": "Brevo",
+     "ats": "lever",
+     "id": "brevo"
+    },
+    {
+     "name": "Careers at Tide",
+     "ats": "greenhouse",
+     "id": "tide"
+    },
+    {
+     "name": "Catawiki",
+     "ats": "greenhouse",
+     "id": "catawiki"
+    },
+    {
+     "name": "Collibra",
+     "ats": "greenhouse",
+     "id": "collibra"
+    },
+    {
+     "name": "commercetools",
+     "ats": "greenhouse",
+     "id": "commercetools"
+    },
+    {
+     "name": "Contentsquare",
+     "ats": "lever",
+     "id": "contentsquare"
+    },
+    {
+     "name": "Deepl",
+     "ats": "ashby",
+     "id": "deepl"
+    },
+    {
+     "name": "Deliveroo",
+     "ats": "ashby",
+     "id": "deliveroo"
+    },
+    {
+     "name": "Docebo",
+     "ats": "ashby",
+     "id": "docebo"
+    },
+    {
+     "name": "Doctolib",
+     "ats": "ashby",
+     "id": "doctolib"
+    },
+    {
+     "name": "DRW ",
+     "ats": "greenhouse",
+     "id": "drweng"
+    },
+    {
+     "name": "Enpal",
+     "ats": "ashby",
+     "id": "enpal"
+    },
+    {
+     "name": "Faculty",
+     "ats": "ashby",
+     "id": "faculty"
+    },
+    {
+     "name": "Fastly",
+     "ats": "greenhouse",
+     "id": "fastly"
+    },
+    {
+     "name": "Finn",
+     "ats": "lever",
+     "id": "finn"
+    },
+    {
+     "name": "Five Rings LLC - Careers",
+     "ats": "greenhouse",
+     "id": "fiveringsllc"
+    },
+    {
+     "name": "Form3 - External",
+     "ats": "greenhouse",
+     "id": "form3"
+    },
+    {
+     "name": "Forto",
+     "ats": "ashby",
+     "id": "forto"
+    },
+    {
+     "name": "Freetrade",
+     "ats": "ashby",
+     "id": "freetrade"
+    },
+    {
+     "name": "Frontify",
+     "ats": "ashby",
+     "id": "frontify"
+    },
+    {
+     "name": "General Assembly Remote Jobs ",
+     "ats": "greenhouse",
+     "id": "remote"
+    },
+    {
+     "name": "Helsing",
+     "ats": "greenhouse",
+     "id": "helsing"
+    },
+    {
+     "name": "Hudson River Trading",
+     "ats": "greenhouse",
+     "id": "wehrtyou"
+    },
+    {
+     "name": "Improbable",
+     "ats": "ashby",
+     "id": "improbable"
+    },
+    {
+     "name": "Isar Aerospace SE",
+     "ats": "greenhouse",
+     "id": "isaraerospace"
+    },
+    {
+     "name": "Isomorphic Labs",
+     "ats": "greenhouse",
+     "id": "isomorphiclabs"
+    },
+    {
+     "name": "Jobandtalent",
+     "ats": "lever",
+     "id": "jobandtalent"
+    },
+    {
+     "name": "Krakentech",
+     "ats": "ashby",
+     "id": "krakentech"
+    },
+    {
+     "name": "Lattice",
+     "ats": "greenhouse",
+     "id": "lattice"
+    },
+    {
+     "name": "Ledger",
+     "ats": "ashby",
+     "id": "ledger"
+    },
+    {
+     "name": "Lighthouse",
+     "ats": "greenhouse",
+     "id": "lighthouse"
+    },
+    {
+     "name": "Lightspeed",
+     "ats": "ashby",
+     "id": "lightspeed"
+    },
+    {
+     "name": "Lightspeedhq",
+     "ats": "ashby",
+     "id": "lightspeedhq"
+    },
+    {
+     "name": "Lindus",
+     "ats": "ashby",
+     "id": "lindus"
+    },
+    {
+     "name": "Linear",
+     "ats": "ashby",
+     "id": "linear"
+    },
+    {
+     "name": "Malt",
+     "ats": "lever",
+     "id": "malt"
+    },
+    {
+     "name": "Man Group",
+     "ats": "greenhouse",
+     "id": "mangroup"
+    },
+    {
+     "name": "Marshmallow",
+     "ats": "ashby",
+     "id": "marshmallow"
+    },
+    {
+     "name": "Matillion",
+     "ats": "lever",
+     "id": "matillion"
+    },
+    {
+     "name": "Miro",
+     "ats": "ashby",
+     "id": "miro"
+    },
+    {
+     "name": "Mollie",
+     "ats": "ashby",
+     "id": "mollie"
+    },
+    {
+     "name": "Moonfare",
+     "ats": "greenhouse",
+     "id": "moonfare"
+    },
+    {
+     "name": "Motorway",
+     "ats": "ashby",
+     "id": "motorway"
+    },
+    {
+     "name": "Multiverse",
+     "ats": "ashby",
+     "id": "multiverse"
+    },
+    {
+     "name": "Musixmatch",
+     "ats": "lever",
+     "id": "musixmatch"
+    },
+    {
+     "name": "Nebius",
+     "ats": "greenhouse",
+     "id": "nebius"
+    },
+    {
+     "name": "Notion",
+     "ats": "ashby",
+     "id": "notion"
+    },
+    {
+     "name": "Optiver ",
+     "ats": "greenhouse",
+     "id": "optiverus"
+    },
+    {
+     "name": "Owkin",
+     "ats": "ashby",
+     "id": "owkin"
+    },
+    {
+     "name": "Paddle",
+     "ats": "ashby",
+     "id": "paddle"
+    },
+    {
+     "name": "Parloa",
+     "ats": "ashby",
+     "id": "parloa"
+    },
+    {
+     "name": "Pennylane",
+     "ats": "ashby",
+     "id": "pennylane"
+    },
+    {
+     "name": "Photoroom",
+     "ats": "ashby",
+     "id": "photoroom"
+    },
+    {
+     "name": "PolyAI",
+     "ats": "greenhouse",
+     "id": "polyai"
+    },
+    {
+     "name": "Proton",
+     "ats": "greenhouse",
+     "id": "proton"
+    },
+    {
+     "name": "Qonto",
+     "ats": "ashby",
+     "id": "qonto"
+    },
+    {
+     "name": "Quantexa",
+     "ats": "ashby",
+     "id": "quantexa"
+    },
+    {
+     "name": "Raisin",
+     "ats": "greenhouse",
+     "id": "raisin"
+    },
+    {
+     "name": "Relay",
+     "ats": "ashby",
+     "id": "relay"
+    },
+    {
+     "name": "Resend",
+     "ats": "ashby",
+     "id": "resend"
+    },
+    {
+     "name": "Satispay",
+     "ats": "ashby",
+     "id": "satispay"
+    },
+    {
+     "name": "Scandit",
+     "ats": "greenhouse",
+     "id": "scandit"
+    },
+    {
+     "name": "Schonfeld ",
+     "ats": "greenhouse",
+     "id": "schonfeld"
+    },
+    {
+     "name": "Shift Technology",
+     "ats": "greenhouse",
+     "id": "shifttechnology"
+    },
+    {
+     "name": "Showpad",
+     "ats": "greenhouse",
+     "id": "showpad"
+    },
+    {
+     "name": "Snowflake",
+     "ats": "ashby",
+     "id": "snowflake"
+    },
+    {
+     "name": "Sorare",
+     "ats": "ashby",
+     "id": "sorare"
+    },
+    {
+     "name": "Staffbase",
+     "ats": "greenhouse",
+     "id": "staffbase"
+    },
+    {
+     "name": "Supabase",
+     "ats": "ashby",
+     "id": "supabase"
+    },
+    {
+     "name": "Swile",
+     "ats": "lever",
+     "id": "swile"
+    },
+    {
+     "name": "The Fork",
+     "ats": "greenhouse",
+     "id": "thefork"
+    },
+    {
+     "name": "Thought Machine",
+     "ats": "ashby",
+     "id": "thought-machine"
+    },
+    {
+     "name": "Tractable",
+     "ats": "ashby",
+     "id": "tractable"
+    },
+    {
+     "name": "Tripadvisor",
+     "ats": "greenhouse",
+     "id": "tripadvisor"
+    },
+    {
+     "name": "Vestiairecollective",
+     "ats": "lever",
+     "id": "vestiairecollective"
+    },
+    {
+     "name": "Wallapop",
+     "ats": "greenhouse",
+     "id": "wallapop"
+    },
+    {
+     "name": "Wayve",
+     "ats": "ashby",
+     "id": "wayve"
+    },
+    {
+     "name": "Winton",
+     "ats": "greenhouse",
+     "id": "winton"
+    },
+    {
+     "name": "Workhuman",
+     "ats": "ashby",
+     "id": "workhuman"
+    },
+    {
+     "name": "XTX Markets",
+     "ats": "greenhouse",
+     "id": "xtxmarketstechnologies"
+    },
+    {
+     "name": "Zilch",
+     "ats": "ashby",
+     "id": "zilch"
+    },
+    {
+     "name": "Zopa",
+     "ats": "lever",
+     "id": "zopa"
+    }
+   ]
+  }
+ ]
+}
