@@ -61,7 +61,7 @@ struct SummaryBody: View {
         VStack(alignment: .leading, spacing: 18) {
             if !errs.isEmpty {
                 SectionBlock(title: "Problems", icon: "exclamationmark.triangle.fill") {
-                    ForEach(errs, id: \.self) { Text("• " + $0).font(.system(size: 12)).foregroundColor(.red).fixedSize(horizontal: false, vertical: true) }
+                    ProblemList(lines: errs)
                 }
             }
             let urgent = (s.deadlines ?? []).filter { (daysUntil($0.due) ?? 99) <= 2 }
@@ -129,7 +129,7 @@ struct ErrorPopup: View {
                     Text("Scout").font(.system(size: 11)).foregroundColor(.secondary)
                 }
             }
-            ForEach(lines, id: \.self) { Text("• " + $0).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true) }
+            ScrollView { ProblemList(lines: lines) }.frame(height: 180)
             HStack { Spacer(); Button("OK", action: close).keyboardShortcut(.defaultAction) }
         }
         .padding(18).frame(width: 380)

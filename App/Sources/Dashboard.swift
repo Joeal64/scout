@@ -36,6 +36,11 @@ final class AppModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.refresh() }
     }
 
+    @Published var reportDay = today()
+    func showReport(_ day: String) {
+        reportDay = day
+        page = "report"
+    }
     func reportPath(_ day: String) -> String { RunStore.folder(for: day, config) + "/REPORT.md" }
 }
 
@@ -61,6 +66,7 @@ struct DashboardView: View {
                     Text("Scout").font(.system(size: 15, weight: .bold))
                 }.padding(.bottom, 12)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
+                SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
@@ -76,6 +82,7 @@ struct DashboardView: View {
             Divider()
             Group {
                 switch m.page {
+                case "report": ReportPage(m: m)
                 case "history": HistoryPage(m: m)
                 case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
                 case "about": AboutPage(m: m)
@@ -101,8 +108,7 @@ struct TodayPage: View {
                             Image(systemName: "checkmark.circle.fill").foregroundColor(.green).font(.system(size: 18))
                             Text("Finished · \(s?.roles?.count ?? 0) new role\((s?.roles?.count ?? 0) == 1 ? "" : "s")").font(.system(size: 13, weight: .semibold))
                             Spacer()
-                            Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(today()))) }
-                                .disabled(!FileManager.default.fileExists(atPath: m.reportPath(today())))
+                            Button("Open report") { m.showReport(today()) }
                         }.padding(12).background(Color.green.opacity(0.08)).clipShape(RoundedRectangle(cornerRadius: 12))
                     } else {
                     Card(title: "Current run", icon: "gauge.with.dots.needle.67percent") {
@@ -114,8 +120,7 @@ struct TodayPage: View {
                         if !m.live.detail.isEmpty && m.live.detail != "done" && m.live.detail != m.live.phase { Text(m.live.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary).lineLimit(2) }
                         HStack {
                             if m.live.phase == "idle" { Button("Run today’s scan") { m.startRun() } }
-                            Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(today()))) }
-                                .disabled(!FileManager.default.fileExists(atPath: m.reportPath(today())))
+                            Button("Open report") { m.showReport(today()) }
                             Spacer()
                             Text(m.config.usesWorkspace ? "Workspace mode" : "Built-in engine").font(.system(size: 10)).foregroundColor(.secondary)
                         }
@@ -160,7 +165,7 @@ struct HistoryPage: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(s.headline ?? d).font(.system(size: 14, weight: .bold))
                             HStack {
-                                Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(d))) }
+                                Button("Open report") { m.showReport(d) }
                                 Button("Show folder") { NSWorkspace.shared.open(URL(fileURLWithPath: RunStore.folder(for: d, m.config))) }
                             }
                             SummaryBody(s: s, errs: s.errors ?? [])

@@ -41,6 +41,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Updates.check(m: model)
 
         if model.store.isFirstRun && !CommandLine.arguments.contains("--no-onboarding") { showOnboarding() }
+        if !model.store.isFirstRun && CommandLine.arguments.count == 1 &&
+            NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue != keyAELaunchedAsLogInItem {
+            openMain()
+        }
         if CommandLine.arguments.contains("--settings") { openSettings() }
         if CommandLine.arguments.contains("--main") { openMain() }
         if let i = CommandLine.arguments.firstIndex(of: "--page"), i + 1 < CommandLine.arguments.count {
@@ -103,6 +107,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }), title: "Welcome to Scout")
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if let popup = windows.popup, popup.isVisible, model.store.isFirstRun {
+            popup.makeKeyAndOrderFront(nil)
+        } else { openMain() }
+        return false
+    }
     @objc func openMain() {
         if let w = windows.main { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
         windows.main = windows.show(DashboardView(m: model), title: "Scout", keepMain: true, size: NSSize(width: 860, height: 640))
@@ -118,10 +128,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func checkUpdates() { Updates.check(m: model, manual: true) }
     @objc func showSummary() {
         let c = model.config
-        let s = RunStore.summary(for: today(), c) ?? Summary(date: today(), headline: model.errors.isEmpty ? "No summary yet for today" : "Today's run did not finish properly")
+        let reportDay = today()
+        let s = RunStore.summary(for: reportDay, c) ?? Summary(date: reportDay, headline: model.errors.isEmpty ? "No summary yet for today" : "Today's run did not finish properly")
         windows.popup?.close()
         windows.popup = windows.show(SummaryPopup(s: s, extraErrors: model.errors,
-            openReport: { NSWorkspace.shared.open(URL(fileURLWithPath: self.model.reportPath(today()))) },
+            openReport: { self.windows.popup?.close(); self.model.showReport(reportDay); self.openMain() },
             openApp: { self.windows.popup?.close(); self.model.page = "today"; self.openMain() },
             close: { self.windows.popup?.close() }), title: "Scout summary")
     }
@@ -135,7 +146,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--scan") {
 }
 
 let app = NSApplication.shared
-app.setActivationPolicy(.accessory)
+app.setActivationPolicy(.regular)
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()

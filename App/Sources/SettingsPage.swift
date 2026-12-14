@@ -59,7 +59,7 @@ struct SettingsForm: View {
     var body: some View {
         VStack(spacing: 12) {
             Card(title: "What you're looking for", icon: "target") {
-                TextField("e.g. Entry-level software and AI roles", text: $model.c.profile.looking_for).textFieldStyle(.roundedBorder)
+                SearchBrief(model: model)
                 Picker("Level", selection: $model.c.profile.level) {
                     Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior")
                     Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
@@ -76,7 +76,7 @@ struct SettingsForm: View {
             }
             Card(title: "Roles", icon: "briefcase") {
                 ListField(label: "Level words in the job title (any)", items: $model.c.title_include, hint: "graduate, junior, entry")
-                ListField(label: "Field words in the job title (any)", items: $model.c.field_keywords, hint: "software, data, AI")
+
                 ListField(label: "Skip titles containing", items: $model.c.title_exclude, hint: "senior, manager")
                 Stepper("Skip roles asking for more than \(model.c.max_years_experience) year\(model.c.max_years_experience == 1 ? "" : "s") experience", value: $model.c.max_years_experience, in: 0...15)
                 ListField(label: "Other rules for the AI reviewer", items: $model.c.exclude_rules, hint: "e.g. no roles needing a Master's")
@@ -111,6 +111,7 @@ struct SettingsForm: View {
                 Toggle("Open Scout when you log in", isOn: $model.launchAtLogin)
             }
             Card(title: "AI review (optional)", icon: "sparkles") {
+                SetupSearchButton(model: model)
                 AgentSetup(agents: model.agents, mode: $model.c.ai.mode, quick: $model.c.ai.quick_review)
                 Text("Extra instructions for the reviewer").font(.system(size: 12, weight: .semibold))
                 TextEditor(text: $model.c.extra_instructions).font(.system(size: 12)).frame(height: 60)
@@ -137,7 +138,7 @@ struct SettingsForm: View {
 }
 
 struct SettingsPage: View {
-    @ObservedObject var model: SettingsModel
+    @StateObject var model: SettingsModel
     let onSaved: () -> Void
     var body: some View {
         VStack(spacing: 0) {
