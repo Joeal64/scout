@@ -14,7 +14,7 @@ struct SearchBrief: View {
                     if BriefDraft.terms(draft.titles) != value { draft.titles = value.joined(separator: ", ") }
                 }
                 .onChange(of: draft.titles) { _, value in model.c.field_keywords = BriefDraft.terms(value) }
-            Text("Try “Graduate Software Engineer”. Separate alternatives with commas. Scout matches any phrase in the title. Level filters also apply.")
+            Text("For example “Graduate Software Engineer”. Separate titles with commas.")
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("Describe your ideal role (optional)").font(.headline)
             TextField("I’d like a graduate software role in Dublin, ideally working on backend systems.", text: $model.c.profile.looking_for, axis: .vertical)
@@ -164,7 +164,7 @@ struct BriefEditor: View {
             if options.isEmpty {
                 Text("Install and sign in to Claude Code or Codex to use this option. You can fill in the search manually instead.")
             } else {
-                Text("Send the description and visible CV text to your chosen provider for role ideas and search filters. Account usage may apply. You’ll review the fields before anything changes.").foregroundStyle(.secondary)
+                Text("Sends this to your AI to suggest roles and filters. You’ll see the changes before anything is saved.").foregroundStyle(.secondary)
                 if draft.description.count > 6000 { Text("Shorten the description to 6,000 characters.") }
                 HStack {
                     ForEach(options, id: \.self) { key in
@@ -179,7 +179,7 @@ struct BriefEditor: View {
     @ViewBuilder func suggestions(_ p: SearchProposal) -> some View {
         if let ideas = p.suggestions, !ideas.isEmpty {
             Text("Role ideas based on your CV").font(.headline)
-            Text("Select titles to search for. These are suggestions, not live vacancies. Selected titles replace existing keywords unless you also entered a role.").foregroundStyle(.secondary)
+            Text("Pick the job titles to search for.").foregroundStyle(.secondary)
             ForEach(ideas.indices, id: \.self) { i in
                 let title = ideas[i].title
                 Toggle(title, isOn: Binding(get: { draft.selected.contains(title) }, set: { on in
@@ -192,7 +192,7 @@ struct BriefEditor: View {
     @ViewBuilder func questions(_ p: SearchProposal) -> some View {
         if (p.keywords == nil && p.suggestions == nil) || p.locations == nil || p.level == nil {
             Text("A few details are missing").font(.headline)
-            Text("Leave an answer blank to keep your current setting. Answers stay in Scout during this step.").foregroundStyle(.secondary)
+            Text("Leave any blank to keep what you have.").foregroundStyle(.secondary)
             if p.keywords == nil && p.suggestions == nil {
                 Text("Which job titles should Scout look for?")
                 TextField("Software engineer, developer", text: $draft.role)

@@ -125,8 +125,7 @@ struct AssessmentsPage: View {
 struct ReminderSettings: View {
     @ObservedObject var t = Tracker.shared
     var body: some View {
-        Toggle("Remind me the day before and on the due date while Scout is running",isOn:Binding(get:{t.data.reminders},set:{ value in t.edit { $0.reminders = value } }))
-        Toggle("Skip summaries with no new roles, deadlines or errors",isOn:Binding(get:{t.data.muteEmpty},set:{ value in t.edit { $0.muteEmpty = value } }))
-        Text("These two switches save immediately.").font(.caption).foregroundStyle(.secondary)
+        Toggle("Remind me before deadlines",isOn:Binding(get:{t.data.reminders},set:{ value in t.edit { $0.reminders = value } }))
+        Toggle("Skip summaries when nothing's new",isOn:Binding(get:{t.data.muteEmpty},set:{ value in t.edit { $0.muteEmpty = value } }))
     }
 }

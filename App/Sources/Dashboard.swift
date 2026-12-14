@@ -159,7 +159,7 @@ struct DashboardView: View {
                 case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
                 case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
-                case "ai": AIPage()
+                case "ai": AIPage(m: m)
                 default: TodayPage(m: m)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -296,7 +296,7 @@ struct AboutPage: View {
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
-            Text("No Scout account or analytics. Optional AI services receive shared data.\nMIT licence · © 2026 Joeal Joseph")
+            Text("No account and no tracking.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
             Spacer()
         }.frame(maxWidth: .infinity)

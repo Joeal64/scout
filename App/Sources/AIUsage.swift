@@ -157,6 +157,9 @@ final class UsageModel: ObservableObject {
 
 /// The AI page: connect your agents, then see what Scout has used.
 struct AIPage: View {
+    @ObservedObject var m: AppModel
+    @StateObject private var s: SettingsModel
+    init(m: AppModel) { self.m = m; _s = StateObject(wrappedValue: SettingsModel(store: m.store)) }
     @StateObject var usage = UsageModel()
     @StateObject var agents = AgentsModel()
     let name = ["claude": "Claude Code", "codex": "Codex","ollama":"Ollama · free (local)","lmstudio":"LM Studio · free (local)","hosted":"Hosted model"]
@@ -166,26 +169,53 @@ struct AIPage: View {
     var body: some View {
         VStack(spacing: 0) {
             Header(title: "AI", subtitle: "Connect your agents and see what Scout has used", icon: "sparkles")
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text("Scout can use Claude Code or Codex to research companies, find a recruiter, read your CV and double-check each scan. These run on your own account, so you sign in to them, not to Scout. Scout never sees your password.")
-                        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .top, spacing: 12) {
-                        ForEach(agents.list) { a in agentCard(a) }
+            Form {
+                Section {
+                    AgentSetup(agents: agents, ai: $s.c.ai, quick: $s.c.ai.quick_review, workspace: s.c.usesWorkspace, showAgents: false)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Extra instructions")
+                        TextEditor(text: $s.c.extra_instructions).font(.body).frame(minHeight: 50)
                     }
-                    ForEach(["ollama","lmstudio","hosted"],id:\.self) { k in
-                        HStack {
-                            Text(ModelClient.names[k] ?? k).bold()
-                            Spacer()
-                            Text(k == "hosted" ? "Paid · API key in Keychain" : "Free · local review")
-                        }.padding(12).background(Color.primary.opacity(0.05),in:RoundedRectangle(cornerRadius:9))
+                    HStack {
+                        Text(s.status).font(.caption).foregroundStyle(s.status.hasPrefix("Saved") ? .green : .red)
+                        Spacer()
+                        Button("Save") { if s.save() { m.refresh() } }.buttonStyle(.borderedProminent)
                     }
-                    Text("Choose a model under Who runs the scan in Settings.").font(.caption)
-                    usageSection
-                }.padding(24).frame(maxWidth: .infinity, alignment: .leading)
-            }
+                } header: { Text("Who runs the scan") }
+                Section {
+                    ForEach(agents.list) { a in agentCard(a) }
+                } header: { Text("Claude Code and Codex") } footer: {
+                    Text("They can also look up companies and recruiters and read your CV. Sign in opens Terminal. Press Check again when you're done.")
+                }
+                Section {
+                    ForEach(["ollama","lmstudio","hosted"],id:\.self) { k in modelRow(k) }
+                } header: { Text("Other models") } footer: { Text("These can check your scans, but can't search the web.") }
+                Section { usageSection } header: { Text("Usage in the last 30 days") }
+            }.formStyle(.grouped)
         }
         .onAppear { agents.check(); usage.load() }
+    }
+
+    func installed(_ k: String) -> Bool {
+        switch k {
+        case "ollama": return Agents.find("ollama") != nil || FileManager.default.fileExists(atPath: "/Applications/Ollama.app")
+        case "lmstudio": return FileManager.default.fileExists(atPath: "/Applications/LM Studio.app") || FileManager.default.isExecutableFile(atPath: NSHomeDirectory() + "/.lmstudio/bin/lms")
+        default: return true
+        }
+    }
+    func modelRow(_ k: String) -> some View {
+        HStack {
+            Text(ModelClient.names[k] ?? k).bold()
+            Text(k == "hosted" ? "Paid, on your own API key" : "Free, runs on your Mac").font(.caption).foregroundStyle(.secondary)
+            Spacer()
+            if m.config.ai.mode == k { Label("Runs your scans", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green) }
+            if !installed(k) {
+                Text("Not installed").font(.caption).foregroundStyle(.secondary)
+                Button("Get \(ModelClient.names[k] ?? k)") { openURL(k == "ollama" ? "https://ollama.com/download" : "https://lmstudio.ai/") }
+            } else if s.c.ai.mode != k {
+                Button("Use this") { s.c.ai.mode = k; s.c.ai.model = "" }
+            }
+        }
     }
 
     func agentCard(_ a: AgentStatus) -> some View {
@@ -212,12 +242,9 @@ struct AIPage: View {
                     Button(state == .some(.some(true)) ? "Switch account" : "Sign in") { if let p = a.path { AgentLogin.openSignIn(a.key, p) } }
                     Button("Check again") { usage.load() }
                 }
-                Text("Sign in opens Terminal and runs \(a.key == "claude" ? "Claude Code" : "Codex")'s own sign-in. Come back and press Check again when it's done.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.primary.opacity(0.05)).clipShape(RoundedRectangle(cornerRadius: 10))
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     var usageSection: some View {
@@ -225,9 +252,8 @@ struct AIPage: View {
         let monthAgo = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-30 * 86400))
         let recent = e.filter { $0.at >= monthAgo }
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Usage in the last 30 days").font(.title3.bold())
             if recent.isEmpty {
-                Text("Nothing yet. Every time Scout asks an agent something, it's counted here.").foregroundStyle(.secondary)
+                Text("Nothing yet.").foregroundStyle(.secondary)
             } else {
                 HStack(spacing: 12) {
                     stat("\(recent.count)", "requests")
@@ -246,7 +272,7 @@ struct AIPage: View {
                         Text(byPurpose.map { "\($0.0) \($0.1)×" }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Text("If you use a Pro, Max or ChatGPT plan you don't pay these prices. They count towards your plan's limits instead. The cost is only there to show which requests are heavy.")
+                Text("On a Pro, Max or ChatGPT plan you don't pay these prices. They count towards your plan's limits.")
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 if let fail = recent.first(where: { !$0.ok && $0.note != nil }) {
                     Text("Last problem (\(name[fail.agent] ?? fail.agent)): \(fail.note ?? "")").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)

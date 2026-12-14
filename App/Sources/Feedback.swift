@@ -49,7 +49,7 @@ struct FeedbackPage: View {
                 TextEditor(text:$draft.text).font(.body).padding(6)
                     .overlay(RoundedRectangle(cornerRadius:5).stroke(Color.secondary.opacity(0.35)))
                     .accessibilityLabel("Your feedback")
-                Text("Only your topic and message go into the email. Leave out personal information and private assessment links.").foregroundStyle(.secondary)
+                Text("Don't include private details or assessment links.").foregroundStyle(.secondary)
                 if draft.address.isEmpty {
                     Text(draft.checking ? "Checking Scout’s contact address…" : "Email is unavailable. Copy your message or report a non-sensitive issue publicly on GitHub.")
                         .font(.callout)

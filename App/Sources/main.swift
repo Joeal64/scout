@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let windows = Windows()
     let defaults = UserDefaults.standard
+    var popupWasOpen = false
 
     func applicationDidFinishLaunching(_ n: Notification) {
         let bar = NSMenu()
@@ -117,12 +118,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             entry.isHidden = !model.busy || model.config.usesWorkspace || model.live.stats.state == "stopping"
             if entry.action == #selector(pauseScan) { entry.title = paused ? "Resume scan" : "Pause scan" }
         }
-        let failed = !model.errors.isEmpty
+        // A red "!" only when the scan itself failed. Some boards not loading is normal and shows on Today.
+        let summary = RunStore.summary(for: today(), model.config)
+        let failed = !model.errors.isEmpty && summary?.roles == nil
         if let action = item.menu?.items.first(where: { $0.action == #selector(runNow) }) {
             action.title = model.busy ? "View scan progress" : model.live.isDone ? "Run Again…" : "Run Scan"
         }
-        item.button?.image = scoutMenuBarImage(model.live, failed: failed)
-        item.button?.toolTip = "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
+        // Once you've seen today's result (closed the summary or opened Scout), go back to the plain icon.
+        let day = today()
+        let popupOpen = windows.popup?.isVisible == true
+        if model.busy { defaults.removeObject(forKey: "iconSeen") }
+        else if model.live.isDone && ((popupWasOpen && !popupOpen) || (NSApp.isActive && windows.main?.isKeyWindow == true)) {
+            defaults.set(day, forKey: "iconSeen")
+        }
+        popupWasOpen = popupOpen
+        let seen = defaults.string(forKey: "iconSeen") == day
+        item.button?.image = scoutMenuBarImage(model.live, failed: failed, seen: model.live.isDone && seen)
+        item.button?.toolTip = failed ? "Scout: today's scan didn't finish. Open Scout to see what went wrong."
+            : model.live.isDone && !model.errors.isEmpty ? "Scout: done. Some job boards couldn't be read today."
+            : "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
         popupsIfNeeded()
     }
 
@@ -185,6 +199,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
     @objc func openMain() {
+        if !model.busy { defaults.set(today(), forKey: "iconSeen") }
         if let w = windows.main {
             NSApp.unhide(nil)
             if w.isMiniaturized { w.deminiaturize(nil) }

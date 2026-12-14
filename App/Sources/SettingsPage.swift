@@ -53,7 +53,7 @@ struct CompaniesEditor: View {
                 }
             }
             Button { companies.append(Company()) } label: { Label("Add company", systemImage: "plus.circle.fill") }.buttonStyle(.plain).foregroundColor(teal)
-            Text("The board id is the name in the careers link, e.g. boards.greenhouse.io/**stripe**.").font(.system(size: 10)).foregroundColor(.secondary)
+            Text("Use the name from the careers link, like boards.greenhouse.io/**stripe**.").font(.system(size: 10)).foregroundColor(.secondary)
         }
     }
 }
@@ -65,106 +65,150 @@ struct Explain: View {
     var body: some View { Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
 }
 
+/// A comma-separated list as one Settings row: label on the left, text on the right.
+struct CommaField: View {
+    let label: String; @Binding var items: [String]; let hint: String
+    @StateObject private var draft = BriefDraft()
+    var body: some View {
+        TextField(label, text: $draft.titles, prompt: Text(hint))
+            .onAppear { draft.titles = items.joined(separator: ", ") }
+            .onChange(of: items) { _, list in if BriefDraft.terms(draft.titles) != list { draft.titles = list.joined(separator: ", ") } }
+            .onChange(of: draft.titles) { _, value in items = BriefDraft.terms(value) }
+    }
+}
+
+/// A switch with a short grey line under its name, like System Settings.
+struct SubToggle: View {
+    let title: String; let detail: String; @Binding var isOn: Bool
+    init(_ title: String, _ detail: String = "", isOn: Binding<Bool>) { self.title = title; self.detail = detail; _isOn = isOn }
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            Text(title)
+            if !detail.isEmpty { Text(detail) }
+        }
+    }
+}
+
 struct SettingsForm: View {
     @ObservedObject var model: SettingsModel
+    @StateObject private var brief = BriefDraft()
     var body: some View {
-        VStack(spacing: 12) {
-            Card(title: "What you're looking for", icon: "target") {
-                SearchBrief(model: model)
+        Form {
+            Section {
+                CommaField(label: "Job titles", items: $model.c.field_keywords, hint: "Graduate Software Engineer")
+                TextField("Ideal role", text: $model.c.profile.looking_for, prompt: Text("Optional"), axis: .vertical).lineLimit(1...3)
+                LabeledContent("Set up with AI") { Button("Describe your search or add a CV…") { brief.presented = true } }
+            } header: { Text("Search") }
+            Section {
                 Picker("Level", selection: $model.c.profile.level) {
-                    Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior")
+                    Text("Student or internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior")
                     Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
-                }.onChange(of:model.c.profile.level) { _,level in
-                    SearchProposal(level:level).apply(to:&model.c)
-                }
-                Explain("Changing the level resets the title words and experience limit below to sensible ones for that level.")
-                HStack {
-                    VStack(alignment: .leading) { Text("Graduating (optional)").font(.system(size: 11)); TextField("May 2027", text: $model.c.profile.graduation).textFieldStyle(.roundedBorder) }
-                    VStack(alignment: .leading) { Text("Available from").font(.system(size: 11)); TextField("June 2027", text: $model.c.profile.available_from).textFieldStyle(.roundedBorder) }
-                }
-            }
-            Card(title: "Where", icon: "mappin.and.ellipse") {
-                ListField(label: "Locations (priority order)", items: $model.c.locations, hint: "Dublin, Ireland, London")
-                ListField(label: "Exclude locations", items: $model.c.exclude_locations, hint: "e.g. a country you can't work in")
+                }.onChange(of: model.c.profile.level) { _, level in SearchProposal(level: level).apply(to: &model.c) }
+                TextField("Graduating", text: $model.c.profile.graduation, prompt: Text("May 2027"))
+                TextField("Available from", text: $model.c.profile.available_from, prompt: Text("June 2027"))
+            } header: { Text("You") } footer: { Text("Changing the level also updates the title words and experience below.") }
+            Section {
+                CommaField(label: "Locations", items: $model.c.locations, hint: "Dublin, London")
+                CommaField(label: "Exclude", items: $model.c.exclude_locations, hint: "None")
                 Toggle("Include remote roles", isOn: $model.c.remote_ok)
-            }
-            Card(title: "Roles", icon: "briefcase") {
-                ListField(label: "Level words in the job title (any)", items: $model.c.title_include, hint: "graduate, junior, entry")
-                Explain("A job title needs at least one of these words. This is how Scout tells a graduate role from a senior one.")
-                ListField(label: "Skip titles containing", items: $model.c.title_exclude, hint: "senior, manager")
-                Stepper("Skip roles asking for more than \(model.c.max_years_experience) year\(model.c.max_years_experience == 1 ? "" : "s") experience", value: $model.c.max_years_experience, in: 0...15)
+            } header: { Text("Location") } footer: { Text("List locations in order of preference.") }
+            Section {
+                CommaField(label: "Title must include", items: $model.c.title_include, hint: "graduate, junior")
+                CommaField(label: "Skip titles with", items: $model.c.title_exclude, hint: "senior, manager")
+                Stepper("Up to \(model.c.max_years_experience) year\(model.c.max_years_experience == 1 ? "" : "s") of experience", value: $model.c.max_years_experience, in: 0...15)
                 Picker("Posted within", selection: $model.c.posted_within_days) {
-                    Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
+                    Text("24 hours").tag(1); Text("7 days").tag(7); Text("30 days").tag(30); Text("Any time").tag(0)
                 }
-                Explain("Older roles are hidden. Some boards don't say when a role was posted, so those are always kept.")
-                ListField(label: "Other rules for the AI", items: $model.c.exclude_rules, hint: "e.g. no roles needing a Master's")
-                Explain("Only used when Claude Code or Codex runs the scan. Write them how you'd say them to a friend.")
                 Toggle("Include internships at big firms", isOn: $model.c.big_firm_internships)
+                CommaField(label: "Other rules for the AI", items: $model.c.exclude_rules, hint: "No roles needing a Master's")
+            } header: { Text("Roles") }
+            Section {
+                SubToggle("Simplify new-grad list", "Graduate tech roles worldwide", isOn: $model.c.sources.simplify)
+                SubToggle("Arbeitnow", "Jobs across Europe", isOn: $model.c.sources.arbeitnow)
+                SubToggle("Remotive", "Remote software jobs", isOn: $model.c.sources.remotive)
+                SubToggle("RemoteOK", "Remote jobs", isOn: $model.c.sources.remoteok)
+                SubToggle("Himalayas", "Remote jobs", isOn: $model.c.sources.himalayas)
+                SubToggle("Jobicy", "Remote jobs", isOn: $model.c.sources.jobicy)
+                SubToggle("Working Nomads", "Remote jobs", isOn: $model.c.sources.workingnomads)
+                SubToggle("LinkedIn", "Slower, and LinkedIn sometimes blocks it", isOn: $model.c.sources.linkedin)
+                if model.c.sources.linkedin && !model.c.usesWorkspace {
+                    TextField("LinkedIn location", text: $model.c.sources.linkedin_location, prompt: Text("Ireland"))
+                }
+            } header: { Text("Job boards") } footer: {
+                Text(model.c.sources.linkedin ? "LinkedIn doesn't allow apps to read its jobs, so use it at your own risk. Its roles skip the experience check." : "The remote boards rarely have graduate roles.")
             }
-            Card(title: "Where Scout looks", icon: "network") {
-                SourcesPicker(c: $model.c)
-                WideDisclosure("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
-                if model.c.usesWorkspace {
-                    Divider()
-                    Text("Workspace scanner").font(.system(size: 12, weight: .semibold))
-                    Toggle("Generic job platforms only (no single-employer boards)", isOn: $model.c.sources.generic_platforms_only)
+            Section {
+                ForEach(Packs.all) { pack in
+                    Toggle(isOn: Binding(get: { model.c.sources.packs.contains(pack.id) },
+                                         set: { on in if on { model.c.sources.packs.append(pack.id) } else { model.c.sources.packs.removeAll { $0 == pack.id } } })) {
+                        Text(pack.title); Text("\(pack.companies.count) companies")
+                    }.help(pack.companies.prefix(12).map(\.name).joined(separator: ", ") + (pack.companies.count > 12 ? "…" : ""))
+                }
+                DisclosureGroup("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
+            } header: { Text("Companies") } footer: {
+                let total = Set(Packs.all.filter { model.c.sources.packs.contains($0.id) }.flatMap { $0.companies.map { $0.ats + $0.board } }).count
+                Text("\(total) companies. Each one adds about a second to the scan.")
+            }
+            Section {
+                ForEach(SourcesPicker.webSites, id: \.0) { site in
+                    Toggle(site.1, isOn: Binding(get: { model.c.sources.agent_sites.contains(site.0) },
+                                                 set: { on in if on { model.c.sources.agent_sites.append(site.0) } else { model.c.sources.agent_sites.removeAll { $0 == site.0 } } }))
+                }.disabled(!["claude","codex"].contains(model.c.ai.mode))
+            } header: { Text("Searched by your AI") } footer: {
+                Text(["claude","codex"].contains(model.c.ai.mode)
+                     ? "These sites don't let apps read them, so your AI searches them instead. It's slower and can miss roles."
+                     : "Choose Claude Code or Codex on the AI page to search these.")
+            }
+            if model.c.usesWorkspace {
+                Section {
+                    Toggle("Job platforms only", isOn: $model.c.sources.generic_platforms_only)
                     Toggle("GradIreland", isOn: $model.c.sources.gradireland)
                     if model.c.sources.linkedin {
-                        HStack {
-                            TextField("LinkedIn location", text: $model.c.sources.linkedin_location).textFieldStyle(.roundedBorder)
-                            Stepper("Last \(model.c.sources.linkedin_days) days", value: $model.c.sources.linkedin_days, in: 1...14)
-                        }
+                        TextField("LinkedIn location", text: $model.c.sources.linkedin_location)
+                        Stepper("LinkedIn: last \(model.c.sources.linkedin_days) days", value: $model.c.sources.linkedin_days, in: 1...14)
                     }
-                    Toggle("Local part-time check", isOn: $model.c.local_part_time.enabled)
+                    Toggle("Local part-time jobs", isOn: $model.c.local_part_time.enabled)
                     if model.c.local_part_time.enabled {
-                        TextField("Areas", text: $model.c.local_part_time.areas).textFieldStyle(.roundedBorder)
+                        TextField("Areas", text: $model.c.local_part_time.areas)
                         Stepper("Within \(model.c.local_part_time.radius_km) km", value: $model.c.local_part_time.radius_km, in: 5...60, step: 5)
                     }
-                }
+                } header: { Text("Your scanner") }
             }
-            Card(title: "Who runs the scan", icon: "sparkles") {
-                AgentSetup(agents: model.agents, ai: $model.c.ai, quick: $model.c.ai.quick_review, workspace: model.c.usesWorkspace)
-                SetupSearchButton(model: model)
-                Text("Extra instructions for the AI").font(.system(size: 12, weight: .semibold))
-                TextEditor(text: $model.c.extra_instructions).font(.system(size: 12)).frame(height: 60)
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
-            }
-            Card(title: "Schedule", icon: "sunrise") {
-                Toggle("Scan once a day, on first login, wake or unlock", isOn: $model.c.schedule.enabled)
-                Stepper("Not before \(model.c.schedule.earliest_hour):00", value: $model.c.schedule.earliest_hour, in: 0...12)
-                Explain("Scout runs the first time you use your Mac each day, after this hour. You can always run it yourself with ⌘R.")
-                Toggle("Open Scout when you log in", isOn: $model.launchAtLogin)
-                Explain("Needed for the daily scan. Scout only sits in the menu bar until there's something to show.")
-            }
-            Card(title: "Email links", icon: "envelope") {
-                TextField("The Gmail address your job emails go to", text: $model.c.gmail_account).textFieldStyle(.roundedBorder)
-                Explain("If you have more than one Google account, Gmail opens the first one by default and says it can't find the email. Add the address here and \"View invitation\" opens the right account.")
-            }
-            Card(title: "Your projects", icon: "hammer") {
-                Explain("List things you've built, with links. When Scout suggests projects to mention to a recruiter, it checks these first, so you can share something you already have instead of building a new demo.")
-                TextEditor(text: $model.c.portfolio).font(.system(size: 12)).frame(height: 80)
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
-            }
-            Card(title: "Notifications", icon: "bell.badge") {
+            Section {
+                Toggle("Scan automatically each day", isOn: $model.c.schedule.enabled)
+                Picker("Not before", selection: $model.c.schedule.earliest_hour) {
+                    ForEach(0...12, id: \.self) { h in Text(String(format: "%02d:00", h)).tag(h) }
+                }.disabled(!model.c.schedule.enabled)
+                Toggle("Open at login", isOn: $model.launchAtLogin)
+            } header: { Text("Schedule") } footer: { Text("Scout scans the first time you use your Mac each day.") }
+            Section {
                 ReminderSettings()
-                Toggle("Summary popup when the run finishes", isOn: $model.c.notify.summary_popup)
-                Toggle("Error popup when something fails", isOn: $model.c.notify.error_popup)
+                Toggle("Show a summary when a scan finishes", isOn: $model.c.notify.summary_popup)
+                Toggle("Show problems when a scan fails", isOn: $model.c.notify.error_popup)
                 Toggle("Play a sound", isOn: $model.c.notify.sound)
-            }
-            Card(title: "Setup", icon: "wand.and.stars") {
-                Button("Run setup again") { NotificationCenter.default.post(name: .scoutRunSetup, object: nil) }
-            }
-            Card(title: "Advanced", icon: "folder.badge.gearshape") {
-                HStack {
-                    TextField("Workspace folder (leave empty for the built-in engine)", text: $model.c.workspace).textFieldStyle(.roundedBorder)
-                    Button("Choose…") {
-                        let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false
-                        if p.runModal() == .OK, let u = p.url { model.c.workspace = u.path }
+            } header: { Text("Notifications") }
+            Section {
+                TextField("Gmail address", text: $model.c.gmail_account, prompt: Text("Optional"))
+            } header: { Text("Email") } footer: { Text("Opens your invitations in the right Google account.") }
+            Section {
+                TextEditor(text: $model.c.portfolio).font(.body).frame(minHeight: 70)
+            } header: { Text("Your projects") } footer: { Text("Things you've built, with links. Scout suggests these when you need a project to talk about.") }
+            Section {
+                LabeledContent("Scanner folder") {
+                    HStack {
+                        Text(model.c.workspace.isEmpty ? "Built in" : (model.c.workspace as NSString).lastPathComponent).foregroundStyle(.secondary)
+                        Button("Choose…") {
+                            let p = NSOpenPanel(); p.canChooseDirectories = true; p.canChooseFiles = false
+                            if p.runModal() == .OK, let u = p.url { model.c.workspace = u.path }
+                        }
+                        if !model.c.workspace.isEmpty { Button("Use built in") { model.c.workspace = "" } }
                     }
                 }
-                Explain("Most people should leave this empty. It's for people who wrote their own scanner scripts and want Scout to show their results.")
-            }
+                LabeledContent("Setup") { Button("Run setup again") { NotificationCenter.default.post(name: .scoutRunSetup, object: nil) } }
+            } header: { Text("Advanced") } footer: { Text("Only change the scanner folder if you have your own scanner scripts.") }
         }
+        .formStyle(.grouped)
+        .sheet(isPresented: $brief.presented) { BriefEditor(model: model) }
     }
 }
 
@@ -176,9 +220,8 @@ struct SourcesPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Job boards Scout reads").font(.system(size: 12, weight: .semibold))
-            Explain("Scout downloads every listing from these itself. It's fast, free and doesn't miss anything on the board.")
             Toggle("Simplify's new-grad list (graduate roles, worldwide)", isOn: $c.sources.simplify)
-            if c.sources.simplify { Explain("A free list on GitHub that Simplify and volunteers keep up to date by hand. It's one of the best sources for graduate tech roles. Scout only reads it, it isn't connected to Simplify.") }
+            if c.sources.simplify { Explain("A free list of graduate tech roles, kept up to date by volunteers.") }
             Toggle("Arbeitnow (jobs across Europe)", isOn: $c.sources.arbeitnow)
             Toggle("Remotive (remote software jobs)", isOn: $c.sources.remotive)
             Toggle("RemoteOK (remote jobs)", isOn: $c.sources.remoteok)
@@ -186,25 +229,25 @@ struct SourcesPicker: View {
             Toggle("Jobicy (remote jobs)", isOn: $c.sources.jobicy)
             Toggle("Working Nomads (remote jobs)", isOn: $c.sources.workingnomads)
             if c.sources.remoteok || c.sources.himalayas || c.sources.jobicy || c.sources.workingnomads || c.sources.remotive {
-                Explain("Heads up: the remote boards are mostly experienced roles. They rarely have graduate jobs, so expect few matches from them.")
+                Explain("These boards rarely have graduate roles.")
             }
             Toggle("LinkedIn (slower)", isOn: $c.sources.linkedin)
             if c.sources.linkedin {
                 if !c.usesWorkspace { TextField("LinkedIn location, e.g. Ireland", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
-                Label("No LinkedIn login needed: Scout reads LinkedIn's public job pages. LinkedIn limits how fast it can be read, so Scout waits between pages and backs off when it's blocked. Scans can take several minutes and timeouts are likely. LinkedIn's terms don't allow automated access, so use it at your own risk. Scout can't read LinkedIn descriptions, so the experience and dealbreaker checks are skipped for these.",
+                Label("No login needed. Scans take a few minutes longer and LinkedIn sometimes blocks them. It's against LinkedIn's terms, so use it at your own risk. LinkedIn roles skip the experience check.",
                       systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
             Divider()
             PackPicker(selected: $c.sources.packs)
             Divider()
             Text("Web search by your AI").font(.system(size: 12, weight: .semibold))
-            Explain("Some sites, like Indeed and IrishJobs, block apps from reading them, so Scout can't download their listings. Instead, Claude Code or Codex searches them the way you would on Google and opens the roles it finds. That's slower, it uses your AI plan, and it only finds what shows up in search, so it can miss roles. It only works when Claude Code or Codex runs the scan.")
+            Explain("Sites like Indeed and IrishJobs don't let apps read them, so your AI searches them instead. It's slower, uses your plan and can miss roles.")
             ForEach(Self.webSites, id: \.0) { site in
                 Toggle(site.1, isOn: Binding(get: { c.sources.agent_sites.contains(site.0) },
                                              set: { on in if on { c.sources.agent_sites.append(site.0) } else { c.sources.agent_sites.removeAll { $0 == site.0 } } }))
                     .disabled(!["claude","codex"].contains(c.ai.mode))
             }
-            if !["claude","codex"].contains(c.ai.mode) { Explain("Pick Claude Code or Codex under \"Who runs the scan\" to use these.").foregroundStyle(.orange) }
+            if !["claude","codex"].contains(c.ai.mode) { Explain("Choose Claude Code or Codex on the AI page to use these.").foregroundStyle(.orange) }
         }
     }
 }
@@ -215,7 +258,7 @@ struct SettingsPage: View {
     var body: some View {
         VStack(spacing: 0) {
             Header(title: "Settings", subtitle: model.c.usesWorkspace ? "Changes also update your agents' scan prompt" : "What Scout looks for each morning", icon: "slider.horizontal.3")
-            ScrollView { SettingsForm(model: model).padding(14) }
+            SettingsForm(model: model)
             Divider()
             HStack {
                 Text(model.status).font(.system(size: 11)).foregroundColor(model.status.hasPrefix("Saved") ? .green : .red)
@@ -235,7 +278,7 @@ struct PackPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Company lists").font(.system(size: 12, weight: .semibold))
-            Text("Scout checks every company's own job board in the lists you tick. Each board was checked to be live when the list was made.")
+            Text("Tick the lists of companies you want Scout to check.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ForEach(Packs.all) { pack in
                 Toggle(isOn: Binding(get: { selected.contains(pack.id) },

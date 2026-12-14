@@ -167,7 +167,7 @@ struct UpdateView: View {
                         Button("OK", action: close).keyboardShortcut(.defaultAction)
                     }
                 }
-                Text("Your settings and history stay as they are. Updates are checked against their published checksum before installing.")
+                Text("Your settings and history are kept.")
                     .font(.caption).foregroundStyle(.secondary)
             }.padding(20)
         }.frame(width: 520)

@@ -30,11 +30,11 @@ struct OnboardingView: View {
                 switch m.step {
                 case 0:
                     Text("Every morning Scout checks job boards for roles that fit you and shows only what's new, with links and upcoming deadlines, in your menu bar.")
-                    Label("No Scout account needed. Optional AI sends text to your provider.", systemImage: "lock.shield")
-                    Label("Uses public job board APIs, politely paced.", systemImage: "network")
-                    Label("Optional: let Claude Code or Codex double-check the results.", systemImage: "sparkles")
+                    Label("No account needed.", systemImage: "lock.shield")
+                    Label("Free, and your results stay on your Mac.", systemImage: "network")
+                    Label("Claude Code or Codex can check the results if you have them.", systemImage: "sparkles")
                 case 1:
-                    Text("Choose a reviewer or continue without AI. To sign in, launch the installed tool once in Terminal and follow its prompts.")
+                    Text("Pick one, or carry on without AI. You can change this later.")
                     SetupSearchButton(model: s)
                     AgentSetup(agents: s.agents, ai: $s.c.ai, quick: $s.c.ai.quick_review, workspace: s.c.usesWorkspace)
                 case 2:
@@ -58,7 +58,7 @@ struct OnboardingView: View {
                     Toggle("Scan automatically once a day", isOn: $s.c.schedule.enabled)
                     Toggle("Open Scout when you log in", isOn: $s.launchAtLogin)
                 default:
-                    Text("You can change anything later in Settings, including which company job boards to watch and an optional AI reviewer.")
+                    Text("You can change all of this later in Settings.")
                     Text("Run your first scan now? It takes about a minute.").foregroundColor(.secondary)
                 }
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(4) }.id(m.step)

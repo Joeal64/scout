@@ -171,7 +171,7 @@ struct ModelClient {
     }
 }
 
-private typealias ModelState<T> = SwiftUI.State<T>
+typealias ModelState<T> = SwiftUI.State<T>
 struct ModelSetup:View {
     @Binding var ai:Config.AI
     @ModelState private var models = [String]()
@@ -194,7 +194,7 @@ struct ModelSetup:View {
     var body:some View {
         VStack(alignment:.leading,spacing:9) {
             if ai.mode == "hosted" {
-                Text("Your provider charges your account. Scout sends your search criteria and job text to this address.").foregroundStyle(.orange)
+                Text("This costs money on your account. Your search and the job text are sent to this address.").foregroundStyle(.orange)
                 TextField("HTTPS base URL including /v1",text:$ai.endpoint).onChange(of:ai.endpoint) { key = ""; message = "" }
                 TextField("Model ID, e.g. a Kimi, Qwen, DeepSeek or Mistral model",text:$ai.model)
                 SecureField("API key",text:$key)
@@ -203,7 +203,7 @@ struct ModelSetup:View {
                     key = ""
                 }.disabled(key.isEmpty)
             } else {
-                Text("Runs on your Mac for free. Allow a few seconds per role, depending on your model.")
+                Text("Free and runs on your Mac. Takes a few seconds per role.")
                 Picker("Local model",selection:$ai.model) {
                     Text("Choose a model").tag("")
                     ForEach(Array(Set(models + [ai.model]).subtracting([""])).sorted(),id:\.self) { Text($0).tag($0) }

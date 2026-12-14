@@ -48,9 +48,11 @@ struct AgentSetup: View {
     var mode:String { ai.mode }
     @Binding var quick: Bool
     var workspace = false
+    var showAgents = true
     var body: some View {
         let ready = agents.list.filter { $0.ready }.map { $0.key }
         VStack(alignment: .leading, spacing: 10) {
+            if showAgents {
             HStack(spacing: 10) {
                 ForEach(agents.list) { a in
                     VStack(alignment: .leading, spacing: 4) {
@@ -64,7 +66,8 @@ struct AgentSetup: View {
                 }
             }
             HStack { Button(agents.checking ? "Checking…" : "Check again") { agents.check() }.disabled(agents.checking); Spacer() }
-            Picker("Who runs the scan?", selection: $ai.mode) {
+            }
+            Picker("Runs the scan", selection: $ai.mode) {
                 Text("No AI (fastest)").tag("none")
                 Text("Claude Code").tag("claude")
                 Text("Codex").tag("codex")
@@ -80,15 +83,13 @@ struct AgentSetup: View {
                 ModelSetup(ai:$ai).id(mode)
             } else {
             Text(mode == "none"
-                 ? "Scout downloads the listings and filters them with your rules: title words, location, how recent, years of experience. It takes about a minute and costs nothing, but it can't judge things like a \"graduate\" role that really wants 3 years."
-                 : "Scout downloads the listings first, then \(mode == "codex" ? "Codex" : mode == "claude" ? "Claude Code" : "your agent") opens each one, drops the ones that don't really fit (you'll see why under Ruled out) and writes why the rest match. It can also search sites like Indeed for you. It takes a few minutes and uses your AI plan.")
+                 ? "Free and takes about a minute. It only uses your filters, so a \"graduate\" role that really wants 3 years can slip through."
+                 : "\(mode == "codex" ? "Codex" : mode == "claude" ? "Claude Code" : "Your AI") reads each role, drops the ones that don't fit and says why the rest match. Takes a few minutes and uses your plan.")
                 .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             if mode != "none" && !ready.isEmpty && !(mode == "alternate" ? ready.count == 2 : ready.contains(mode)) {
                 Text("That agent isn't installed yet, so Scout will run without AI until it is.").font(.system(size: 10)).foregroundColor(.orange)
             }
             if workspace && ready.count == 2 && mode != "none" { Toggle("Ask the other agent for a quick second check", isOn: $quick) }
-            Text("This uses your own Claude Code or Codex account, so you sign in there, not in Scout. Scout never sees your password. See what it's used on the AI page.")
-                .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
         .onAppear { if agents.list.isEmpty { agents.check() } }

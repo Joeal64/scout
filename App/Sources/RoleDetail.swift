@@ -168,7 +168,7 @@ struct RoleDetailView: View {
         }
         RoleActions(r: m.role)
         if let n = m.role.note, !n.isEmpty { Text(n).foregroundStyle(.secondary) }
-        Text("Tip: your saved details in Application Kit can be copied into the form.").font(.callout).foregroundStyle(.secondary)
+        Text("You can copy your details from Application Kit into the form.").font(.callout).foregroundStyle(.secondary)
     }
 
     @ViewBuilder var companyTab: some View {
@@ -196,7 +196,7 @@ struct RoleDetailView: View {
                 switch r.confidence ?? "none" {
                 case "none":
                     Label("No recruiter found", systemImage: "person.crop.circle.badge.questionmark").font(.headline)
-                    Text("There was no credible public match. You can still use a project idea below and apply directly.").foregroundStyle(.secondary)
+                    Text("Couldn't find a recruiter for this one. You can still apply directly.").foregroundStyle(.secondary)
                 default:
                     HStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 3) {
@@ -231,7 +231,7 @@ struct RoleDetailView: View {
             }
             Button("Research again") { m.researchRecruiter(config) }.disabled(!m.busy.isEmpty)
         } else {
-            Text("Find a public recruiter profile for this role (clearly marked if uncertain), get 2–3 short project ideas tailored to it, and a message draft you can send yourself. Scout never sends messages.")
+            Text("Finds a recruiter for this role, a few project ideas and a message you can send yourself.")
             researchButton("Find recruiter and project ideas", busy: m.busy == "recruiter") { m.researchRecruiter(config) }
         }
     }

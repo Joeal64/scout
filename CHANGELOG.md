@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.6] - 2026-12-15
+
+- Settings is laid out like the Mac's own System Settings, with shorter labels and fewer explanations.
+- Who runs the scan, the model setup and extra instructions are now on the AI page. Ollama and LM Studio show whether they're installed, with a link to get them.
+- Plainer wording across the app.
+- The menu bar shows a red "!" only when a scan fails. If a few job boards couldn't be read, it shows a tick and says so when you hover.
+
 ## [0.3.5] - 2026-12-14
 
 - Application closing dates are back on Today, in their own list above the new roles. The Assessments tab is back and shows only assessments: tests, tasks and interviews.

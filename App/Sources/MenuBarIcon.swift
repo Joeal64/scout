@@ -2,12 +2,12 @@
 // with today's progress as text beside it ("64%"), a tick when done, or a red "!" on problems.
 import AppKit
 
-func scoutMenuBarImage(_ s: LiveState, failed: Bool) -> NSImage {
+func scoutMenuBarImage(_ s: LiveState, failed: Bool, seen: Bool = false) -> NSImage {
     let label: String
     switch true {
     case s.phase == "idle": label = ""
     case s.stats.state == "paused": label = "Ⅱ"
-    case s.isDone: label = failed ? "!" : "✓"
+    case s.isDone: label = seen ? "" : failed ? "!" : "✓"
     case s.isReview: label = "review"
     default: label = "\(s.percent)%"
     }

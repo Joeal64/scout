@@ -6,7 +6,7 @@ struct ExtensionSetup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Scout for Chrome and Edge", systemImage: "safari").font(.headline)
-            Text("Preview and fill empty contact fields on supported Greenhouse, Lever and Ashby pages. You choose the fields and submit the application yourself.")
+            Text("Fills empty contact fields on Greenhouse, Lever and Ashby forms. You check them and submit it yourself.")
             Text("1. Move Scout to Applications first. Reveal the bundled extension and leave Finder open.")
             Button("Show extension folder") {
                 guard let folder = Bundle.main.resourceURL?.appendingPathComponent("ScoutExtension"),
@@ -26,7 +26,7 @@ struct ExtensionSetup: View {
             if !feedback.message.isEmpty { Text(feedback.message) }
             Text("2. Open chrome://extensions or edge://extensions in your browser. Turn on Developer mode and choose Load unpacked.").textSelection(.enabled)
             Text("3. Drag the ScoutExtension folder from Finder into the folder picker, select it and pin Scout from the Extensions menu.")
-            Text("This optional preview uses developer mode. Skip it to copy individual details manually. You can return here from Application Kit.").foregroundStyle(.secondary)
+            Text("Your browser needs developer mode on for this. You can skip it and copy your details by hand.").foregroundStyle(.secondary)
         }.fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -162,7 +162,7 @@ struct ApplicationKit: View {
             ScrollView {
                 VStack(alignment:.leading,spacing:14) {
                     WideDisclosure("Set up the browser extension") { ExtensionSetup().padding(.vertical,8) }
-                    Text("Import your name, contact details, address, education and profile links from your CV, or enter them below. Details stay in memory until you clear them or quit Scout.")
+                    Text("Import your details from your CV or type them in. They're cleared when you quit Scout.")
                     HStack {
                         Button("Import CV…") { kit.load() }
                         Button("Clear fields") { kit.values = [:]; kit.status = "" }
@@ -189,8 +189,8 @@ struct ApplicationKit: View {
                         TextField("Add a field, e.g. Student number or Date of birth", text: $kit.newLabel).onSubmit(addField)
                         Button("Add field", action: addField).disabled(kit.newLabel.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
-                    Text("The extension fills a custom field when the form's label matches its name.").font(.caption).foregroundStyle(.secondary)
-                    Text("Copy the profile, open Scout in your browser and paste it to preview. Clipboard managers and synced devices may retain copies.").foregroundStyle(.secondary)
+                    Text("Filled in when a form has a field with the same name.").font(.caption).foregroundStyle(.secondary)
+                    Text("Copy your details, open the Scout extension in your browser and paste them in.").foregroundStyle(.secondary)
                     Button("Copy profile for extension") {
                         if let profile = try? KitProfile.payload(kit.values) { kit.copy(profile) }
                     }.disabled(!kit.values.values.contains { !$0.isEmpty }).buttonStyle(.borderedProminent)

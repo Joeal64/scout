@@ -147,7 +147,7 @@ struct ContactEditor: View {
                 }
             }
             Toggle("I’ve contacted this recruiter",isOn:$state.draft.contacted)
-            Text(state.status.isEmpty ? "Save keeps the draft on this Mac. Scout never sends it." : state.status).foregroundStyle(.secondary)
+            Text(state.status.isEmpty ? "Scout never sends this for you." : state.status).foregroundStyle(.secondary)
             HStack {
                 Button("Cancel") { dismiss() }
                 Spacer()
