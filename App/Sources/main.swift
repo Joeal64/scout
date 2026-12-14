@@ -67,9 +67,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"] != nil && CommandLine.arguments.contains("--test-update-install") {
             Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
         }
-        // Look for updates at launch, every hour, and when you come back to Scout or wake the Mac (at most every 15 minutes).
+        // Look for updates at launch, then once a day (also caught on wake or when you come back to Scout).
         autoCheckUpdates(force: true)
-        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in self.autoCheckUpdates(force: true) }
+        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in self.autoCheckUpdates() }
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
 
@@ -195,7 +195,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var updateItem: NSMenuItem?
     var lastUpdateCheck = Date.distantPast
     func autoCheckUpdates(force: Bool = false) {
-        guard force || Date().timeIntervalSince(lastUpdateCheck) > 900 else { return }
+        guard force || Date().timeIntervalSince(lastUpdateCheck) > 86400 else { return }
         lastUpdateCheck = Date()
         Updates.check(m: model)
     }

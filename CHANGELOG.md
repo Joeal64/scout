@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-14
+
+- Scout checks for updates once a day, not every hour. The orange "Update to…" button still appears on its own when there's a new version.
+
 ## [0.3.1] - 2026-12-14
 
 - **Updates show up on their own.** Scout checks every hour, and when you come back to it or wake your Mac, instead of every 6 hours. When there's a new version, an orange "Update to…" button appears in the sidebar, and the menu-bar menu says "Install update…".
