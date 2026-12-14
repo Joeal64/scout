@@ -117,6 +117,19 @@ enum ScanEngine {
                     posted: (j["pubDate"] as? String).map { String($0.prefix(10)) }, remote: true, description: plain(j["jobDescription"] as? String))
         }
     }
+    /// Simplify's public new-grad list on GitHub: hand-checked entry-level roles, updated daily.
+    static func simplify() throws -> [Posting] {
+        let d = try getJSON("https://raw.githubusercontent.com/SimplifyJobs/New-Grad-Positions/dev/.github/scripts/listings.json") as? [[String: Any]] ?? []
+        return d.filter { ($0["active"] as? Bool) == true && ($0["is_visible"] as? Bool ?? true) }.map { j in
+            let locs = (j["locations"] as? [String]) ?? []
+            var notes: [String] = []
+            if let sp = j["sponsorship"] as? String, sp.localizedCaseInsensitiveContains("not") { notes.append("Sponsorship: \(sp)") }
+            return Posting(provider: "Simplify new-grad list", provider_url: "https://github.com/SimplifyJobs/New-Grad-Positions", company: j["company_name"] as? String ?? "",
+                           title: j["title"] as? String ?? "", location: locs.joined(separator: "; "), url: j["url"] as? String ?? "",
+                           posted: day(j["date_posted"] as? Double), remote: locs.contains { $0.localizedCaseInsensitiveContains("remote") },
+                           description: notes.joined(separator: ". "))
+        }
+    }
     static func workingnomads() throws -> [Posting] {
         let d = try getJSON("https://www.workingnomads.com/api/exposed_jobs/") as? [[String: Any]] ?? []
         return d.map { j in
@@ -312,6 +325,7 @@ enum ScanEngine {
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
+        if c.sources.simplify { plan.append(("Simplify new-grad list", simplify)) }
         if c.sources.remoteok { plan.append(("RemoteOK", remoteok)) }
         if c.sources.himalayas { plan.append(("Himalayas", himalayas)) }
         if c.sources.jobicy { plan.append(("Jobicy", jobicy)) }

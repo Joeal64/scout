@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.9] - 2026-12-14
+
+- **Simplify's new-grad list.** A new source with thousands of graduate tech roles worldwide, kept up to date by hand. In testing it found 117 roles in Ireland and the UK on its own. It's off by default, so turn it on under Where Scout looks.
+- **Heads-up on remote boards.** If you turn them on, Scout tells you they rarely have graduate roles.
+- docs/JOB_SOURCES.md explains where Scout gets jobs from, what's been tested and what's next.
+
 ## [0.2.8] - 2026-12-14
 
 - **Pick who runs the scan.** No AI (fastest, free), Claude Code or Codex. With an AI picked, Scout still downloads the listings, then the AI opens each one, drops the ones that don't really fit and tells you why, and quotes the posting for why the rest match.

@@ -177,6 +177,8 @@ struct SourcesPicker: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Job boards Scout reads").font(.system(size: 12, weight: .semibold))
             Explain("Scout downloads every listing from these itself. It's fast, free and doesn't miss anything on the board.")
+            Toggle("Simplify's new-grad list (graduate roles, worldwide)", isOn: $c.sources.simplify)
+            if c.sources.simplify { Explain("A free list on GitHub that Simplify and volunteers keep up to date by hand. It's one of the best sources for graduate tech roles. Scout only reads it, it isn't connected to Simplify.") }
             Toggle("Arbeitnow (jobs across Europe)", isOn: $c.sources.arbeitnow)
             Toggle("Remotive (remote software jobs)", isOn: $c.sources.remotive)
             Toggle("RemoteOK (remote jobs)", isOn: $c.sources.remoteok)
