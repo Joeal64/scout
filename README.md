@@ -121,3 +121,19 @@ Everything in the app is also in a plain JSON file; see [docs/CONFIG.md](docs/CO
 ## Contributing and licence
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Scout is [MIT licensed](LICENSE). © 2026 Joeal Joseph.
+
+## Scan controls and review
+
+Today shows the active source, counts and recent events. Pause takes effect between requests. Stop saves a partial report. Rerunning on the same day preserves earlier matches. External workspace scanners manage their own progress and controls.
+
+Choose **Settings → Who runs the scan**. The default uses your filters without any AI. Claude Code and Codex can review up to 25 matches and search the web. If a review fails, retry it on the saved results. Check the AI page for recent usage.
+
+- **Ollama** uses the local server on port 11434. Start it, choose an installed model or confirm the optional Qwen 3 8B download. Allow about 5 GB of disk space.
+- **LM Studio** uses the local server on port 1234. Load a model, start the server and select it in Scout.
+- **Hosted model** requires an HTTPS OpenAI-compatible base URL, a model with JSON support and your own API key. The key is saved in macOS Keychain for that endpoint. Providers can charge for requests. Selected job details, posting text and search preferences go to the server. Only send CV text you are happy to share.
+
+Local and hosted model review works in batches of five. Scout saves short extracts from the downloaded descriptions in the run folder for retries. If evidence is missing, the match stays visible as unchecked. Results can be wrong. Check the original listing.
+
+## Testing
+
+Run `bash Tests/check.sh` for offline checks. The optional `bash Tests/integration.sh` exercises the dashboard model and real child scanner on public company boards using temporary data. `python3 Tests/live_scan.py build/Scout.app/Contents/MacOS/Scout` also tests a 20-second pause and the opt-in LinkedIn wait. These checks never apply or send messages.

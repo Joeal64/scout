@@ -45,8 +45,9 @@ final class AppModel: ObservableObject {
         startRun(repeatRun:repeatRun)
     }
 
-    func startRun(repeatRun: Bool = false) {
+    func startRun(repeatRun: Bool = false, retryAgent: String? = nil) {
         let c = config, day = today()
+        guard retryAgent == nil || !c.usesWorkspace else { return }
         guard !launching, !ManualScan.running(day,c), repeatRun || !RunStore.alreadyRan(day,c) else { return }
         launching = true; launchError = ""
         var moved:[(URL,URL)] = []
@@ -62,6 +63,7 @@ final class AppModel: ObservableObject {
                 p.executableURL = Bundle.main.resourceURL!.appendingPathComponent("Engine/run.sh")
                 p.arguments = [Bundle.main.executablePath!,Paths.support,day,repeatRun ? "manual" : "daily"]
             }
+            if let retryAgent { var env = ProcessInfo.processInfo.environment; env["SCOUT_REVIEW_ONLY"] = retryAgent; p.environment = env }
             p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
             p.terminationHandler = { process in
                 DispatchQueue.main.async {
@@ -189,17 +191,16 @@ struct TodayPage: View {
                 VStack(alignment:.leading,spacing:22) {
                     if !m.launchError.isEmpty { Label(m.launchError,systemImage:"exclamationmark.triangle") }
                     if m.busy {
-                        VStack(alignment:.leading,spacing:8) {
-                            Text(m.live.isReview ? "Reviewing results" : "Checking job boards").font(.headline)
-                            if m.live.isReview { ProgressView().progressViewStyle(.linear) }
-                            else { BarView(fraction:Double(m.live.percent)/100,label:"\(m.live.percent)%") }
-                        }
+                        LiveScan(model:m)
                     } else if let s {
+                        if let problem = s.agentProblem, let key = s.failedAgent, !m.config.usesWorkspace {
+                            ReviewRecovery(message:problem,key:key) { m.startRun(repeatRun:true,retryAgent:$0) }
+                        }
                         HStack(alignment:.top,spacing:12) {
                             Image(systemName:warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                                 .font(.title2).foregroundStyle(warnings.isEmpty ? Color.green : Color.orange)
                             VStack(alignment:.leading,spacing:6) {
-                                Text(warnings.isEmpty ? "Scan complete" : "Some sources were unavailable").font(.headline)
+                                Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : "Matches saved without a full review") : "Some sources were unavailable").font(.headline)
                                 Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
                                 if !warnings.isEmpty {
                                     WideDisclosure("What happened?") { ProblemList(lines:warnings).padding(.top,6) }

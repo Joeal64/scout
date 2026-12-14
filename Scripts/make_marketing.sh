@@ -1,5 +1,5 @@
 #!/bin/bash
-# Renders sharp 2x screenshots into docs/assets and an animated 25 s promo video
+# Renders sharp 2x screenshots into docs/assets and an animated 30 s promo video
 # (docs/assets/scout-promo.mp4 + a square cut) from Scout's real UI parts.
 set -euo pipefail
 cd "$(dirname "$0")/.."

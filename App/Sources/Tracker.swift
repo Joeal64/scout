@@ -185,6 +185,7 @@ struct ApplicationsPage: View {
                 LazyVStack(alignment:.leading,spacing:0) {
                     if entries.isEmpty {
                         ContentUnavailableView("No roles here yet",systemImage:"bookmark",description:Text("Save a role from Today or History. Change its stage as your application progresses."))
+                            .frame(maxWidth:.infinity).padding(.top,60)
                     }
                     ForEach(entries) { entry in
                         VStack(alignment:.leading,spacing:4) {

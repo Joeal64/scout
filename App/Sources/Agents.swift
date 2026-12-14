@@ -13,7 +13,11 @@ enum Agents {
     static let dirs = ["\(NSHomeDirectory())/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(NSHomeDirectory())/.npm-global/bin", "/usr/bin"]
 
     static func find(_ bin: String) -> String? {
-        dirs.map { "\($0)/\(bin)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+        #if SCOUT_TEST
+        return Paths.support + "/fake-" + bin
+        #else
+        return dirs.map { "\($0)/\(bin)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
+        #endif
     }
 
     /// Checks both tools. Runs `--version` only, which does not use any account quota.
@@ -40,7 +44,8 @@ final class AgentsModel: ObservableObject {
 /// Shows Claude Code / Codex status and lets the user pick who reviews each scan.
 struct AgentSetup: View {
     @ObservedObject var agents: AgentsModel
-    @Binding var mode: String
+    @Binding var ai:Config.AI
+    var mode:String { ai.mode }
     @Binding var quick: Bool
     var workspace = false
     var body: some View {
@@ -59,12 +64,21 @@ struct AgentSetup: View {
                 }
             }
             HStack { Button(agents.checking ? "Checking…" : "Check again") { agents.check() }.disabled(agents.checking); Spacer() }
-            Picker("Who runs the scan?", selection: $mode) {
+            Picker("Who runs the scan?", selection: $ai.mode) {
                 Text("No AI (fastest)").tag("none")
                 Text("Claude Code").tag("claude")
                 Text("Codex").tag("codex")
+                if !workspace {
+                    Text("Ollama · local").tag("ollama")
+                    Text("LM Studio · local").tag("lmstudio")
+                    Text("Hosted model · paid").tag("hosted")
+                }
                 if workspace { Text("Alternate each day").tag("alternate") }
             }
+            .onChange(of:mode) { ai.model = "" }
+            if ModelClient.names[mode] != nil {
+                ModelSetup(ai:$ai).id(mode)
+            } else {
             Text(mode == "none"
                  ? "Scout downloads the listings and filters them with your rules: title words, location, how recent, years of experience. It takes about a minute and costs nothing, but it can't judge things like a \"graduate\" role that really wants 3 years."
                  : "Scout downloads the listings first, then \(mode == "codex" ? "Codex" : mode == "claude" ? "Claude Code" : "your agent") opens each one, drops the ones that don't really fit (you'll see why under Ruled out) and writes why the rest match. It can also search sites like Indeed for you. It takes a few minutes and uses your AI plan.")
@@ -75,6 +89,7 @@ struct AgentSetup: View {
             if workspace && ready.count == 2 && mode != "none" { Toggle("Ask the other agent for a quick second check", isOn: $quick) }
             Text("This uses your own Claude Code or Codex account, so you sign in there, not in Scout. Scout never sees your password. See what it's used on the AI page.")
                 .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         }
         .onAppear { if agents.list.isEmpty { agents.check() } }
     }

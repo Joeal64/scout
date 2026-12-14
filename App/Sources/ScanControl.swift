@@ -45,10 +45,11 @@ struct ScanControl: View {
     @ObservedObject var model: AppModel
     var body: some View {
         let busy = model.busy
+        let paused = model.live.stats.state == "paused"
         VStack(alignment:.trailing,spacing:4) {
             Button { model.manualScan() } label: {
-                Label(busy ? (model.live.isReview ? "Reviewing…" : "Scanning…") : model.live.isDone ? "Run Scan Again" : "Run Scan",
-                      systemImage: busy ? "clock" : model.live.isDone ? "arrow.clockwise" : "play.fill")
+                Label(busy ? (paused ? "Paused" : model.live.isReview ? "Reviewing…" : "Scanning…") : model.live.isDone ? "Run Scan Again" : "Run Scan",
+                      systemImage: busy ? (paused ? "pause.fill" : "clock") : model.live.isDone ? "arrow.clockwise" : "play.fill")
                     .font(.headline).frame(minWidth:110)
             }.controlSize(.large).buttonStyle(.borderedProminent).keyboardShortcut("r",modifiers:.command)
                 .disabled(busy).accessibilityHint("Checks your selected job sources now")

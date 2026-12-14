@@ -123,7 +123,7 @@ struct SettingsForm: View {
                 }
             }
             Card(title: "Who runs the scan", icon: "sparkles") {
-                AgentSetup(agents: model.agents, mode: $model.c.ai.mode, quick: $model.c.ai.quick_review, workspace: model.c.usesWorkspace)
+                AgentSetup(agents: model.agents, ai: $model.c.ai, quick: $model.c.ai.quick_review, workspace: model.c.usesWorkspace)
                 SetupSearchButton(model: model)
                 Text("Extra instructions for the AI").font(.system(size: 12, weight: .semibold))
                 TextEditor(text: $model.c.extra_instructions).font(.system(size: 12)).frame(height: 60)
@@ -202,9 +202,9 @@ struct SourcesPicker: View {
             ForEach(Self.webSites, id: \.0) { site in
                 Toggle(site.1, isOn: Binding(get: { c.sources.agent_sites.contains(site.0) },
                                              set: { on in if on { c.sources.agent_sites.append(site.0) } else { c.sources.agent_sites.removeAll { $0 == site.0 } } }))
-                    .disabled(c.ai.mode == "none")
+                    .disabled(!["claude","codex"].contains(c.ai.mode))
             }
-            if c.ai.mode == "none" { Explain("Pick Claude Code or Codex under \"Who runs the scan\" to use these.").foregroundStyle(.orange) }
+            if !["claude","codex"].contains(c.ai.mode) { Explain("Pick Claude Code or Codex under \"Who runs the scan\" to use these.").foregroundStyle(.orange) }
         }
     }
 }

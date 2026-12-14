@@ -36,7 +36,7 @@ struct OnboardingView: View {
                 case 1:
                     Text("Choose a reviewer or continue without AI. To sign in, launch the installed tool once in Terminal and follow its prompts.")
                     SetupSearchButton(model: s)
-                    AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review, workspace: s.c.usesWorkspace)
+                    AgentSetup(agents: s.agents, ai: $s.c.ai, quick: $s.c.ai.quick_review, workspace: s.c.usesWorkspace)
                 case 2:
                     ExtensionSetup()
                 case 3:

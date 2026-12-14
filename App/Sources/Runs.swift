@@ -4,6 +4,7 @@ import Foundation
 struct Role: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (title ?? "") + (url ?? "") }
     var company: String?; var title: String?; var location: String?; var url: String?; var note: String?; var source: String?
+    var unchecked: Bool? = nil
     var why: [String]? = nil        // reasons it matched, grounded in the posting
     var flags: [String]? = nil      // possible dealbreakers to check (graduation window, work authorisation…)
     var checked: String? = nil      // when Scout last saw the posting live
@@ -21,10 +22,12 @@ struct Excluded: Codable, Identifiable, Hashable {
 struct Summary: Codable {
     var date: String?; var lead: String?; var reviewer: String?; var headline: String?
     var roles: [Role]?; var deadlines: [Deadline]?; var errors: [String]?
+    var agentProblem: String?, failedAgent: String?
     var excluded: [Excluded]?
 }
 
 struct LiveState: Equatable {
+    var stats = ScanStats()
     var percent = 0
     var phase = "idle"      // idle, scanning, review…, done, done with errors
     var detail = ""         // engine step or progress line
@@ -63,6 +66,7 @@ enum RunStore {
             }
         } else if let d = FileManager.default.contents(atPath: folder(for: day, c) + "/progress.json"),
                   let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
+            s.stats = (try? JSONDecoder().decode(ScanStats.self,from:d)) ?? ScanStats()
             s.percent = j["percent"] as? Int ?? 0
             s.phase = (j["phase"] as? String) == "done" ? "done" : "scanning"
             s.detail = j["phase"] as? String ?? ""

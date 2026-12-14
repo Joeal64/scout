@@ -6,6 +6,7 @@ func scoutMenuBarImage(_ s: LiveState, failed: Bool) -> NSImage {
     let label: String
     switch true {
     case s.phase == "idle": label = ""
+    case s.stats.state == "paused": label = "Ⅱ"
     case s.isDone: label = failed ? "!" : "✓"
     case s.isReview: label = "review"
     default: label = "\(s.percent)%"

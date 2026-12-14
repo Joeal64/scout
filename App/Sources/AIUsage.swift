@@ -9,7 +9,24 @@ struct UsageEntry: Codable, Identifiable {
     var input: Int?; var output: Int?; var cached: Int?; var cost: Double?; var ok: Bool; var note: String?
 }
 
+private final class StreamBuffer: @unchecked Sendable {
+    private var data = Data()
+    private let lock = NSLock()
+    func append(_ bytes:Data) { lock.lock(); defer { lock.unlock() }; data.append(bytes) }
+    var text:String { lock.lock(); defer { lock.unlock() }; return String(decoding:data,as:UTF8.self) }
+}
+
 enum AgentRun {
+    static func name(_ key:String) -> String { key == "claude" ? "Claude Code" : "Codex" }
+    static func limit(_ key:String,_ message:String) -> String? {
+        guard message.range(of:#"(?i)usage[ _-]?limit|rate[ _-]?limit|hit your limit|quota|credits?\b|\b429\b|overloaded"#,options:.regularExpression) != nil else { return nil }
+        var result = name(key) + " ran out of usage. Results so far are kept."
+        if let range = message.range(of:#"(?i)(?:resets?|try again)[^\d\n]{0,20}\d{1,2}:\d{2}(?:\s?[ap]m)?(?:\s(?:UTC|GMT))?"#,options:.regularExpression),
+           let time = message[range].firstIndex(where: { $0.isNumber }) {
+            result += " Try again at " + message[time..<range.upperBound] + "."
+        } else { result += " Try again later." }
+        return result
+    }
     static var log: String { Paths.support + "/ai_usage.jsonl" }
 
     /// Runs one prompt. Adds the JSON output flag so token counts come back, then unwraps the reply text.
@@ -20,13 +37,38 @@ enum AgentRun {
         else if let i = a.firstIndex(of: "exec") { a.insert("--json", at: i + 1) }
         let p = Process(), input = Pipe(), output = Pipe()
         p.executableURL = URL(fileURLWithPath: path); p.currentDirectoryURL = dir; p.arguments = a
-        p.standardInput = input; p.standardOutput = output; p.standardError = FileHandle.nullDevice
+        let err = Pipe(), stderr = StreamBuffer(), stdout = StreamBuffer()
+        p.standardInput = input; p.standardOutput = output; p.standardError = err
         let start = Date()
-        do { try p.run() } catch { return ("", -1, error.localizedDescription) }
-        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { if p.isRunning { p.terminate() } }
-        try? input.fileHandleForWriting.write(contentsOf: Data(prompt.utf8)); try? input.fileHandleForWriting.close()
-        let raw = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+        do { try p.run() } catch { return ("", -1, "Couldn’t start the agent. Check AI settings.") }
+        let readers = DispatchGroup()
+        for (stream,buffer) in [(output,stdout),(err,stderr)] {
+            DispatchQueue.global().async(group:readers) { buffer.append(stream.fileHandleForReading.readDataToEndOfFile()) }
+        }
+        DispatchQueue.global().async {
+            try? input.fileHandleForWriting.write(contentsOf: Data(prompt.utf8))
+            try? input.fileHandleForWriting.close()
+        }
+        let session = ScanSession.active
+        let step = session?.stats.current ?? ""
+        var cancelled = false
+        while p.isRunning {
+            let action = session?.action
+            if action == "stop" || Date().timeIntervalSince(start) >= timeout {
+                cancelled = true
+                p.terminate()
+                for _ in 0..<20 where p.isRunning { Thread.sleep(forTimeInterval:0.1) }
+                if p.isRunning { kill(p.processIdentifier,SIGKILL) }
+                break
+            }
+            if action == "pause", session?.stats.state != "pausing" {
+                session?.publish("Will pause after the AI finishes this step",state:"pausing")
+            } else if action == "resume", session?.stats.state == "pausing" { session?.publish(step) }
+            Thread.sleep(forTimeInterval:0.2)
+        }
         p.waitUntilExit()
+        _ = readers.wait(timeout:.now()+2)
+        let raw = stdout.text
         var e = UsageEntry(at: ISO8601DateFormatter().string(from: start), agent: key, purpose: purpose,
                            seconds: (Date().timeIntervalSince(start) * 10).rounded() / 10, ok: p.terminationStatus == 0)
         var text = raw
@@ -56,6 +98,11 @@ enum AgentRun {
                 }
             }
             text = reply
+        }
+        if cancelled { e.ok = false; e.note = session?.action == "stop" ? "Review stopped." : "Review took too long. Try again." }
+        else if !e.ok || text.isEmpty || !text.contains("{") {
+            e.note = limit(key,[e.note ?? "",text,stderr.text,raw].joined(separator:"\n")) ?? "Couldn’t complete the request. Check sign-in and try again."
+            e.ok = false
         }
         record(e)
         return (text, e.ok ? 0 : max(p.terminationStatus, 1), e.note)
@@ -112,7 +159,7 @@ final class UsageModel: ObservableObject {
 struct AIPage: View {
     @StateObject var usage = UsageModel()
     @StateObject var agents = AgentsModel()
-    let name = ["claude": "Claude Code", "codex": "Codex"]
+    let name = ["claude": "Claude Code", "codex": "Codex","ollama":"Ollama · free (local)","lmstudio":"LM Studio · free (local)","hosted":"Hosted model"]
 
     func fmt(_ n: Int) -> String { n >= 1_000_000 ? String(format: "%.1fM", Double(n) / 1e6) : n >= 1000 ? String(format: "%.1fk", Double(n) / 1e3) : "\(n)" }
 
@@ -126,6 +173,14 @@ struct AIPage: View {
                     HStack(alignment: .top, spacing: 12) {
                         ForEach(agents.list) { a in agentCard(a) }
                     }
+                    ForEach(["ollama","lmstudio","hosted"],id:\.self) { k in
+                        HStack {
+                            Text(ModelClient.names[k] ?? k).bold()
+                            Spacer()
+                            Text(k == "hosted" ? "Paid · API key in Keychain" : "Free · local review")
+                        }.padding(12).background(Color.primary.opacity(0.05),in:RoundedRectangle(cornerRadius:9))
+                    }
+                    Text("Choose a model under Who runs the scan in Settings.").font(.caption)
                     usageSection
                 }.padding(24).frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -143,6 +198,9 @@ struct AIPage: View {
                 else if case .some(.some(true)) = state { Label("Signed in", systemImage: "checkmark.circle.fill").font(.caption).foregroundStyle(.green) }
                 else if case .some(.some(false)) = state { Label("Not signed in", systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
                 else { Text("Checking…").font(.caption).foregroundStyle(.secondary) }
+            }
+            if let last = usage.entries.first(where: { $0.agent == a.key }), let note = last.note, note.contains("ran out of usage") {
+                Label("Out of usage · " + (note.components(separatedBy:"kept. ").last ?? ""),systemImage:"exclamationmark.circle.fill").foregroundStyle(.red).font(.caption)
             }
             if let v = a.version { Text(v).font(.caption).foregroundStyle(.secondary) }
             if !a.ready {
@@ -177,7 +235,7 @@ struct AIPage: View {
                     stat(String(format: "%.0f s", recent.map(\.seconds).reduce(0, +)), "agent time")
                     stat("\(recent.filter { !$0.ok }.count)", "failed")
                 }
-                ForEach(["claude", "codex"], id: \.self) { k in
+                ForEach(["claude", "codex","ollama","lmstudio","hosted"], id: \.self) { k in
                     let mine = recent.filter { $0.agent == k }
                     if !mine.isEmpty {
                         let byPurpose = Dictionary(grouping: mine, by: \.purpose).map { ($0.key, $0.value.count) }.sorted { $0.1 > $1.1 }
@@ -219,14 +277,23 @@ struct AIPage: View {
 /// the extra job sites the user picked (Indeed, IrishJobs and so on) through its own web search.
 enum AgentPass {
     static func apply(_ summary: [String: Any], _ c: Config) -> [String: Any] {
-        guard let a = Insights.agent(c), a.key == c.ai.mode else { return summary }
+
         var s = summary
         let roles = (summary["roles"] as? [[String: Any]] ?? [])
+        func failed(_ note:String) -> [String:Any] {
+            var result = summary
+            result["failedAgent"] = c.ai.mode
+            result["agentProblem"] = note
+            result["roles"] = roles.map { row in var r = row; r["unchecked"] = true; return r }
+            return result
+        }
+        if roles.isEmpty && c.sources.agent_sites.isEmpty { return summary }
+        guard let a = Insights.agent(c), a.key == c.ai.mode else { return failed("The selected agent isn’t available. Check AI settings.") }
         let brief: [String: Any] = [
             "looking_for": c.profile.looking_for, "level": c.profile.level, "graduation": c.profile.graduation,
             "available_from": c.profile.available_from, "locations": c.locations, "remote_ok": c.remote_ok,
             "max_years_experience": c.max_years_experience, "title_words": c.title_include, "field_words": c.field_keywords,
-            "posted_within_days": c.posted_within_days]
+            "posted_within_days": c.posted_within_days,"exclude_rules":c.exclude_rules,"extra_instructions":c.extra_instructions]
         let short = roles.prefix(25).map { ["company": $0["company"] ?? "", "title": $0["title"] ?? "", "location": $0["location"] ?? "", "url": $0["url"] ?? ""] }
         let input = (try? JSONSerialization.data(withJSONObject: ["preferences": brief, "roles": short, "search_sites": c.sources.agent_sites])).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
         let prompt = """
@@ -244,16 +311,17 @@ enum AgentPass {
             : ["--search", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-"]
         let r = AgentRun.run(a.key, a.path, args, prompt, purpose: "Run the scan", timeout: 900)
         let who = a.key == "claude" ? "Claude Code" : "Codex"
-        guard let st = r.text.firstIndex(of: "{"), let en = r.text.lastIndex(of: "}"),
-              let j = try? JSONSerialization.jsonObject(with: Data(r.text[st...en].utf8)) as? [String: Any] else {
-            var errs = summary["errors"] as? [String] ?? []
-            errs.append("\(who) couldn't check today's roles\(r.note.map { ": \($0)" } ?? ""). The roles below are unchecked.")
-            s["errors"] = errs; return s
+        guard r.status == 0, let st = r.text.firstIndex(of: "{"), let en = r.text.lastIndex(of: "}"), st <= en,
+              let j = try? JSONSerialization.jsonObject(with: Data(r.text[st...en].utf8)) as? [String: Any],
+              j["checked"] is [[String:Any]] else {
+            return failed(r.note ?? "Couldn’t read the review. Matches are saved.")
         }
         let checked = Dictionary((j["checked"] as? [[String: Any]] ?? []).compactMap { e in (e["url"] as? String).map { ($0, e) } }, uniquingKeysWith: { a, _ in a })
         var kept: [[String: Any]] = [], dropped = summary["excluded"] as? [[String: Any]] ?? []
         for var role in roles {
-            guard let e = checked[role["url"] as? String ?? ""] else { kept.append(role); continue }
+            guard let e = checked[role["url"] as? String ?? ""], let decision = e["keep"] as? Bool,
+                  decision || !(e["reason"] as? String ?? "").isEmpty else { role["unchecked"] = true; kept.append(role); continue }
+            role["unchecked"] = nil
             if e["keep"] as? Bool == false {
                 dropped.insert(["company": role["company"] ?? "", "title": role["title"] ?? "", "location": role["location"] ?? "", "url": role["url"] ?? "",
                                 "reason": "\(who): " + (e["reason"] as? String ?? "doesn't fit")], at: 0)
@@ -263,15 +331,17 @@ enum AgentPass {
                 kept.append(role)
             }
         }
-        let known = Set(kept.compactMap { $0["url"] as? String })
+        var known = Set(roles.compactMap { $0["url"] as? String })
         for e in j["added"] as? [[String: Any]] ?? [] {
-            guard let u = e["url"] as? String, u.hasPrefix("https://"), !known.contains(u) else { continue }
+            guard let u = e["url"] as? String, u.hasPrefix("https://"), known.insert(u).inserted else { continue }
             kept.append(["company": e["company"] ?? "", "title": e["title"] ?? "", "location": e["location"] ?? "", "url": u, "source": "agent",
                          "why": e["why"] ?? [], "flags": e["flags"] ?? [], "checked": ISO8601DateFormatter().string(from: Date()), "also": [],
                          "provider": e["site"] ?? who, "provider_url": "", "note": "found by \(who) on \(e["site"] as? String ?? "the web")"])
         }
         s["roles"] = kept; s["excluded"] = Array(dropped.prefix(60)); s["lead"] = who
         s["headline"] = "\(kept.count) new matching role\(kept.count == 1 ? "" : "s"), checked by \(who)"
+        let pending = kept.filter { $0["unchecked"] as? Bool == true }.count
+        if pending > 0 { s["headline"] = "\(kept.count) matches. \(pending) still need checking." }
         return s
     }
 }

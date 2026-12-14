@@ -20,17 +20,18 @@ enum ScanEngine {
         guard let url = URL(string: urlString) else { throw NSError(domain: "Scout", code: 1, userInfo: [NSLocalizedDescriptionKey: "bad URL"]) }
         var lastError: Error = NSError(domain: "Scout", code: 2, userInfo: [NSLocalizedDescriptionKey: "no response"])
         for attempt in 0..<tries {
+            if ScanSession.active?.checkpoint() == false { throw CancellationError() }
             var req = URLRequest(url: url, timeoutInterval: 25)
             req.setValue(userAgent, forHTTPHeaderField: "User-Agent"); req.setValue("application/json", forHTTPHeaderField: "Accept")
             let sem = DispatchSemaphore(value: 0)
             var data: Data?; var resp: HTTPURLResponse?; var err: Error?
             URLSession.shared.dataTask(with: req) { d, r, e in data = d; resp = r as? HTTPURLResponse; err = e; sem.signal() }.resume()
             sem.wait()
-            if let err { lastError = err; Thread.sleep(forTimeInterval: Double(2 * (attempt + 1))); continue }
+            if let err { lastError = err; if attempt + 1 < tries { _ = ScanSession.wait(Double(2 * (attempt + 1)), "Connection failed. Waiting to retry") }; continue }
             let code = resp?.statusCode ?? 0
             if code == 429 || code >= 500 {
                 lastError = NSError(domain: "Scout", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])
-                Thread.sleep(forTimeInterval: min(60, retryAfter(resp) ?? Double(10 * (attempt + 1)))); continue
+                if attempt + 1 < tries { _ = ScanSession.wait(min(60, retryAfter(resp) ?? Double(10 * (attempt + 1))), "Board unavailable. Waiting to retry") }; continue
             }
             guard (200..<300).contains(code), let data else { throw NSError(domain: "Scout", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"]) }
             return try JSONSerialization.jsonObject(with: data)
@@ -193,7 +194,7 @@ enum ScanEngine {
                     let sem = DispatchSemaphore(value: 0); var data: Data?; var code = 0
                     URLSession.shared.dataTask(with: req) { d, r, _ in data = d; code = (r as? HTTPURLResponse)?.statusCode ?? 0; sem.signal() }.resume(); sem.wait()
                     if code == 200 { html = data.map { String(decoding: $0, as: UTF8.self) }; break }
-                    if code == 429 || code == 999 { limited += 1; Thread.sleep(forTimeInterval: Double(45 * (attempt + 1))); continue }
+                    if code == 429 || code == 999 { limited += 1; guard ScanSession.wait(Double(45 * (attempt + 1)), "LinkedIn limited requests. Waiting \(45 * (attempt+1)) seconds") else { return out }; continue }
                     break
                 }
                 guard let html else {
@@ -216,7 +217,7 @@ enum ScanEngine {
                     out.append(Posting(provider: "LinkedIn", provider_url: "https://www.linkedin.com/jobs", company: company, title: title, location: location,
                                        url: link, posted: posted, remote: location.lowercased().contains("remote"), description: ""))
                 }
-                Thread.sleep(forTimeInterval: 8)
+                guard ScanSession.wait(8,"LinkedIn · waiting 8 seconds before the next page") else { return out }
             }
         }
         return out
@@ -320,7 +321,7 @@ enum ScanEngine {
     static func run(data: String, date: String) -> Int32 {
         let run = "\(data)/runs/\(date)"
         try? FileManager.default.createDirectory(atPath: run, withIntermediateDirectories: true)
-        let c = (FileManager.default.contents(atPath: data + "/config.json")).flatMap { try? JSONDecoder().decode(Config.self, from: $0) } ?? Config()
+        var c = (FileManager.default.contents(atPath: data + "/config.json")).flatMap { try? JSONDecoder().decode(Config.self, from: $0) } ?? Config()
 
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
@@ -332,19 +333,33 @@ enum ScanEngine {
         if c.sources.workingnomads { plan.append(("Working Nomads", workingnomads)) }
         if c.sources.linkedin && !c.usesWorkspace { plan.append(("LinkedIn", { try linkedin(c) })) }
         for co in Packs.companies(c) { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
-        let total = plan.count + 1
-        func progress(_ done: Int, _ phase: String, finished: Bool = false) {
-            write(["percent": finished ? 100 : done * 100 / max(total, 1), "phase": finished ? "done" : phase, "done": done, "total": total,
-                   "updated": ISO8601DateFormatter().string(from: Date())], run + "/progress.json")
-        }
-
+        let retry = ProcessInfo.processInfo.environment["SCOUT_REVIEW_ONLY"]
+        if let retry { plan = []; c.ai.mode = retry }
+        let session = ScanSession(run,plan.count)
+        ScanSession.active = session
+        defer { ScanSession.active = nil }
+        session.publish("Starting scan")
         var postings: [Posting] = [], errors: [String] = []
-        for (i, (label, fetch)) in plan.enumerated() {
-            progress(i, "checking \(label)")
-            do { postings += try fetch() } catch { errors.append("\(label): \(error.localizedDescription)") }
-            Thread.sleep(forTimeInterval: label == "LinkedIn" ? 0 : 0.4)
+        var passing = Set<String>()
+        for (i,(label,fetch)) in plan.enumerated() {
+            guard session.checkpoint() else { break }
+            session.publish("Reading " + label + " listings")
+            do {
+                let batch = try fetch()
+                postings += batch
+                for p in batch where !p.url.isEmpty && check(p,c).0 { passing.insert(dupKey(p)) }
+                session.stats.found_so_far = postings.count
+                session.stats.matches_so_far = passing.count
+                session.stats.done = i+1
+                session.publish("\(label) · \(batch.count) postings")
+            } catch {
+                errors.append("\(label): \(error.localizedDescription)")
+                session.stats.done = i+1
+                session.publish(label + " was unavailable")
+            }
+            Thread.sleep(forTimeInterval:0.4)
         }
-
+        session.checkpoint()
         // Group duplicate listings and keep the employer's own link; remember where else it was listed.
         var groups: [String: [Posting]] = [:]
         for p in postings where !p.url.isEmpty { groups[dupKey(p), default: []].append(p) }
@@ -371,8 +386,8 @@ enum ScanEngine {
         let earlierURLs = Set(earlier.compactMap { $0["url"] as? String })
         let fresh = kept.filter { !seenBefore.contains($0.0.url) || earlierURLs.contains($0.0.url) }
 
-        write(kept.map { ["provider": $0.0.provider, "provider_url": $0.0.provider_url, "company": $0.0.company, "title": $0.0.title,
-                          "location": $0.0.location, "url": $0.0.url, "posted": $0.0.posted ?? "", "remote": $0.0.remote] }, run + "/results.json")
+        if retry == nil { write(kept.map { ["provider": $0.0.provider, "provider_url": $0.0.provider_url, "company": $0.0.company, "title": $0.0.title,
+                          "location": $0.0.location, "url": $0.0.url, "posted": $0.0.posted ?? "", "remote": $0.0.remote] }, run + "/results.json") }
         let state = errors.isEmpty ? "success" : (postings.isEmpty ? "failed" : "partial")
         var summary: [String: Any] = [
             "date": date, "lead": "Scout", "reviewer": "", "state": state,
@@ -387,13 +402,50 @@ enum ScanEngine {
             "errors": errors,
             "excluded": ruledOut,
         ]
-        if ["claude", "codex"].contains(c.ai.mode), !c.usesWorkspace {
-            progress(total, "Checking roles with \(c.ai.mode == "claude" ? "Claude Code" : "Codex")", finished: false)
-            summary = AgentPass.apply(summary, c)
+        if retry != nil {
+            guard let d = FileManager.default.contents(atPath:run+"/SUMMARY.json"), let saved = try? JSONSerialization.jsonObject(with:d) as? [String:Any] else { session.publish("No saved scan",state:"done"); return 2 }
+            summary = saved
+            let problem = saved["agentProblem"] as? String
+            summary["errors"] = (saved["errors"] as? [String] ?? []).filter { $0 != problem }
+            summary["agentProblem"] = nil
+            summary["failedAgent"] = nil
+        } else {
+            var rows = summary["roles"] as? [[String:Any]] ?? []
+            let urls = Set(rows.compactMap{$0["url"] as? String})
+            rows += earlier.filter { !urls.contains($0["url"] as? String ?? "") }
+            summary["roles"] = rows
+            if rows.count != fresh.count { summary["headline"] = "\(rows.count) matches today, including earlier results" }
         }
-        write(summary, run + "/SUMMARY.json")
+        let base = summary
+        let count = (summary["roles"] as? [[String:Any]])?.count ?? 0
+        if session.checkpoint(), c.ai.mode != "none", !c.usesWorkspace {
+            session.stats.matches_so_far = count
+            session.publish("Checking \(count) roles with " + (ModelClient.names[c.ai.mode] ?? AgentRun.name(c.ai.mode)))
+            if ModelClient.names[c.ai.mode] != nil {
+                let cache = run+"/review-text.json"
+                var texts = (FileManager.default.contents(atPath:cache).flatMap { try? JSONDecoder().decode([String:String].self,from:$0) }) ?? [:]
+                for (p,_) in fresh { texts[p.url] = String(p.description.prefix(1800)) }
+                write(texts,cache)
+                summary = ModelClient(ai:c.ai).review(summary,c,texts)
+            } else { summary = AgentPass.apply(summary,c) }
+            if session.checkpoint() { session.publish("Review finished") }
+        }
+        if session.stopped {
+            summary = base
+            if c.ai.mode != "none" {
+                summary["roles"] = (base["roles"] as? [[String:Any]] ?? []).map { row in var r = row; r["unchecked"] = true; return r }
+            }
+            summary["state"] = "partial"
+            summary["headline"] = "Stopped early. Kept \(count) matching roles."
+        }
+        errors = summary["errors"] as? [String] ?? []
+        guard let data = try? JSONSerialization.data(withJSONObject:summary,options:[.prettyPrinted,.sortedKeys]),
+              (try? data.write(to:URL(fileURLWithPath:run+"/SUMMARY.json"),options:.atomic)) != nil else {
+            session.publish("Couldn’t save the report. Check disk space.",state:"done"); return 2
+        }
         var lines = ["# Scout report - \(date)", "", summary["headline"] as! String, ""]
         let finalRoles = summary["roles"] as? [[String: Any]] ?? []
+        if let problem = summary["agentProblem"] as? String { lines += [problem,""] }
         lines += finalRoles.isEmpty ? ["No new matches."] : finalRoles.map { r in
             let loc = (r["location"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "location not given"
             return "- **\(r["company"] as? String ?? "")** - \(r["title"] as? String ?? "") (\(loc)) - \(r["url"] as? String ?? "")" }
@@ -401,9 +453,10 @@ enum ScanEngine {
         try? (lines.joined(separator: "\n") + "\n").write(toFile: run + "/REPORT.md", atomically: true, encoding: .utf8)
         // Only remember roles as seen once the summary that shows them is saved.
         write(Array(seenBefore.union(seenNow)).sorted(), seenPath)
-        progress(total, "done", finished: true)
+        session.stats.matches_so_far = finalRoles.count
+        session.publish(session.stopped ? "Stopped early" : "Scan complete",state:"done")
         print(summary["headline"] as? String ?? "")
-        return state == "failed" ? 2 : 0
+        return !session.stopped && state == "failed" ? 2 : 0
     }
 }
 

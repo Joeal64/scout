@@ -46,7 +46,7 @@ struct SidebarMock: View {
         VStack(alignment: .leading, spacing: 4) {
             TrafficLights().padding(.bottom, 18)
             HStack(spacing: 9) { AppIcon(size: 26); Text("Scout").font(.system(size: 16, weight: .bold)) }.padding(.bottom, 14)
-            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("History", "clock.arrow.circlepath")], id: \.0) { n, i in
+            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("History", "clock.arrow.circlepath"), ("AI", "sparkles")], id: \.0) { n, i in
                 HStack(spacing: 9) { Image(systemName: i).frame(width: 18); Text(n).font(.system(size: 13.5)) ; Spacer() }
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(n == selected ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 7))
@@ -118,7 +118,9 @@ struct TodayMock: View {
                 Rectangle().fill(line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 18) {
                     if scan < 1 {
-                        VStack(alignment: .leading, spacing: 10) { Text("Checking job boards").font(.system(size: 15, weight: .semibold)); Bar(fraction: scan, label: "\(Int(scan * 100))%") }
+                        VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading Stripe listings").bold(); Spacer(); Text("Pause").foregroundColor(.blue); Text("Stop").foregroundColor(.red) }
+                            Text("Postings and matches update as each board finishes").foregroundColor(sub)
+                             Bar(fraction: scan, label: "\(Int(scan * 100))%") }
                     } else {
                         HStack(spacing: 10) {
                             Image(systemName: "checkmark.circle.fill").foregroundColor(.green).font(.system(size: 20))
@@ -126,12 +128,6 @@ struct TodayMock: View {
                             Spacer()
                             Text("View report").font(.system(size: 12.5)).padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
                         }.padding(12).background(Color.green.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text("To do: assessments and deadlines").font(.system(size: 17, weight: .bold)).padding(.bottom, 4)
-                            ForEach(Array(sampleDeadlines.enumerated()), id: \.offset) { i, d in
-                                DeadlineMock(company: d.0, what: d.1, days: d.2).opacity(seg(reveal, Double(i) * 0.15, Double(i) * 0.15 + 0.3)).offset(y: 12 * (1 - seg(reveal, Double(i) * 0.15, Double(i) * 0.15 + 0.3)))
-                            }
-                        }
                         VStack(alignment: .leading, spacing: 0) {
                             Text("Apply (3 new)").font(.system(size: 17, weight: .bold))
                             ForEach(Array(sampleRoles.enumerated()), id: \.offset) { i, r in
@@ -242,6 +238,33 @@ struct Caption: View {
     }
 }
 
+struct FeatureMock: View {
+    let index:Int
+    let titles = ["Company lists", "Who runs the scan?", "AI"]
+    let rows = [
+        [("Ireland", "10 boards"), ("Big tech", "36 boards"), ("AI companies", "23 boards"), ("Simplify new-grad list", "Optional")],
+        [("No AI", "Use my filters"), ("Claude Code", "Use my plan"), ("Codex", "Use my plan")],
+        [("Claude Code", "Signed in"), ("Codex", "Signed in"), ("Recent requests", "Example scan"), ("Run the scan", "1.2k tokens · 18 s")]
+    ]
+    var body: some View {
+        HStack(spacing:0) {
+            SidebarMock(selected:index == 2 ? "AI" : "Settings")
+            VStack(alignment:.leading,spacing:22) {
+                Text(titles[index]).font(.system(size:30,weight:.bold))
+                ForEach(rows[index],id:\.0) { row in
+                    HStack {
+                        Text(row.0).bold()
+                        Spacer()
+                        Text(row.1).foregroundColor(sub)
+                    }.padding(16).background(Color.white.opacity(0.06),in:RoundedRectangle(cornerRadius:9))
+                }
+                Text(["Choose the lists you want Scout to check.", "You can change this in Settings.", "Example activity. Your plan limits still apply."][index]).foregroundColor(sub)
+                Spacer()
+            }.padding(36).font(.system(size:19))
+        }.frame(width:920,height:510).background(winBG).foregroundColor(ivory).clipShape(RoundedRectangle(cornerRadius:16))
+    }
+}
+
 // ---------- video timeline (seconds) ----------
 func videoFrame(_ s: Double) -> some View {
     Backdrop {
@@ -275,20 +298,15 @@ func videoFrame(_ s: Double) -> some View {
                     TodayMock(scan: scan < 1 ? scan : 1, reveal: reveal, ruled: ruled).scaleEffect(0.78)
                 }.opacity(inA * out).offset(y: 40 * (1 - inA))
             }
-            // 17–21.4: detail window
-            if s >= 17 && s < 21.6 {
-                let inA = seg(s, 17.0, 17.8), out = 1 - seg(s, 21.0, 21.6)
-                HStack(spacing: 60) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Know who to message").font(.system(size: 44, weight: .bold)).foregroundColor(ivory)
-                        Text("Company research, a recruiter to try,\nand small project ideas for each role.\nYou always send the message yourself.").font(.system(size: 22)).foregroundColor(Color.white.opacity(0.75))
-                    }
-                    DetailMock().scaleEffect(0.9)
-                }.opacity(inA * out).offset(x: 30 * (1 - inA))
+            if s >= 17.4 && s < 26.4 {
+                let t = s - 17.4, index = min(2,Int(t/3)), time = t.truncatingRemainder(dividingBy:3)
+                VStack(spacing:50) {
+                    Caption(title:["Pick the companies you care about", "Choose how to review matches", "See what each request used"][index])
+                    FeatureMock(index:index)
+                }.opacity(seg(time,0,0.25)*(1-seg(time,2.7,3)))
             }
-            // 21.2–25: end card
-            if s >= 21.2 {
-                let a = seg(s, 21.2, 22.0)
+            if s >= 26.4 {
+                let a = seg(s, 26.4, 27.1)
                 VStack(spacing: 20) {
                     AppIcon(size: 160)
                     Caption(title: "Download Scout. It's free.", subtitle: "Open source · no account · made for Mac", opacity: a)
@@ -310,12 +328,15 @@ MainActor.assumeIsolated {
     let mode = CommandLine.arguments[1], out = CommandLine.arguments[2]
     try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
     if mode == "shots" {
+        for (i,key) in ["companies","review","ai"].enumerated() {
+            png(Backdrop { FeatureMock(index:i) }.frame(width:1080,height:680),out + "/" + key + ".png",scale:2)
+        }
         png(Backdrop { TodayMock().padding(60) }.frame(width: 1180, height: 1020), out + "/today.png", scale: 2)
         png(Backdrop { DetailMock().padding(50) }.frame(width: 660, height: 740), out + "/detail.png", scale: 2)
         png(Backdrop { VStack { MenuBarMock(percent: 64); Spacer() } }.frame(width: 900, height: 120), out + "/menubar.png", scale: 2)
         png(Backdrop { TodayMock(scan: 0.64, reveal: 0, ruled: 0).padding(60) }.frame(width: 1180, height: 1020), out + "/scanning.png", scale: 2)
     } else {
-        let fps = 30.0, seconds = 25.0
+        let fps = 30.0, seconds = 30.0
         for i in 0..<Int(fps * seconds) {
             png(videoFrame(Double(i) / fps), String(format: "%@/f%04d.png", out, i), scale: 1)
         }

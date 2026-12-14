@@ -1,0 +1,106 @@
+import SwiftUI
+
+struct ScanStats: Codable, Equatable {
+    var current = "Starting scan"
+    var done = 0, total = 0, found_so_far = 0, matches_so_far = 0
+    var recent: [String] = []
+    var state = "running"
+    var percent = 0
+    var phase = "scanning"
+    var updated = ""
+}
+final class ScanSession {
+    static var active: ScanSession?
+    let dir: String
+    var stats = ScanStats()
+    var stopped = false
+    init(_ dir:String,_ count:Int) {
+        self.dir = dir; stats.total = count
+        try? FileManager.default.removeItem(atPath:dir+"/control.json")
+    }
+    var action:String {
+        guard let d = FileManager.default.contents(atPath:dir+"/control.json") else { return "" }
+        return (try? JSONDecoder().decode([String:String].self,from:d))?["action"] ?? ""
+    }
+    func publish(_ message:String, state:String = "running", event:Bool = true) {
+        stats.current = message; stats.state = state
+        stats.phase = state == "done" ? "done" : message
+        stats.percent = state == "done" ? 100 : stats.done * 100 / (stats.total + 1)
+        if event && stats.recent.last != message { stats.recent = Array((stats.recent + [message]).suffix(8)) }
+        stats.updated = ISO8601DateFormatter().string(from:Date())
+        try? JSONEncoder().encode(stats).write(to:URL(fileURLWithPath:dir+"/progress.json"),options:.atomic)
+    }
+    @discardableResult func checkpoint() -> Bool {
+        if stopped { return false }
+        let previous = stats.current
+        var paused = false
+        while action == "pause" {
+            if !paused { publish("Scan paused",state:"paused"); paused = true }
+            Thread.sleep(forTimeInterval:0.5)
+        }
+        if action == "stop" { stopped = true; publish("Saving results so far",state:"stopping"); return false }
+        if paused { publish(previous) }
+        return true
+    }
+    static func wait(_ seconds:Double,_ note:String) -> Bool {
+        let until = Date().addingTimeInterval(seconds)
+        active?.publish(note)
+        while Date() < until {
+            if active?.checkpoint() == false { return false }
+            Thread.sleep(forTimeInterval:0.25)
+        }
+        return true
+    }
+}
+extension AppModel {
+    func control(_ action:String) {
+        guard !config.usesWorkspace, busy else { return }
+        let url = URL(fileURLWithPath:RunStore.folder(for:today(),config)+"/control.json")
+        do { try JSONEncoder().encode(["action":action]).write(to:url,options:.atomic); refresh() }
+        catch { launchError = "Couldn’t update the scan. Check that the run folder is available." }
+    }
+}
+struct LiveScan: View {
+    @ObservedObject var model: AppModel
+    var body: some View {
+        let s = model.live.stats
+        let paused = s.state == "paused" || s.state == "pausing"
+        VStack(alignment:.leading,spacing:12) {
+            HStack {
+                Text(model.config.usesWorkspace ? model.live.detail : s.current).font(.headline).fixedSize(horizontal:false,vertical:true)
+                Spacer()
+                if !model.config.usesWorkspace {
+                    Button(paused ? "Resume" : "Pause") { model.control(paused ? "resume" : "pause") }
+                    Button("Stop",role:.destructive) { model.control("stop") }
+                }
+            }.disabled(s.state == "stopping")
+            BarView(fraction:Double(model.live.percent)/100,label:"\(model.live.percent)%")
+            if !model.config.usesWorkspace {
+                Text("\(s.done) of \(s.total) sources    ·    \(s.found_so_far) postings    ·    \(s.matches_so_far) matches").monospacedDigit()
+                ScrollView { VStack(alignment:.leading,spacing:5) {
+                    ForEach(Array(s.recent.reversed().enumerated()),id:\.offset) { _,line in Text(line).font(.callout).foregroundStyle(.secondary) }
+                }.frame(maxWidth:.infinity,alignment:.leading) }.frame(maxHeight:116)
+            }
+        }.padding(16).background(Color.primary.opacity(0.04),in:RoundedRectangle(cornerRadius:9))
+    }
+}
+
+struct ReviewRecovery: View {
+    let message:String
+    let key:String
+    let retry:(String)->Void
+    @StateObject private var usage = UsageModel()
+    var body: some View {
+        let other = key == "claude" ? "codex" : "claude"
+        VStack(alignment:.leading,spacing:9) {
+            Label(message,systemImage:"exclamationmark.triangle").fixedSize(horizontal:false,vertical:true)
+            HStack {
+                Button("Retry review") { retry(key) }
+                if case .some(.some(true)) = usage.login[other] {
+                    Button("Try with " + AgentRun.name(other)) { retry(other) }
+                }
+            }
+        }.padding(14).frame(maxWidth:.infinity,alignment:.leading)
+            .background(.orange.opacity(0.13),in:RoundedRectangle(cornerRadius:9)).onAppear { usage.load() }
+    }
+}

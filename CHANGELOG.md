@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-14
+
+- Watch live board, posting and match counts. Pause or resume built-in scans from Today or the menu bar. Stop early and keep a partial report.
+- Keep matches when a review fails. Retry just the review or switch to another signed-in agent. Removed the duplicate review step.
+- Added optional Ollama and LM Studio review, plus a compatible hosted endpoint with credentials in Keychain. Local checks use downloaded posting text. Unverified matches stay visible.
+- Today shows jobs only. Assessments and deadlines live on the Assessments page. Empty pages are centred and the Assessments filter lines up with the rest.
+
 ## [0.3.2] - 2026-12-14
 
 - Scout checks for updates once a day, not every hour. The orange "Update to…" button still appears on its own when there's a new version.

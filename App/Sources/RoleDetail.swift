@@ -145,11 +145,18 @@ struct RoleDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     switch m.tab {
+                    case let tab where ["company","recruiter"].contains(tab) && ModelClient.names[config.ai.mode] != nil:
+                        Text("Research needs an agent with web search. Choose Claude Code or Codex in Settings.")
                     case "company": companyTab
                     case "recruiter": recruiterTab
                     default: applyTab
                     }
-                    if !m.note.isEmpty { Text(m.note).font(.caption).foregroundStyle(.secondary) }
+                    if m.note.contains("ran out of usage"), m.tab != "apply" {
+                        ReviewRecovery(message:m.note,key:m.note.hasPrefix("Claude") ? "claude" : "codex") { k in
+                            var c = config; c.ai.mode = k
+                            if m.tab == "company" { m.researchCompany(c) } else { m.researchRecruiter(c) }
+                        }
+                    } else if !m.note.isEmpty { Text(m.note).font(.caption).foregroundStyle(.secondary) }
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(20)
             }
         }.frame(width: 560, height: 560)

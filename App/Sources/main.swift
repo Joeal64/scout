@@ -48,6 +48,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         menu.addItem(withTitle: "Open Scout", action: #selector(openMain), keyEquivalent: "o").target = self
         menu.addItem(withTitle: "Show today's summary", action: #selector(showSummary), keyEquivalent: "p").target = self
+        menu.addItem(withTitle:"Pause scan",action:#selector(pauseScan),keyEquivalent:"").target = self
+        menu.addItem(withTitle:"Stop scan",action:#selector(stopScan),keyEquivalent:"").target = self
         menu.addItem(withTitle: "Run today's scan", action: #selector(runNow), keyEquivalent: "r").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
@@ -58,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.menu = menu
 
         model.refresh(); render()
-        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+        Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
             self.model.refresh(); self.render()
             self.updateItem?.title = self.model.update.map { "Install update \($0)…" } ?? "Check for updates…"
         }
@@ -107,7 +109,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    var paused: Bool { ["paused","pausing"].contains(model.live.stats.state) }
+    @objc func pauseScan() { model.control(paused ? "resume" : "pause") }
+    @objc func stopScan() { model.control("stop") }
     func render() {
+        for entry in item.menu?.items ?? [] where entry.action == #selector(pauseScan) || entry.action == #selector(stopScan) {
+            entry.isHidden = !model.busy || model.config.usesWorkspace || model.live.stats.state == "stopping"
+            if entry.action == #selector(pauseScan) { entry.title = paused ? "Resume scan" : "Pause scan" }
+        }
         let failed = !model.errors.isEmpty
         if let action = item.menu?.items.first(where: { $0.action == #selector(runNow) }) {
             action.title = model.busy ? "View scan progress" : model.live.isDone ? "Run Again…" : "Run Scan"

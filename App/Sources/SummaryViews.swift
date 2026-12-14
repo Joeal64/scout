@@ -13,6 +13,7 @@ struct RoleCard: View {
                 }
                 Text(r.company ?? "Unknown company").font(.body)
                 if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
+                if r.unchecked == true { Label("Not checked by AI",systemImage:"exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
                 if let why = r.why, !why.isEmpty {
                     Label(why.joined(separator: " · "), systemImage: "checkmark.seal").font(.callout).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
@@ -84,17 +85,8 @@ struct SummaryBody: View {
                     ProblemList(lines: errs)
                 }
             }
-            let urgent = (s.deadlines ?? []).filter { !tracker.data.completed.contains($0.id) }.filter { (daysUntil($0.due) ?? 99) <= 2 }
-            if !urgent.isEmpty {
-                SectionBlock(title: "Due now", icon: "alarm.fill") { ForEach(urgent.sorted { (daysUntil($0.due) ?? 0) < (daysUntil($1.due) ?? 0) }) { DeadlineRow(d: $0) } }
-            }
             RoleResults(roles: s.roles ?? [], incomplete: !errs.isEmpty || s.roles == nil)
                 .id(s.date)
-            SectionBlock(title: "Assessments & deadlines", icon: "calendar.badge.clock") {
-                let ds = (s.deadlines ?? []).filter { !tracker.data.completed.contains($0.id) }.filter { (daysUntil($0.due) ?? 99) > 2 }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
-                if ds.isEmpty { Text("Nothing upcoming.").font(.system(size: 12)).foregroundColor(.secondary) }
-                else { ForEach(ds) { DeadlineRow(d: $0) } }
-            }
         }
     }
 }

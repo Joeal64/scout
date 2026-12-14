@@ -47,7 +47,7 @@ final class BriefDraft: ObservableObject {
             .map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
     func generate(_ text: String, agent: String) {
-        guard !busy, let path = Agents.find(agent) else { return }
+        guard !busy, let path = ModelClient.names[agent] != nil ? Optional("") : Agents.find(agent) else { return }
         let resume = cv
         let usingCV = hasCV
         busy = true
@@ -85,6 +85,10 @@ final class BriefDraft: ObservableObject {
             """
             let args = agent == "claude" ? ["-p","--no-session-persistence","--tools",""] :
                 ["exec","--ephemeral","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only","-"]
+            if ModelClient.names[agent] != nil, let data = FileManager.default.contents(atPath:Paths.config),
+               let config = try? JSONDecoder().decode(Config.self,from:data),config.ai.mode == agent {
+                return ModelClient(ai:config.ai).run(prompt,purpose:"Read your CV").0
+            }
             let r = AgentRun.run(agent, path, args, prompt, purpose: "Read your CV", dir: dir, timeout: 90)
             let value = r.text.trimmingCharacters(in: .whitespacesAndNewlines)
             return r.status == 0 && !value.isEmpty && value.count <= 6000 ? value : nil
@@ -140,7 +144,8 @@ struct BriefEditor: View {
         .onAppear { draft.description = model.c.profile.looking_for }
     }
     var descriptionForm: some View {
-        let options = (model.c.ai.mode == "codex" ? ["codex","claude"] : ["claude","codex"]).filter { Agents.find($0) != nil }
+        var options = (model.c.ai.mode == "codex" ? ["codex","claude"] : ["claude","codex"]).filter { Agents.find($0) != nil }
+        if ModelClient.names[model.c.ai.mode] != nil, model.store.config.ai.mode == model.c.ai.mode { options.insert(model.c.ai.mode,at:0) }
         return VStack(alignment: .leading, spacing: 12) {
             Text("What kind of job are you looking for?").font(.headline)
             Text("For example, “I’m looking for a graduate software engineering job in Dublin from June. I’m open to remote work.”")
@@ -163,7 +168,7 @@ struct BriefEditor: View {
                 if draft.description.count > 6000 { Text("Shorten the description to 6,000 characters.") }
                 HStack {
                     ForEach(options, id: \.self) { key in
-                        Button(key == "claude" ? "Send to Claude Code" : "Send to Codex") { draft.generate(draft.description, agent: key) }
+                        Button("Send to " + (ModelClient.names[key] ?? AgentRun.name(key))) { draft.generate(draft.description, agent: key) }
                     }
                     if draft.busy { ProgressView().controlSize(.small) }
                 }.disabled(draft.busy || draft.description.count > 6000 || draft.cv.count > 20000 || (!draft.hasCV && draft.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))

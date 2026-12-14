@@ -50,3 +50,15 @@ for dark in [false,true] {
     }
     try render(SummaryPopup(s:summary,extraErrors:[],openReport:{},openApp:{},close:{}),"summary",470,620,dark)
 }
+for dark in [false,true] {
+    model.page = "today"
+    model.live = LiveState(stats:ScanStats(current:"Scan paused",done:5,total:10,found_so_far:350,matches_so_far:3,recent:["Reading company listings","Scan paused"],state:"paused"),percent:45,phase:"scanning")
+    try render(DashboardView(m:model),"paused",820,590,dark)
+    model.live.phase = "done"
+    var saved = summary
+    saved.agentProblem = "Codex ran out of usage. Results so far are kept. Try again at 6:22 PM."
+    saved.failedAgent = "codex"
+    saved.roles?[0].unchecked = true
+    try JSONEncoder().encode(saved).write(to:dir.appendingPathComponent("SUMMARY.json"))
+    try render(DashboardView(m:model),"limit",820,590,dark)
+}

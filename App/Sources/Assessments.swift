@@ -82,10 +82,10 @@ struct AssessmentsPage: View {
             HStack {
                 Picker("Show",selection:$draft.finished) {
                     Text("To do").tag(false); Text("Completed").tag(true)
-                }.pickerStyle(.segmented).labelsHidden().frame(width:200)
+                }.pickerStyle(.segmented).labelsHidden().fixedSize()
                 Spacer()
                 Button(draft.adding ? "Cancel" : "Add deadline…") { draft.adding.toggle() }
-            }.padding(.horizontal)
+            }.padding(.horizontal,24).padding(.vertical,12)
             ScrollView {
                 VStack(alignment:.leading,spacing:12) {
                     if draft.adding {
@@ -101,6 +101,7 @@ struct AssessmentsPage: View {
                     }
                     if list.isEmpty && !draft.adding {
                         ContentUnavailableView(draft.finished ? "No completed tasks" : "No deadlines yet",systemImage:"calendar",description:Text("Add a date or check back after a scan."))
+                            .frame(maxWidth:.infinity).padding(.top,60)
                     }
                     ForEach(list) { d in
                         DeadlineRow(d:d)
@@ -116,7 +117,7 @@ struct AssessmentsPage: View {
                         }.controlSize(.small)
                         Divider()
                     }
-                }.textFieldStyle(.roundedBorder).padding(18)
+                }.textFieldStyle(.roundedBorder).padding(.horizontal,24).padding(.bottom,24)
             }
         }
     }
