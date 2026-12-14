@@ -210,6 +210,16 @@ if let i = CommandLine.arguments.firstIndex(of: "--scan") {
     exit(ScanEngine.run(data: arg("--data") ?? Paths.support, date: arg("--date") ?? today()))
 }
 
+// Only one Scout at a time: if another copy is already running, bring it forward and quit.
+// Test runs that set SCOUT_DATA are allowed alongside the real app.
+if ProcessInfo.processInfo.environment["SCOUT_DATA"] == nil, let id = Bundle.main.bundleIdentifier {
+    let me = ProcessInfo.processInfo.processIdentifier
+    if let other = NSRunningApplication.runningApplications(withBundleIdentifier: id).first(where: { $0.processIdentifier != me }) {
+        other.activate()
+        exit(0)
+    }
+}
+
 let app = NSApplication.shared
 app.setActivationPolicy(.regular)
 let delegate = AppDelegate()

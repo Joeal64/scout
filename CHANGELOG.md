@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.10] - 2026-12-14
+
+- **Only one Scout at a time.** Opening Scout while it's already running now brings the open one to the front instead of putting a second icon in your menu bar.
+
 ## [0.2.9] - 2026-12-14
 
 - **Simplify's new-grad list.** A new source with thousands of graduate tech roles worldwide, kept up to date by hand. In testing it found 117 roles in Ireland and the UK on its own. It's off by default, so turn it on under Where Scout looks.
