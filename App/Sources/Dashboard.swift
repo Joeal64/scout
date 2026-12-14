@@ -124,7 +124,7 @@ struct DashboardView: View {
                 }.padding(.horizontal,8).padding(.bottom,16)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
-                SidebarButton(id: "assessments", title: "Deadlines", icon: "calendar", m: m)
+                SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
                 SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
                 Text("Scans").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,10).padding(.top,14)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
@@ -175,6 +175,7 @@ struct TodayPage: View {
         let s = RunStore.summary(for:today(),m.config)
         let warnings = Array(Set(m.errors + (s?.errors ?? []))).sorted()
         let matches = s?.roles ?? []
+        let closing = tracker.tasks(m.config).filter { !$0.isAssessment && !tracker.data.completed.contains($0.id) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
         VStack(spacing:0) {
             HStack(spacing:14) {
                 VStack(alignment:.leading,spacing:4) {
@@ -212,6 +213,15 @@ struct TodayPage: View {
                     else {
                         Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
                         Button("Review search preferences") { m.page = "settings" }.buttonStyle(.link)
+                    }
+                    if !closing.isEmpty {
+                        VStack(alignment:.leading,spacing:12) {
+                            Text("Applications closing soon").font(.title3.bold())
+                            ForEach(closing) { task in
+                                Divider()
+                                DeadlineRow(d:task)
+                            }
+                        }
                     }
                     if !matches.isEmpty {
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.5] - 2026-12-14
+
+- Application closing dates are back on Today, in their own list above the new roles. The Assessments tab is back and shows only assessments: tests, tasks and interviews.
+
 ## [0.3.4] - 2026-12-14
 
 - Today shows only jobs. Assessments and deadlines are off Today completely.

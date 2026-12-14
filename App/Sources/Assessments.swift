@@ -43,10 +43,9 @@ final class AssessmentDraft: ObservableObject {
     @Published var company = ""; @Published var title = ""; @Published var link = ""; @Published var email = ""; @Published var status = ""
     @Published var date = Date()
     @Published var finished = false
-    @Published var assessment = true
     func save() {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm z"
-        let task = Deadline(company:company,what:title,due:f.string(from:date),url:link,gmail:email,kind:assessment ? "assessment" : "application")
+        let task = Deadline(company:company,what:title,due:f.string(from:date),url:link,gmail:email,kind:"assessment")
         if !link.isEmpty && task.direct == nil { status = "Use an HTTPS invitation link."; return }
         if !email.isEmpty && task.invitation != email { status = "Paste the full Gmail conversation link."; return }
         if Tracker.shared.edit({ $0.tasks[task.id] = task }) {
@@ -77,63 +76,39 @@ struct AssessmentsPage: View {
     @ObservedObject var tracker = Tracker.shared
     @StateObject private var draft = AssessmentDraft()
     var body: some View {
-        let list = tracker.tasks(config).filter { tracker.data.completed.contains($0.id) == draft.finished }
+        let list = tracker.tasks(config).filter { $0.isAssessment && tracker.data.completed.contains($0.id) == draft.finished }
         VStack(spacing:0) {
-            Header(title:"Deadlines",subtitle:"Assessments to do and applications about to close",icon:"calendar")
+            Header(title:"Assessments",subtitle:"Tests, tasks and interviews to do",icon:"calendar")
             HStack {
                 Picker("Show",selection:$draft.finished) {
                     Text("To do").tag(false); Text("Completed").tag(true)
                 }.pickerStyle(.segmented).labelsHidden().fixedSize()
                 Spacer()
-                Button(draft.adding ? "Cancel" : "Add deadline…") { draft.adding.toggle() }
+                Button(draft.adding ? "Cancel" : "Add assessment…") { draft.adding.toggle() }
             }.padding(.horizontal,24).padding(.vertical,12)
-            if draft.adding {
-                VStack(alignment:.leading,spacing:10) {
-                    Picker("Type",selection:$draft.assessment) {
-                        Text("Assessment").tag(true); Text("Application closes").tag(false)
-                    }.pickerStyle(.segmented).fixedSize()
-                    TextField("Company",text:$draft.company)
-                    TextField(draft.assessment ? "Assessment, interview or next action" : "Role",text:$draft.title)
-                    DatePicker("Due",selection:$draft.date)
-                    TextField(draft.assessment ? "Assessment link (optional)" : "Job posting link (optional)",text:$draft.link)
-                    TextField("Gmail conversation link (optional)",text:$draft.email)
-                    if !draft.status.isEmpty { Text(draft.status) }
-                    Button("Save deadline") { draft.save(); draft.finished = false }
-                        .disabled(draft.company.isEmpty || draft.title.isEmpty)
-                }.textFieldStyle(.roundedBorder).padding(.horizontal,24).padding(.bottom,12)
-                Divider()
-            }
-            HStack(alignment:.top,spacing:16) {
-                DeadlineColumn(title:"Assessments",icon:"checklist",
-                               empty:draft.finished ? "No completed assessments" : "No assessments due",
-                               items:list.filter(\.isAssessment),config:config,finished:draft.finished)
-                DeadlineColumn(title:"Applications closing",icon:"briefcase",
-                               empty:draft.finished ? "Nothing marked done" : "No applications closing",
-                               items:list.filter { !$0.isAssessment },config:config,finished:draft.finished)
-            }.padding(.horizontal,24).padding(.vertical,16)
-        }
-    }
-}
-/// One of the two scrolling lists on the Deadlines page.
-struct DeadlineColumn: View {
-    let title: String; let icon: String; let empty: String
-    let items: [Deadline]; let config: Config; let finished: Bool
-    @ObservedObject var tracker = Tracker.shared
-    var body: some View {
-        VStack(alignment:.leading,spacing:0) {
-            Label("\(title) (\(items.count))",systemImage:icon).font(.headline).padding(12)
-            Divider()
             ScrollView {
-                VStack(alignment:.leading,spacing:10) {
-                    if items.isEmpty {
-                        Text(empty).foregroundStyle(.secondary).frame(maxWidth:.infinity).padding(.top,40)
+                VStack(alignment:.leading,spacing:12) {
+                    if draft.adding {
+                        TextField("Company",text:$draft.company)
+                        TextField("Assessment, interview or next action",text:$draft.title)
+                        DatePicker("Due",selection:$draft.date)
+                        TextField("Assessment link (optional)",text:$draft.link)
+                        TextField("Gmail conversation link (optional)",text:$draft.email)
+                        if !draft.status.isEmpty { Text(draft.status) }
+                        Button("Save assessment") { draft.save(); draft.finished = false }
+                            .disabled(draft.company.isEmpty || draft.title.isEmpty)
+                        Divider()
                     }
-                    ForEach(items.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }) { d in
+                    if list.isEmpty && !draft.adding {
+                        ContentUnavailableView(draft.finished ? "No completed assessments" : "No assessments yet",systemImage:"calendar",description:Text("Add one or check back after a scan. Application closing dates are on Today."))
+                            .frame(maxWidth:.infinity).padding(.top,60)
+                    }
+                    ForEach(list.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }) { d in
                         DeadlineRow(d:d)
                         HStack {
-                            Button(finished ? "Reopen" : "Mark complete") {
+                            Button(draft.finished ? "Reopen" : "Mark complete") {
                                 tracker.edit { r in
-                                    if finished { r.completed.remove(d.id) } else { r.completed.insert(d.id) }
+                                    if draft.finished { r.completed.remove(d.id) } else { r.completed.insert(d.id) }
                                 }
                             }
                             if tracker.data.tasks[d.id] != nil && !(RunStore.summary(for:today(),config)?.deadlines ?? []).contains(where: { $0.id == d.id }) {
@@ -142,11 +117,9 @@ struct DeadlineColumn: View {
                         }.controlSize(.small)
                         Divider()
                     }
-                }.padding(12)
+                }.textFieldStyle(.roundedBorder).padding(.horizontal,24).padding(.bottom,24)
             }
         }
-        .frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.top)
-        .background(Color.primary.opacity(0.04),in:RoundedRectangle(cornerRadius:10))
     }
 }
 struct ReminderSettings: View {
