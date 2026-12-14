@@ -58,7 +58,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 30, height: 30)
-                    Text("Dawnroles").font(.system(size: 15, weight: .bold))
+                    Text("Scout").font(.system(size: 15, weight: .bold))
                 }.padding(.bottom, 12)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
@@ -66,7 +66,7 @@ struct DashboardView: View {
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
                 Spacer()
                 if let u = m.update {
-                    Button { openURL("https://github.com/Joeal64/dawnroles/releases/latest") } label: {
+                    Button { openURL("https://github.com/Joeal64/scout/releases/latest") } label: {
                         Label("Update \(u) available", systemImage: "arrow.down.circle.fill").font(.system(size: 11, weight: .semibold))
                     }.buttonStyle(.plain).foregroundColor(teal)
                 }
@@ -182,14 +182,14 @@ struct AboutPage: View {
         VStack(spacing: 14) {
             Spacer()
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
-            Text("Dawnroles").font(.system(size: 24, weight: .bold))
+            Text("Scout").font(.system(size: 24, weight: .bold))
             Text("Fresh job openings every morning, right in your menu bar.").foregroundColor(.secondary)
             Text("Version \(version) · preview, not notarized").font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
             HStack {
                 Button("Check for updates") { Updates.check(m: m, manual: true) }
-                Button("Website") { openURL("https://joeal64.github.io/dawnroles/") }
-                Button("GitHub") { openURL("https://github.com/Joeal64/dawnroles") }
-                Button("Report a problem") { openURL("https://github.com/Joeal64/dawnroles/issues/new/choose") }
+                Button("Website") { openURL("https://joeal64.github.io/scout/") }
+                Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
+                Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
             Text("No account, no tracking. Your settings and results stay on this Mac.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
@@ -206,8 +206,8 @@ enum LoginItem {
 enum Updates {
     /// Compares this build with the latest GitHub release.
     static func check(m: AppModel, manual: Bool = false) {
-        guard let url = URL(string: "https://api.github.com/repos/Joeal64/dawnroles/releases/latest") else { return }
-        var req = URLRequest(url: url); req.setValue("Dawnroles", forHTTPHeaderField: "User-Agent")
+        guard let url = URL(string: "https://api.github.com/repos/Joeal64/scout/releases/latest") else { return }
+        var req = URLRequest(url: url); req.setValue("Scout", forHTTPHeaderField: "User-Agent")
         URLSession.shared.dataTask(with: req) { d, _, _ in
             let tag = (d.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })?["tag_name"] as? String
             let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
@@ -216,7 +216,7 @@ enum Updates {
                 if let latest, latest.compare(current, options: .numeric) == .orderedDescending { m.update = "v" + latest }
                 else if manual {
                     let a = NSAlert(); a.messageText = latest == nil ? "Couldn't reach GitHub" : "You're up to date"
-                    a.informativeText = "This is Dawnroles \(current)."; a.runModal()
+                    a.informativeText = "This is Scout \(current)."; a.runModal()
                 }
             }
         }.resume()

@@ -1,7 +1,7 @@
 // Settings model, file locations and the two scan modes.
 //
 // Built-in mode: the bundled Python engine scans public job APIs and stores runs in
-// ~/Library/Application Support/Dawnroles. Workspace mode: an existing scanner folder
+// ~/Library/Application Support/Scout. Workspace mode: an existing scanner folder
 // with morning.sh / scan_progress.sh (e.g. a Claude Code + Codex setup) does the work.
 import Foundation
 
@@ -69,12 +69,19 @@ struct Config: Codable {
 }
 
 enum Paths {
-    /// Data folder. DAWNROLES_DATA overrides it (used for tests and demo screenshots).
-    static let support = ProcessInfo.processInfo.environment["DAWNROLES_DATA"]
-        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Dawnroles").path
+    /// Data folder. SCOUT_DATA overrides it (used for tests and demo screenshots).
+    /// Settings and history from the pre-release name ("Dawnroles") are moved across once.
+    static let support: String = {
+        if let env = ProcessInfo.processInfo.environment["SCOUT_DATA"] { return env }
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        let new = base.appendingPathComponent("Scout").path, old = base.appendingPathComponent("Dawnroles").path
+        let fm = FileManager.default
+        if !fm.fileExists(atPath: new) && fm.fileExists(atPath: old) { try? fm.moveItem(atPath: old, toPath: new) }
+        return new
+    }()
     static var config: String { support + "/config.json" }
     static var runs: String { support + "/runs" }
-    static var engine: String { Bundle.main.resourcePath! + "/Engine/dawnroles.py" }
+    static var engine: String { Bundle.main.resourcePath! + "/Engine/scout.py" }
     static var review: String { Bundle.main.resourcePath! + "/Engine/review.sh" }
 }
 

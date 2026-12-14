@@ -1,18 +1,18 @@
 #!/bin/bash
-# Builds Dawnroles.app, plus a zip and a DMG for release, into build/.
+# Builds Scout.app, plus a zip and a DMG for release, into build/.
 # Usage: Scripts/build.sh [version]     (needs Xcode or the Command Line Tools)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version="${1:-0.1.0}"
-app="build/Dawnroles.app"
+app="build/Scout.app"
 rm -rf build && mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Engine"
 
 echo "Compiling…"
 for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos14.0" App/Sources/*.swift -o "build/Dawnroles-$arch"
+  swiftc -O -target "$arch-apple-macos14.0" App/Sources/*.swift -o "build/Scout-$arch"
 done
-lipo -create build/Dawnroles-arm64 build/Dawnroles-x86_64 -output "$app/Contents/MacOS/Dawnroles"
-rm build/Dawnroles-arm64 build/Dawnroles-x86_64
+lipo -create build/Scout-arm64 build/Scout-x86_64 -output "$app/Contents/MacOS/Scout"
+rm build/Scout-arm64 build/Scout-x86_64
 
 echo "Icon…"
 swiftc -O Scripts/make_icon.swift -o build/make_icon
@@ -27,10 +27,10 @@ cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleName</key><string>Dawnroles</string>
-  <key>CFBundleDisplayName</key><string>Dawnroles</string>
-  <key>CFBundleIdentifier</key><string>io.github.joeal64.dawnroles</string>
-  <key>CFBundleExecutable</key><string>Dawnroles</string>
+  <key>CFBundleName</key><string>Scout</string>
+  <key>CFBundleDisplayName</key><string>Scout</string>
+  <key>CFBundleIdentifier</key><string>io.github.joeal64.scout</string>
+  <key>CFBundleExecutable</key><string>Scout</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
@@ -46,9 +46,9 @@ echo "Signing (ad-hoc; this build is not notarized)…"
 codesign --force --deep --options runtime -s - "$app"
 
 echo "Packaging…"
-(cd build && ditto -c -k --keepParent Dawnroles.app "Dawnroles-$version.zip")
+(cd build && ditto -c -k --keepParent Scout.app "Scout-$version.zip")
 mkdir -p build/dmg && cp -R "$app" build/dmg/ && ln -s /Applications build/dmg/Applications
-hdiutil create -quiet -volname "Dawnroles $version" -srcfolder build/dmg -ov -format UDZO "build/Dawnroles-$version.dmg"
+hdiutil create -quiet -volname "Scout $version" -srcfolder build/dmg -ov -format UDZO "build/Scout-$version.dmg"
 rm -rf build/dmg
-shasum -a 256 build/Dawnroles-$version.zip build/Dawnroles-$version.dmg
-echo "Done: build/Dawnroles.app, build/Dawnroles-$version.zip, build/Dawnroles-$version.dmg"
+shasum -a 256 build/Scout-$version.zip build/Scout-$version.dmg
+echo "Done: build/Scout.app, build/Scout-$version.zip, build/Scout-$version.dmg"

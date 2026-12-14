@@ -88,7 +88,7 @@ struct SummaryHeader: View {
                 Image(systemName: ok ? "checkmark.circle" : "exclamationmark.triangle")
                     .font(.title2).foregroundColor(ok ? teal : .orange)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("Dawnroles · \(s.date ?? today())").font(.system(size: 16, weight: .bold)).foregroundColor(.primary)
+                    Text("Scout · \(s.date ?? today())").font(.system(size: 16, weight: .bold)).foregroundColor(.primary)
                     Text(s.headline ?? "Scan finished").font(.system(size: 12)).foregroundColor(.secondary)
                     HStack(spacing: 6) {
                         if let l = s.lead, !l.isEmpty { Pill(text: "lead: \(l)", color: teal) }
@@ -110,7 +110,7 @@ struct SummaryPopup: View {
             Divider()
             HStack {
                 Button("Open report", action: openReport)
-                Button("Open Dawnroles", action: openApp)
+                Button("Open Scout", action: openApp)
                 Spacer()
                 Button("Close", action: close).keyboardShortcut(.defaultAction)
             }.padding(12)
@@ -126,7 +126,7 @@ struct ErrorPopup: View {
                 Image(systemName: "exclamationmark.octagon.fill").font(.system(size: 26)).foregroundColor(.red)
                 VStack(alignment: .leading) {
                     Text("Today's scan hit a problem").font(.system(size: 15, weight: .bold))
-                    Text("Dawnroles").font(.system(size: 11)).foregroundColor(.secondary)
+                    Text("Scout").font(.system(size: 11)).foregroundColor(.secondary)
                 }
             }
             ForEach(lines, id: \.self) { Text("• " + $0).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true) }

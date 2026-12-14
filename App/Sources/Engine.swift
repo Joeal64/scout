@@ -1,4 +1,4 @@
-// Built-in scan engine, run as `Dawnroles --scan --data <dir> --date <yyyy-mm-dd>`.
+// Built-in scan engine, run as `Scout --scan --data <dir> --date <yyyy-mm-dd>`.
 //
 // Reads public job-posting APIs, keeps the postings that match the settings and
 // writes runs/<date>/{progress.json, results.json, SUMMARY.json, REPORT.md}.
@@ -12,13 +12,13 @@ struct Posting: Codable, Hashable {
 }
 
 enum ScanEngine {
-    static let userAgent = "Dawnroles/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev") (+https://github.com/Joeal64/dawnroles)"
+    static let userAgent = "Scout/\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev") (+https://github.com/Joeal64/scout)"
 
     // MARK: networking
 
     static func getJSON(_ urlString: String, tries: Int = 3) throws -> Any {
-        guard let url = URL(string: urlString) else { throw NSError(domain: "Dawnroles", code: 1, userInfo: [NSLocalizedDescriptionKey: "bad URL"]) }
-        var lastError: Error = NSError(domain: "Dawnroles", code: 2, userInfo: [NSLocalizedDescriptionKey: "no response"])
+        guard let url = URL(string: urlString) else { throw NSError(domain: "Scout", code: 1, userInfo: [NSLocalizedDescriptionKey: "bad URL"]) }
+        var lastError: Error = NSError(domain: "Scout", code: 2, userInfo: [NSLocalizedDescriptionKey: "no response"])
         for attempt in 0..<tries {
             var req = URLRequest(url: url, timeoutInterval: 25)
             req.setValue(userAgent, forHTTPHeaderField: "User-Agent"); req.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -29,10 +29,10 @@ enum ScanEngine {
             if let err { lastError = err; Thread.sleep(forTimeInterval: Double(2 * (attempt + 1))); continue }
             let code = resp?.statusCode ?? 0
             if code == 429 || code >= 500 {
-                lastError = NSError(domain: "Dawnroles", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])
+                lastError = NSError(domain: "Scout", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"])
                 Thread.sleep(forTimeInterval: min(60, retryAfter(resp) ?? Double(10 * (attempt + 1)))); continue
             }
-            guard (200..<300).contains(code), let data else { throw NSError(domain: "Dawnroles", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"]) }
+            guard (200..<300).contains(code), let data else { throw NSError(domain: "Scout", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"]) }
             return try JSONSerialization.jsonObject(with: data)
         }
         throw lastError
@@ -114,7 +114,7 @@ enum ScanEngine {
                                remote: j["isRemote"] as? Bool ?? false, description: j["descriptionPlain"] as? String ?? "")
             }
         default:
-            throw NSError(domain: "Dawnroles", code: 3, userInfo: [NSLocalizedDescriptionKey: "unknown job board type \(c.ats)"])
+            throw NSError(domain: "Scout", code: 3, userInfo: [NSLocalizedDescriptionKey: "unknown job board type \(c.ats)"])
         }
     }
 
@@ -204,7 +204,7 @@ enum ScanEngine {
                           "location": $0.0.location, "url": $0.0.url, "posted": $0.0.posted ?? "", "remote": $0.0.remote] }, run + "/results.json")
         let state = errors.isEmpty ? "success" : (postings.isEmpty ? "failed" : "partial")
         let summary: [String: Any] = [
-            "date": date, "lead": "Dawnroles", "reviewer": "", "state": state,
+            "date": date, "lead": "Scout", "reviewer": "", "state": state,
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
                 ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan",
@@ -214,7 +214,7 @@ enum ScanEngine {
             "errors": errors,
         ]
         write(summary, run + "/SUMMARY.json")
-        var lines = ["# Dawnroles report - \(date)", "", summary["headline"] as! String, ""]
+        var lines = ["# Scout report - \(date)", "", summary["headline"] as! String, ""]
         lines += fresh.isEmpty ? ["No new matches."] : fresh.map { "- **\($0.0.company)** - \($0.0.title) (\($0.0.location.isEmpty ? "location not given" : $0.0.location)) - \($0.0.url) _(via \($0.0.provider))_" }
         if !errors.isEmpty { lines += ["", "## Sources that failed"] + errors.map { "- \($0)" } }
         try? (lines.joined(separator: "\n") + "\n").write(toFile: run + "/REPORT.md", atomically: true, encoding: .utf8)

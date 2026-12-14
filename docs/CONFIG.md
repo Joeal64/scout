@@ -1,6 +1,6 @@
 # Configuration file
 
-Settings live in `~/Library/Application Support/Dawnroles/config.json`. The app edits this file for you; this page is for people who prefer to edit it by hand.
+Settings live in `~/Library/Application Support/Scout/config.json`. The app edits this file for you; this page is for people who prefer to edit it by hand.
 
 ```json
 {

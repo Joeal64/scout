@@ -68,7 +68,7 @@ struct AgentSetup: View {
                 Text("That agent isn't installed yet, so the review will be skipped until it is.").font(.system(size: 10)).foregroundColor(.orange)
             }
             if ready.count == 2 && mode != "none" { Toggle("Ask the other agent for a quick second check", isOn: $quick) }
-            Text("Reviews use your own signed-in Claude Code or Codex account and may count towards its usage. They read the job postings and today's results only. Dawnroles never asks for your passwords.")
+            Text("Reviews use your own signed-in Claude Code or Codex account and may count towards its usage. They read the job postings and today's results only. Scout never asks for your passwords.")
                 .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .onAppear { if agents.list.isEmpty { agents.check() } }

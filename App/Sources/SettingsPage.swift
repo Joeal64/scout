@@ -108,7 +108,7 @@ struct SettingsForm: View {
             Card(title: "Schedule", icon: "sunrise") {
                 Toggle("Scan once a day, on first login, wake or unlock", isOn: $model.c.schedule.enabled)
                 Stepper("Not before \(model.c.schedule.earliest_hour):00", value: $model.c.schedule.earliest_hour, in: 0...12)
-                Toggle("Open Dawnroles when you log in", isOn: $model.launchAtLogin)
+                Toggle("Open Scout when you log in", isOn: $model.launchAtLogin)
             }
             Card(title: "AI review (optional)", icon: "sparkles") {
                 AgentSetup(agents: model.agents, mode: $model.c.ai.mode, quick: $model.c.ai.quick_review)
@@ -129,7 +129,7 @@ struct SettingsForm: View {
                         if p.runModal() == .OK, let u = p.url { model.c.workspace = u.path }
                     }
                 }
-                Text("A workspace is your own scanner folder with morning.sh and scan_progress.sh. Dawnroles then shows its progress and results instead.")
+                Text("A workspace is your own scanner folder with morning.sh and scan_progress.sh. Scout then shows its progress and results instead.")
                     .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -141,7 +141,7 @@ struct SettingsPage: View {
     let onSaved: () -> Void
     var body: some View {
         VStack(spacing: 0) {
-            Header(title: "Settings", subtitle: model.c.usesWorkspace ? "Changes also update your agents' scan prompt" : "What Dawnroles looks for each morning", icon: "slider.horizontal.3")
+            Header(title: "Settings", subtitle: model.c.usesWorkspace ? "Changes also update your agents' scan prompt" : "What Scout looks for each morning", icon: "slider.horizontal.3")
             ScrollView { SettingsForm(model: model).padding(14) }
             Divider()
             HStack {

@@ -1,4 +1,4 @@
-// Dawnroles: menu-bar app entry point. Owns the status item, windows, the daily
+// Scout: menu-bar app entry point. Owns the status item, windows, the daily
 // schedule (first login / wake / unlock each day) and the summary / error popups.
 import AppKit
 import SwiftUI
@@ -26,14 +26,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         let menu = NSMenu()
-        menu.addItem(withTitle: "Open Dawnroles", action: #selector(openMain), keyEquivalent: "o").target = self
+        menu.addItem(withTitle: "Open Scout", action: #selector(openMain), keyEquivalent: "o").target = self
         menu.addItem(withTitle: "Show today's summary", action: #selector(showSummary), keyEquivalent: "p").target = self
         menu.addItem(withTitle: "Run today's scan", action: #selector(runNow), keyEquivalent: "r").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
         menu.addItem(withTitle: "Check for updates…", action: #selector(checkUpdates), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Dawnroles", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Scout", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
 
         model.refresh(); render()
@@ -73,7 +73,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let dark = item.button?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let failed = !model.errors.isEmpty
         item.button?.image = menuBarImage(model.live, failed: failed, dark: dark)
-        item.button?.toolTip = "Dawnroles: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
+        item.button?.toolTip = "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
         popupsIfNeeded()
     }
 
@@ -85,7 +85,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             defaults.set(key, forKey: "errShown-\(day)")
             if c.notify.sound { NSSound(named: "Basso")?.play() }
             windows.popup?.close()
-            windows.popup = windows.show(ErrorPopup(lines: model.errors, close: { self.windows.popup?.close() }), title: "Dawnroles problem")
+            windows.popup = windows.show(ErrorPopup(lines: model.errors, close: { self.windows.popup?.close() }), title: "Scout problem")
         }
         // Summary popup once the run is over, also when it failed without a summary.
         if c.notify.summary_popup && model.live.isDone && defaults.string(forKey: "summaryShown") != day
@@ -101,17 +101,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windows.popup = windows.show(OnboardingView(m: om, s: om.settings, finish: { run in
             self.windows.popup?.close()
             if run { self.model.startRun(); self.openMain() }
-        }), title: "Welcome to Dawnroles")
+        }), title: "Welcome to Scout")
     }
 
     @objc func openMain() {
         if let w = windows.main { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
-        windows.main = windows.show(DashboardView(m: model), title: "Dawnroles", keepMain: true, size: NSSize(width: 860, height: 640))
+        windows.main = windows.show(DashboardView(m: model), title: "Scout", keepMain: true, size: NSSize(width: 860, height: 640))
     }
     @objc func openSettings() { model.page = "settings"; openMain() }
     @objc func runNow() {
         guard !RunStore.alreadyRan(today(), model.config) else {
-            let a = NSAlert(); a.messageText = "Today's scan has already run or is running"; a.informativeText = "Open Dawnroles to follow it or see the results."
+            let a = NSAlert(); a.messageText = "Today's scan has already run or is running"; a.informativeText = "Open Scout to follow it or see the results."
             a.runModal(); return
         }
         model.startRun()
@@ -124,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windows.popup = windows.show(SummaryPopup(s: s, extraErrors: model.errors,
             openReport: { NSWorkspace.shared.open(URL(fileURLWithPath: self.model.reportPath(today()))) },
             openApp: { self.windows.popup?.close(); self.model.page = "today"; self.openMain() },
-            close: { self.windows.popup?.close() }), title: "Dawnroles summary")
+            close: { self.windows.popup?.close() }), title: "Scout summary")
     }
 }
 

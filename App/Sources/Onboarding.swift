@@ -17,7 +17,7 @@ struct OnboardingView: View {
                 Color(nsColor: .windowBackgroundColor)
                 VStack(spacing: 8) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
-                    Text(["Welcome to Dawnroles", "What are you looking for?", "Where?", "AI review (optional)", "You're set"][m.step])
+                    Text(["Welcome to Scout", "What are you looking for?", "Where?", "AI review (optional)", "You're set"][m.step])
                         .font(.system(size: 20, weight: .bold)).foregroundColor(.primary)
                     HStack(spacing: 6) { ForEach(0..<5) { i in Capsule().fill(i <= m.step ? teal : Color.secondary.opacity(0.25)).frame(width: 26, height: 4) } }
                 }
@@ -25,7 +25,7 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 14) {
                 switch m.step {
                 case 0:
-                    Text("Every morning Dawnroles checks job boards for roles that fit you and shows only what's new, with links and upcoming deadlines, in your menu bar.")
+                    Text("Every morning Scout checks job boards for roles that fit you and shows only what's new, with links and upcoming deadlines, in your menu bar.")
                     Label("No account and no tracking. Everything stays on this Mac.", systemImage: "lock.shield")
                     Label("Uses public job board APIs, politely paced.", systemImage: "network")
                     Label("Optional: let Claude Code or Codex double-check the results.", systemImage: "sparkles")
@@ -39,7 +39,7 @@ struct OnboardingView: View {
                     ListField(label: "Locations", items: $s.c.locations, hint: "Dublin, Ireland, London")
                     Toggle("Include remote roles", isOn: $s.c.remote_ok)
                     Toggle("Scan automatically once a day", isOn: $s.c.schedule.enabled)
-                    Toggle("Open Dawnroles when you log in", isOn: $s.launchAtLogin)
+                    Toggle("Open Scout when you log in", isOn: $s.launchAtLogin)
                 case 3:
                     AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review)
                 default:

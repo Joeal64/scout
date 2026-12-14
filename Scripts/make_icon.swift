@@ -1,4 +1,4 @@
-// Draws the Dawnroles icon: a dark gradient squircle, a gradient progress ring and a rising sun.
+// Draws the Scout icon: a dark gradient squircle, a gradient progress ring and a rising sun.
 // Usage: swiftc Scripts/make_icon.swift -o build/make_icon && build/make_icon <out.iconset>
 import AppKit
 let teal = NSColor(calibratedRed: 0.20, green: 0.85, blue: 0.80, alpha: 1)

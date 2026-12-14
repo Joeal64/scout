@@ -14,7 +14,7 @@ jobs:
       - name: Engine smoke test (no network sources)
         run: |
           mkdir -p /tmp/dr && echo '{"sources":{"arbeitnow":false,"remotive":false,"companies":[]}}' > /tmp/dr/config.json
-          build/Dawnroles.app/Contents/MacOS/Dawnroles --scan --data /tmp/dr --date 2026-01-01
+          build/Scout.app/Contents/MacOS/Scout --scan --data /tmp/dr --date 2026-01-01
           test -f /tmp/dr/runs/2026-01-01/SUMMARY.json
       - name: No personal data or absolute home paths in the repo
         run: "! grep -rIl --exclude-dir=.git --exclude=ci.yml -e '/Users/' -e '@gmail.com' ."
