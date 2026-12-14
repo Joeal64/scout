@@ -50,3 +50,11 @@ ManualScan.restore(snapshot)
 let restoredText = try String(contentsOf:run.appendingPathComponent("REPORT.md"),encoding:.utf8)
 precondition(restoredText == "sample" && RunStore.alreadyRan(day,workspace))
 print("Active scan guards, archival and rollback passed")
+
+for args in [["Scout"],["Scout","--enable-login-item"],["Scout","-psn_0_123"]] {
+    precondition(LaunchPolicy.showDashboard(firstRun:false,login:false,arguments:args))
+    precondition(!LaunchPolicy.showDashboard(firstRun:true,login:false,arguments:args))
+    precondition(!LaunchPolicy.showDashboard(firstRun:false,login:true,arguments:args))
+}
+precondition(!LaunchPolicy.showDashboard(firstRun:false,login:false,arguments:["Scout","--settings"]))
+print("Launch checks passed")

@@ -7,9 +7,9 @@ final class Windows {
     var main: NSWindow?; var popup: NSWindow?
     func show<V: View>(_ view: V, title: String, keepMain: Bool = false, size: NSSize? = nil) -> NSWindow {
         let w = NSWindow(contentRect: NSRect(origin: .zero, size: size ?? .zero),
-                         styleMask: keepMain ? [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView] : [.titled, .closable, .fullSizeContentView],
+                         styleMask: keepMain ? [.titled, .closable, .miniaturizable, .resizable] : [.titled, .closable, .fullSizeContentView],
                          backing: .buffered, defer: false)
-        w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.title = title
+        w.titlebarAppearsTransparent = !keepMain; w.titleVisibility = keepMain ? .visible : .hidden; w.title = title
         w.contentView = NSHostingView(rootView: view)
         if size == nil { w.setContentSize(w.contentView!.fittingSize) }
         w.isReleasedWhenClosed = false; w.center()
@@ -25,6 +25,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let defaults = UserDefaults.standard
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        let bar = NSMenu()
+        let application = NSMenu()
+        let root = bar.addItem(withTitle:"Scout",action:nil,keyEquivalent:"")
+        root.submenu = application
+        application.addItem(withTitle:"Settings…",action:#selector(openSettings),keyEquivalent:",").target = self
+        application.addItem(.separator())
+        application.addItem(withTitle:"Hide Scout",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
+        application.addItem(withTitle:"Quit Scout",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        let edit = NSMenu(title:"Edit")
+        bar.addItem(withTitle:"Edit",action:nil,keyEquivalent:"").submenu = edit
+        for (title,action,key) in [("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")] {
+            edit.addItem(withTitle:title,action:Selector(action),keyEquivalent:key)
+        }
+        let window = NSMenu(title:"Window")
+        bar.addItem(withTitle:"Window",action:nil,keyEquivalent:"").submenu = window
+        window.addItem(withTitle:"Show Scout",action:#selector(openMain),keyEquivalent:"1").target = self
+        window.addItem(withTitle:"Minimize",action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
+        window.addItem(withTitle:"Close",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w")
+        NSApp.mainMenu = bar
+        NSApp.windowsMenu = window
         let menu = NSMenu()
         menu.addItem(withTitle: "Open Scout", action: #selector(openMain), keyEquivalent: "o").target = self
         menu.addItem(withTitle: "Show today's summary", action: #selector(showSummary), keyEquivalent: "p").target = self
@@ -41,8 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Updates.check(m: model)
 
         if model.store.isFirstRun && !CommandLine.arguments.contains("--no-onboarding") { showOnboarding() }
-        if !model.store.isFirstRun && CommandLine.arguments.count == 1 &&
-            NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue != keyAELaunchedAsLogInItem {
+        let login = NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+        if LaunchPolicy.showDashboard(firstRun:model.store.isFirstRun,login:login,arguments:CommandLine.arguments) {
             openMain()
         }
         if CommandLine.arguments.contains("--settings") { openSettings() }
@@ -142,8 +162,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
     @objc func openMain() {
-        if let w = windows.main { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
-        windows.main = windows.show(DashboardView(m: model), title: "Scout", keepMain: true, size: NSSize(width: 860, height: 640))
+        if let w = windows.main {
+            NSApp.unhide(nil)
+            if w.isMiniaturized { w.deminiaturize(nil) }
+            NSApp.activate(ignoringOtherApps: true)
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        windows.main = windows.show(DashboardView(m: model), title: "Scout", keepMain: true, size: NSSize(width: 980, height: 680))
     }
     @objc func openSettings() { model.page = "settings"; openMain() }
     @objc func runNow() {

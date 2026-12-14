@@ -1,5 +1,12 @@
 import SwiftUI
 
+enum LaunchPolicy {
+    static func showDashboard(firstRun: Bool, login: Bool, arguments: [String]) -> Bool {
+        let special = ["--settings","--page","--summary","--onboarding","--no-onboarding"]
+        return !firstRun && !login && !special.contains(where:arguments.contains)
+    }
+}
+
 enum ManualScan {
     static func running(_ day: String, _ c: Config) -> Bool {
         let path = RunStore.folder(for:day,c)

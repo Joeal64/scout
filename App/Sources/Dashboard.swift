@@ -97,9 +97,9 @@ struct SidebarButton: View {
     let id: String; let title: String; let icon: String; @ObservedObject var m: AppModel
     var body: some View {
         Button { m.page = id; m.selectedRun = nil } label: {
-            HStack(spacing: 8) { Image(systemName: icon).frame(width: 18); Text(title); Spacer() }
-                .padding(.horizontal, 10).padding(.vertical, 7)
-                .background(m.page == id ? AnyShapeStyle(teal.opacity(0.15)) : AnyShapeStyle(Color.clear))
+            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(m.page == id ? Color.accentColor : teal).frame(width: 19); Text(title).fontWeight(m.page == id ? .semibold : .regular); Spacer() }
+                .padding(.horizontal, 10).padding(.vertical, 8)
+                .background(m.page == id ? AnyShapeStyle(Color.accentColor.opacity(0.13)) : AnyShapeStyle(Color.clear))
                 .clipShape(RoundedRectangle(cornerRadius: 5))
         }.buttonStyle(.plain)
     }
@@ -114,17 +114,18 @@ struct DashboardView: View {
                 HStack(spacing: 8) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 30, height: 30)
                     Text("Scout").font(.system(size: 15, weight: .bold))
-                }.padding(.bottom, 12)
+                }.padding(.horizontal,8).padding(.bottom,16)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
                 SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
+                SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
+                Text("Scans").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,10).padding(.top,14)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
-                SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
+                Spacer()
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
                 SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
-                Spacer()
                 if m.page != "today" {
                     ScanControl(model:m)
                 }
@@ -134,8 +135,8 @@ struct DashboardView: View {
                     }.buttonStyle(.plain).foregroundColor(teal)
                 }
             }
-            .padding(14).frame(width: 180)
-            .background(Color.primary.opacity(0.025))
+            .padding(14).frame(width: 196)
+            .background(Color(nsColor:.windowBackgroundColor))
             Divider()
             VStack(spacing:0) {
                 if !tracker.warning.isEmpty { Text(tracker.warning).foregroundStyle(.red).padding(8) }
@@ -152,56 +153,80 @@ struct DashboardView: View {
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(minWidth: 760, minHeight: 560)
+        .frame(minWidth: 820, minHeight: 590)
     }
 }
 
 struct TodayPage: View {
     @ObservedObject var m: AppModel
+    @ObservedObject var tracker = Tracker.shared
     var body: some View {
-        let s = RunStore.summary(for: today(), m.config)
-        VStack(spacing: 0) {
-            Header(title: "Today", subtitle: phaseText, icon: "sunrise.fill")
-                .overlay(alignment:.trailing) { ScanControl(model:m) }
-            if !m.launchError.isEmpty { Text(m.launchError).foregroundStyle(.secondary).padding(8) }
+        let s = RunStore.summary(for:today(),m.config)
+        let warnings = Array(Set(m.errors + (s?.errors ?? []))).sorted()
+        let tasks = tracker.tasks(m.config).filter { !tracker.data.completed.contains($0.id) }
+        let matches = s?.roles ?? []
+        VStack(spacing:0) {
+            HStack(spacing:14) {
+                VStack(alignment:.leading,spacing:4) {
+                    Text("Today").font(.system(size:26,weight:.bold))
+                    Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide))).foregroundStyle(.secondary)
+                }
+                Spacer()
+                if s != nil { Button("View report") { m.showReport(today()) }.controlSize(.large) }
+                ScanControl(model:m)
+            }.padding(.leading,24).padding(.vertical,18)
+            Divider()
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if m.live.isDone && m.errors.isEmpty {
-                        // A successful run collapses to one line.
-                        HStack(spacing: 10) {
-                            Image(systemName: "checkmark.circle.fill").foregroundColor(.green).font(.system(size: 18))
-                            Text("Finished · \(s?.roles?.count ?? 0) new role\((s?.roles?.count ?? 0) == 1 ? "" : "s")").font(.system(size: 13, weight: .semibold))
-                            Spacer()
-                            Button("Open report") { m.showReport(today()) }
-                        }.padding(12).background(Color.green.opacity(0.08)).clipShape(RoundedRectangle(cornerRadius: 12))
-                    } else {
-                    Card(title: "Current run", icon: "gauge.with.dots.needle.67percent") {
-                        if !m.live.isDone || !m.errors.isEmpty {
-                            BarView(fraction: m.live.isDone ? 1 : Double(m.live.percent) / 100,
-                                label: m.live.isDone ? (m.errors.isEmpty ? "Done" : "Done with problems") : m.live.phase == "idle" ? "Not started" : "\(m.live.percent)%",
-                                done: m.live.isDone, failed: m.live.isDone && !m.errors.isEmpty)
+                VStack(alignment:.leading,spacing:22) {
+                    if !m.launchError.isEmpty { Label(m.launchError,systemImage:"exclamationmark.triangle") }
+                    if m.busy {
+                        VStack(alignment:.leading,spacing:8) {
+                            Text(m.live.isReview ? "Reviewing results" : "Checking job boards").font(.headline)
+                            if m.live.isReview { ProgressView().progressViewStyle(.linear) }
+                            else { BarView(fraction:Double(m.live.percent)/100,label:"\(m.live.percent)%") }
                         }
-                        if !m.live.detail.isEmpty && m.live.detail != "done" && m.live.detail != m.live.phase { Text(m.live.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary).lineLimit(2) }
+                    } else if let s {
+                        HStack(alignment:.top,spacing:12) {
+                            Image(systemName:warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                                .font(.title2).foregroundStyle(warnings.isEmpty ? Color.green : Color.orange)
+                            VStack(alignment:.leading,spacing:6) {
+                                Text(warnings.isEmpty ? "Scan complete" : "Some sources were unavailable").font(.headline)
+                                Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
+                                if !warnings.isEmpty {
+                                    DisclosureGroup("What happened?") { ProblemList(lines:warnings).padding(.top,6) }
+                                }
+                            }
+                            Spacer()
+                        }.padding(16).background(Color.primary.opacity(0.04),in:RoundedRectangle(cornerRadius:9))
+                    } else if !warnings.isEmpty { ProblemList(lines:warnings) }
+                    else if m.live.isDone { Text("Summary unavailable. Check History for the latest saved run.") }
+                    else {
+                        Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
+                        Button("Review search preferences") { m.page = "settings" }.buttonStyle(.link)
+                    }
+                    if !tasks.isEmpty {
+                        VStack(alignment:.leading,spacing:12) {
+                            HStack {
+                                Text("Upcoming deadlines").font(.title3.bold())
+                                Spacer()
+                                Button("View all (\(tasks.count))") { m.page = "assessments" }.buttonStyle(.link)
+                            }
+                            ForEach(Array(tasks.prefix(3))) { task in
+                                Divider()
+                                DeadlineRow(d:task)
+                            }
+                        }
+                    }
+                    if !matches.isEmpty {
+                        RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
+                    } else if s != nil && !m.busy {
                         HStack {
-                            Button("Open report") { m.showReport(today()) }
-                            Spacer()
-                            Text(m.config.usesWorkspace ? "Workspace mode" : "Built-in engine").font(.system(size: 10)).foregroundColor(.secondary)
+                            Button("Adjust search filters") { m.page = "settings" }
+                            Button("Browse past scans") { m.page = "history" }
                         }
                     }
-                    }
-                    if let s { SummaryBody(s: s, errs: m.errors) }
-                    else if !m.errors.isEmpty { SummaryBody(s: Summary(), errs: m.errors) }
-                    else { Text("Results appear here when today's run finishes.").foregroundColor(.secondary).font(.system(size: 12)) }
-                }.padding(16)
-            }
-        }
-    }
-    var phaseText: String {
-        switch true {
-        case m.live.phase == "idle": return "No scan yet today"
-        case m.live.isDone: return m.errors.isEmpty ? "Finished" : "Finished with problems"
-        case m.live.phase == "scanning": return "Scanning job sources"
-        default: return m.live.phase.prefix(1).uppercased() + m.live.phase.dropFirst()
+                }.frame(maxWidth:.infinity,alignment:.leading).padding(24)
+            }.background(Color(nsColor:.textBackgroundColor))
         }
     }
 }
@@ -220,7 +245,7 @@ struct HistoryPage: View {
                             HStack(spacing: 6) { Pill(text: "\(r.roles) roles", color: teal); Pill(text: "\(r.deadlines) deadlines", color: violet) }
                         }.padding(.vertical, 3).contentShape(Rectangle())
                     }.buttonStyle(.plain)
-                    .listRowBackground(m.selectedRun == r.date ? teal.opacity(0.15) : Color.clear)
+                    .listRowBackground(m.selectedRun == r.date ? Color.accentColor.opacity(0.13) : Color.clear)
                 }.frame(width: 220)
                 Divider()
                 if let d = m.selectedRun, let s = RunStore.summary(for: d, m.config) {

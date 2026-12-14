@@ -5,22 +5,27 @@ struct RoleCard: View {
     let r: Role
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(r.title ?? "Untitled role").font(.headline)
+                    Text(r.title ?? "Untitled role").font(.system(size:15,weight:.semibold))
                     if let s = r.source, s == "reviewer" { Pill(text: "added by reviewer", color: violet) }
                     Spacer()
                 }
                 Text(r.company ?? "Unknown company").font(.body)
                 if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
-                RoleActions(r:r)
-                if let link = r.url, !link.isEmpty {
-                    Button("Open posting ↗") { openURL(r.url) }.buttonStyle(.link).font(.body)
+                ViewThatFits(in:.horizontal) {
+                    HStack { RoleActions(r:r); Spacer(); posting }
+                    VStack(alignment:.leading) { RoleActions(r:r); posting }
                 }
             }
         }
-        .padding(.vertical, 6).overlay(alignment: .bottom) { Divider() }
+        .padding(.vertical, 12).overlay(alignment: .bottom) { Divider() }
+    }
+    @ViewBuilder var posting: some View {
+        if let link = r.url, !link.isEmpty {
+            Button("Open posting ↗") { openURL(link) }.buttonStyle(.link).font(.body)
+        }
     }
 }
 
@@ -33,8 +38,8 @@ struct DeadlineRow: View {
             Text(n.map { $0 < 0 ? "overdue" : $0 == 0 ? "TODAY" : $0 == 1 ? "1 day" : "\($0)d" } ?? "date?").font(.system(size: 12, weight: .heavy)).foregroundColor(color)
                 .frame(minWidth: 62, minHeight: 28).background(color.opacity(0.14)).clipShape(RoundedRectangle(cornerRadius: 4))
             VStack(alignment: .leading, spacing: 2) {
-                Text(d.company ?? "").font(.system(size: 12, weight: .bold))
-                Text(d.what ?? "").font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(d.company ?? "").font(.headline)
+                Text(d.what ?? "").font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

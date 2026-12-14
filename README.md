@@ -72,7 +72,7 @@ It does **not** scrape LinkedIn, Indeed or other sites whose terms forbid it. Re
 
 > **Preview build:** Scout is not yet notarized by Apple, because that needs a paid developer account. The app is open source, so you can read the code or [build it yourself](CONTRIBUTING.md#build-from-source).
 
-1. Download **Scout-0.2.1.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
+1. Download **Scout-0.2.2.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
 2. Open it and drag **Scout** into **Applications**.
 3. The first time, **right-click Scout → Open → Open**. Or open it normally, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 4. Choose whether to set up AI and browser integration, then review your filters and start a scan.

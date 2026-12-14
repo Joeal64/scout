@@ -44,6 +44,7 @@ func problemMessage(_ detail: String) -> String {
         let agent = d.contains("claude") ? "Claude Code" : (d.contains("codex") ? "Codex" : "The reviewer")
         return "\(agent) couldn’t review the results. Check installation and sign-in, or turn off optional review in Settings."
     }
+    if d.contains("workday") && d.contains("rate") { return "Workday limited access to some job descriptions. Scout may have missed matches." }
     if d.contains("429") || d.contains("rate limit") {
         return "A job site limited requests. Some listings may be missing. Check the site directly or wait for the next scan."
     }

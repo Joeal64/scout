@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.2] - 2026-12-14
+
+- Normal launches open the dashboard even when macOS supplies extra arguments. Reopening restores a minimised window.
+- Added standard Mac window and editing commands.
+- Today shows a fixed scan action, the latest scan summary, coverage warnings and upcoming deadlines.
+
 ## [0.2.1] - 2026-12-14
 
 - Run Scan stays visible in the Today header and on every other page in the sidebar. Press ⌘R to start a scan.
