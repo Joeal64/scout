@@ -58,7 +58,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         model.refresh(); render()
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in self.model.refresh(); self.render() }
+        Updater.shared.present = { [weak self] in self?.showUpdate() }
+        if ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"] != nil && CommandLine.arguments.contains("--test-update-install") {
+            Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
+        }
         Updates.check(m: model)
+        Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in Updates.check(m: self.model) }
 
         if model.store.isFirstRun && !CommandLine.arguments.contains("--no-onboarding") { showOnboarding() }
         let login = NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
@@ -179,6 +184,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !model.busy { model.manualScan() }
     }
     @objc func checkUpdates() { Updates.check(m: model, manual: true) }
+    var updateWindow: NSWindow?
+    func showUpdate() {
+        if let w = updateWindow, w.isVisible { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        updateWindow = windows.show(UpdateView(close: { self.updateWindow?.close() }), title: "Software Update")
+    }
     @objc func showSummary() {
         let c = model.config
         let reportDay = today()

@@ -130,7 +130,7 @@ struct DashboardView: View {
                     ScanControl(model:m)
                 }
                 if let u = m.update {
-                    Button { openURL("https://github.com/Joeal64/scout/releases/latest") } label: {
+                    Button { Updater.shared.present?() } label: {
                         Label("Update \(u) available", systemImage: "arrow.down.circle.fill").font(.system(size: 11, weight: .semibold))
                     }.buttonStyle(.plain).foregroundColor(teal)
                 }
@@ -303,21 +303,8 @@ enum LoginItem {
 }
 
 enum Updates {
-    /// Compares this build with the latest GitHub release.
+    /// Checks GitHub for a newer release; a manual check opens the update window.
     static func check(m: AppModel, manual: Bool = false) {
-        guard let url = URL(string: "https://api.github.com/repos/Joeal64/scout/releases/latest") else { return }
-        var req = URLRequest(url: url); req.setValue("Scout", forHTTPHeaderField: "User-Agent")
-        URLSession.shared.dataTask(with: req) { d, _, _ in
-            let tag = (d.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })?["tag_name"] as? String
-            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-            let latest = tag?.trimmingCharacters(in: CharacterSet(charactersIn: "v"))
-            DispatchQueue.main.async {
-                if let latest, latest.compare(current, options: .numeric) == .orderedDescending { m.update = "v" + latest }
-                else if manual {
-                    let a = NSAlert(); a.messageText = latest == nil ? "Couldn't reach GitHub" : "You're up to date"
-                    a.informativeText = "This is Scout \(current)."; a.runModal()
-                }
-            }
-        }.resume()
+        Updater.shared.check(manual: manual) { info in m.update = info.map { "v" + $0.version } }
     }
 }

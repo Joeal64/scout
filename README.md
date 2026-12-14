@@ -14,7 +14,7 @@
   <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="docs/PRIVACY.md">Privacy</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://joeal64.github.io/scout/updates.html">What's new</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
 

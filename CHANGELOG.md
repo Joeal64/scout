@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] - 2026-12-14
+
+### Added
+- **In-app updates.** Scout checks for new versions (at launch and every few hours). The update window shows what's new and has an **Install and Relaunch** button. The download is checked against its published SHA-256 and the app's identity before it replaces itself. Your settings and history are kept. Use **Check for Updates…** in the menu at any time.
+- A **What's new** page on the website lists every release with its notes and download.
+
 ## [0.2.4] - 2026-12-14
 
 ### Fixed
