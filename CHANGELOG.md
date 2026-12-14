@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.6] - 2026-12-14
+
+### Fixed
+- "View invitation" now opens the exact email. Links saved from the Gmail API's thread ID used to land on the inbox; Scout now converts them to the form Gmail opens directly.
+
 ## [0.2.5] - 2026-12-14
 
 ### Added
