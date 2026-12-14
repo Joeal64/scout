@@ -1,6 +1,6 @@
 # Scout launch posts
 
-Ready to copy. Joeal posts these himself. Replace `<link>` with `https://joeal64.github.io/scout/` once the site is live.
+Ready to copy. Joeal posts these himself. Replace `<link>` with `https://usescout.pages.dev/` once the site is live.
 
 ---
 

@@ -26,7 +26,7 @@ final class Updater: ObservableObject {
     /// SCOUT_UPDATE_API lets tests point at a local release description (file:// URL).
     static let api = ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"].flatMap(URL.init(string:))
         ?? URL(string: "https://api.github.com/repos/Joeal64/scout/releases/latest")!
-    static let site = URL(string: "https://joeal64.github.io/scout/updates.html")!
+    static let site = URL(string: "https://usescout.pages.dev/updates.html")!
 
     func check(manual: Bool, done: ((UpdateInfo?) -> Void)? = nil) {
         if manual { state = .checking }

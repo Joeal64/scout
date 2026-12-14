@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+- **New website: https://usescout.pages.dev.** The Website, What's new and feedback links in the app now use it. The old GitHub address still works.
+
 ## [0.2.10] - 2026-12-14
 
 - **Only one Scout at a time.** Opening Scout while it's already running now brings the open one to the front instead of putting a second icon in your menu bar.

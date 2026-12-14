@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://joeal64.github.io/scout/">Website</a> ·
+  <a href="https://usescout.pages.dev/">Website</a> ·
   <a href="#install">Install</a> ·
   <a href="#what-it-does">Features</a> ·
   <a href="docs/PRIVACY.md">Privacy</a> ·
-  <a href="https://joeal64.github.io/scout/updates.html">What's new</a> ·
+  <a href="https://usescout.pages.dev/updates.html">What's new</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
 

@@ -4,7 +4,7 @@ final class FeedbackModel: ObservableObject {
     @Published private(set) var address = ""
     @Published private(set) var checking = false
     func refresh() {
-        guard !checking, let endpoint = URL(string:"https://joeal64.github.io/scout/feedback.json") else { return }
+        guard !checking, let endpoint = URL(string:"https://usescout.pages.dev/feedback.json") else { return }
         checking = true
         URLSession.shared.dataTask(with:URLRequest(url:endpoint,cachePolicy:.reloadIgnoringLocalCacheData,timeoutInterval:8)) { data,response,_ in
             var recipient = ""

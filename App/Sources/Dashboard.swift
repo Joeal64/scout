@@ -293,7 +293,7 @@ struct AboutPage: View {
             Text("Version \(version) · preview, not notarized").font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
             HStack {
                 Button("Check for updates") { Updates.check(m: m, manual: true) }
-                Button("Website") { openURL("https://joeal64.github.io/scout/") }
+                Button("Website") { openURL("https://usescout.pages.dev/") }
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
