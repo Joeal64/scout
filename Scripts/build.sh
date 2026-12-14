@@ -52,3 +52,7 @@ hdiutil create -quiet -volname "Scout $version" -srcfolder "$work/dmg" -ov -form
 if [ -d build/Scout.app ]; then mv build/Scout.app "$work/previous.app"; fi
 mv "$app" "$work/Scout-$version.zip" "$work/Scout-$version.dmg" build/
 shasum -a 256 build/Scout-$version.zip build/Scout-$version.dmg
+
+# Keep only this version's files; older ones live on the GitHub releases page.
+find build -maxdepth 1 \( -name 'Scout-*.zip' -o -name 'Scout-*.dmg' -o -name 'SHA256SUMS*.txt' \) ! -name "*$version*" -delete
+find build -maxdepth 1 -name 'scout-build.*' -type d -mmin +5 -exec rm -rf {} + 2>/dev/null || true
