@@ -68,7 +68,16 @@ final class Tracker: ObservableObject {
     func tasks(_ c: Config) -> [Deadline] {
         var items = Dictionary((c.deadlines + (RunStore.summary(for: today(),c)?.deadlines ?? [])).map { ($0.id,$0) },uniquingKeysWith:{ _,new in new })
         items.merge(data.tasks,uniquingKeysWith:{ _,new in new })
-        return items.values.sorted { ($0.due ?? "9999") < ($1.due ?? "9999") }
+        // The same deadline can arrive twice with different wording (e.g. from two reviews).
+        // Keep one per company and due date, preferring the entry with a direct link.
+        var best: [String: Deadline] = [:]
+        for d in items.values {
+            let key = (d.company ?? "").lowercased() + "|" + (d.due ?? "")
+            if let cur = best[key], cur.url?.isEmpty == false, d.url?.isEmpty != false { continue }
+            if let cur = best[key], (cur.url?.isEmpty == false) == (d.url?.isEmpty == false), (cur.what ?? "").count >= (d.what ?? "").count { continue }
+            best[key] = d
+        }
+        return best.values.sorted { ($0.due ?? "9999") < ($1.due ?? "9999") }
     }
 }
 

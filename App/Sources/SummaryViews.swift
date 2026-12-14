@@ -24,7 +24,7 @@ struct RoleCard: View {
     }
     @ViewBuilder var posting: some View {
         if let link = r.url, !link.isEmpty {
-            Button("Open posting ↗") { openURL(link) }.buttonStyle(.link).font(.body)
+            Button("Apply ↗") { openURL(link) }.buttonStyle(.borderedProminent).help("Open the job posting to apply")
         }
     }
 }
@@ -141,5 +141,35 @@ struct ErrorPopup: View {
         }
         .padding(18).frame(width: 380)
         .background(Color(nsColor: .windowBackgroundColor))
+    }
+}
+
+
+/// Roles that were checked and ruled out today, each with the reason and a link to double-check.
+struct RuledOutSection: View {
+    let items: [Excluded]
+    var body: some View {
+        if !items.isEmpty {
+            DisclosureGroup {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(items) { e in
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "xmark.circle").foregroundStyle(.secondary).padding(.top, 2)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(e.title ?? "Untitled role").font(.callout.weight(.semibold))
+                                Text([e.company, e.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                                    .font(.caption).foregroundStyle(.secondary)
+                                if let r = e.reason, !r.isEmpty { Text(r).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
+                            }
+                            Spacer()
+                            if let u = e.url, !u.isEmpty { Button("View ↗") { openURL(u) }.buttonStyle(.link) }
+                        }
+                        .padding(.vertical, 8).overlay(alignment: .bottom) { Divider() }
+                    }
+                }.padding(.top, 6)
+            } label: {
+                Label("Ruled out (\(items.count))", systemImage: "line.3.horizontal.decrease.circle").font(.title3.bold())
+            }
+        }
     }
 }

@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.3] - 2026-12-14
+
+### Added
+- Today now presents the analysed results: roles to **apply** to (Apply button), **assessments and deadlines** with direct links, and a **Ruled out** list showing each role that was checked and rejected, with the reason and a link to double-check it. The full report is kept as the detailed backup.
+- The built-in engine lists near misses (right title, but wrong location or too many years) as ruled out, with the reason.
+
+### Fixed
+- The same deadline no longer shows twice when two reviews word it differently. Scout keeps the one with a direct link.
+- Coverage notes such as rate limits no longer show as a "sources unavailable" warning.
+
 ## [0.2.2] - 2026-12-14
 
 - Normal launches open the dashboard even when macOS supplies extra arguments. Reopening restores a minimised window.

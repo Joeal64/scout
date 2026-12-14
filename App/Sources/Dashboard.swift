@@ -207,11 +207,11 @@ struct TodayPage: View {
                     if !tasks.isEmpty {
                         VStack(alignment:.leading,spacing:12) {
                             HStack {
-                                Text("Upcoming deadlines").font(.title3.bold())
+                                Text("To do: assessments and deadlines").font(.title3.bold())
                                 Spacer()
                                 Button("View all (\(tasks.count))") { m.page = "assessments" }.buttonStyle(.link)
                             }
-                            ForEach(Array(tasks.prefix(3))) { task in
+                            ForEach(Array(tasks.prefix(6))) { task in
                                 Divider()
                                 DeadlineRow(d:task)
                             }
@@ -219,7 +219,13 @@ struct TodayPage: View {
                     }
                     if !matches.isEmpty {
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
-                    } else if s != nil && !m.busy {
+                    }
+                    if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
+                    if let s, !m.busy {
+                        Text("Built from today's full report\(s.lead.map { " by \($0)" } ?? ""). The report is kept as the detailed backup.")
+                            .font(.caption).foregroundStyle(.tertiary)
+                    }
+                    if matches.isEmpty && s != nil && !m.busy {
                         HStack {
                             Button("Adjust search filters") { m.page = "settings" }
                             Button("Browse past scans") { m.page = "history" }
@@ -256,7 +262,7 @@ struct HistoryPage: View {
                                 Button("Open report") { m.showReport(d) }
                                 Button("Show folder") { NSWorkspace.shared.open(URL(fileURLWithPath: RunStore.folder(for: d, m.config))) }
                             }
-                            SummaryBody(s: s, errs: s.errors ?? [])
+                            SummaryBody(s: s, errs: s.errors ?? []); RuledOutSection(items: s.excluded ?? [])
                         }.padding(16)
                     }
                 } else {

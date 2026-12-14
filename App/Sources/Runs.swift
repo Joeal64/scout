@@ -9,9 +9,15 @@ struct Deadline: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (what ?? "") + (due ?? "") }
     var company: String?; var what: String?; var due: String?; var url: String?; var gmail: String?
 }
+/// A role that was looked at and ruled out, with the reason, so the user can double-check it.
+struct Excluded: Codable, Identifiable, Hashable {
+    var id: String { (company ?? "") + (title ?? "") + (url ?? "") }
+    var company: String?; var title: String?; var location: String?; var url: String?; var reason: String?
+}
 struct Summary: Codable {
     var date: String?; var lead: String?; var reviewer: String?; var headline: String?
     var roles: [Role]?; var deadlines: [Deadline]?; var errors: [String]?
+    var excluded: [Excluded]?
 }
 
 struct LiveState: Equatable {

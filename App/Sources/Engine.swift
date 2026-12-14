@@ -140,23 +140,26 @@ enum ScanEngine {
         return best
     }
 
-    static func matches(_ p: Posting, _ c: Config) -> (Bool, String?) {
-        if hasWord(p.title, c.title_exclude) { return (false, nil) }
-        if !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil) }
-        if !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil) }
-        if hasWord(p.location, c.exclude_locations) { return (false, nil) }
+    /// Returns (keep, note, reason). A reason is given only for near misses: roles whose title fits
+    /// but which fail on location or experience, so they are worth listing as "ruled out".
+    static func matches(_ p: Posting, _ c: Config) -> (Bool, String?) { let r = check(p, c); return (r.0, r.1) }
+    static func check(_ p: Posting, _ c: Config) -> (Bool, String?, String?) {
+        if hasWord(p.title, c.title_exclude) { return (false, nil, nil) }
+        if !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil, nil) }
+        if !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil, nil) }
+        if hasWord(p.location, c.exclude_locations) { return (false, nil, "Location is on your exclude list (\(p.location))") }
         var note: String?
         if !c.locations.isEmpty && !hasWord(p.location, c.locations) {
-            guard c.remote_ok && p.remote else { return (false, nil) }
+            guard c.remote_ok && p.remote else { return (false, nil, "Not in your locations (\(p.location.isEmpty ? "location not given" : p.location))") }
             // Keep a remote role only if it names no other country or city, or says it is open worldwide.
             let rest = p.location.lowercased().replacingOccurrences(of: "remote", with: "")
                 .replacingOccurrences(of: "[^a-z]", with: "", options: .regularExpression)
             let open = ["anywhere", "worldwide", "global"]
-            guard rest.isEmpty || hasWord(p.location, open) else { return (false, nil) }
+            guard rest.isEmpty || hasWord(p.location, open) else { return (false, nil, "Remote, but only for \(p.location)") }
             if rest.isEmpty { note = "Remote: check which countries can apply" }
         }
-        if let y = requiredYears(p.description), y > c.max_years_experience { return (false, nil) }
-        return (true, note)
+        if let y = requiredYears(p.description), y > c.max_years_experience { return (false, nil, "Asks for \(y)+ years of experience (your limit is \(c.max_years_experience))") }
+        return (true, note, nil)
     }
 
     // MARK: run
@@ -188,10 +191,13 @@ enum ScanEngine {
             Thread.sleep(forTimeInterval: 1)
         }
 
-        var seenNow = Set<String>(), kept: [(Posting, String?)] = []
+        var seenNow = Set<String>(), kept: [(Posting, String?)] = [], ruledOut: [[String: String]] = []
         for p in postings where !p.url.isEmpty && !seenNow.contains(p.url) {
-            let (ok, note) = matches(p, c)
+            let (ok, note, reason) = check(p, c)
             if ok { kept.append((p, note)); seenNow.insert(p.url) }
+            else if let reason, ruledOut.count < 40 {
+                ruledOut.append(["company": p.company, "title": p.title, "location": p.location, "url": p.url, "reason": reason])
+            }
         }
         let seenPath = data + "/seen.json"
         let seenBefore = Set((FileManager.default.contents(atPath: seenPath).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String] }) ?? [])
@@ -212,6 +218,7 @@ enum ScanEngine {
                  "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },
             "deadlines": c.deadlines.map { ["company": $0.company ?? "", "what": $0.what ?? "", "due": $0.due ?? "", "url": $0.url ?? ""] },
             "errors": errors,
+            "excluded": ruledOut,
         ]
         write(summary, run + "/SUMMARY.json")
         var lines = ["# Scout report - \(date)", "", summary["headline"] as! String, ""]
