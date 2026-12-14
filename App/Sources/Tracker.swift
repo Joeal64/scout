@@ -173,28 +173,33 @@ struct ApplicationsPage: View {
     @ObservedObject var tracker = Tracker.shared
     @StateObject private var state = ContactSheetState()
     var body: some View {
-        let entries = tracker.data.entries.values.filter { state.filter == "All" || $0.stage.rawValue == state.filter }.sorted { $0.updated > $1.updated }
+        let entries = tracker.data.entries.values.filter { state.filter == "All" || $0.stage.rawValue == state.filter }.sorted { $0.updated != $1.updated ? $0.updated > $1.updated : ($0.role.title ?? "") < ($1.role.title ?? "") }
         VStack(spacing:0) {
             Header(title:"Applications",subtitle:"Track progress and follow up with recruiters",icon:"briefcase")
             Picker("Filter by stage",selection:$state.filter) {
                 Text("All").tag("All")
                 ForEach(Stage.allCases,id:\.self) { stage in Text(stage.rawValue).tag(stage.rawValue) }
-            }.pickerStyle(.segmented).labelsHidden().padding(.horizontal)
+            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth:560,alignment:.leading)
+                .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,24).padding(.vertical,12)
             ScrollView {
-                LazyVStack(alignment:.leading,spacing:12) {
+                LazyVStack(alignment:.leading,spacing:0) {
                     if entries.isEmpty {
                         ContentUnavailableView("No roles here yet",systemImage:"bookmark",description:Text("Save a role from Today or History. Change its stage as your application progresses."))
                     }
                     ForEach(entries) { entry in
-                        RoleCard(r:entry.role)
-                        if let d = tracker.data.contacts[entry.id] {
-                            Text((d.contacted ? "Contacted" : "Draft saved") + " · " + d.name).foregroundStyle(.secondary)
-                        }
+                        VStack(alignment:.leading,spacing:4) {
+                            RoleCard(r:entry.role)
+                            if let d = tracker.data.contacts[entry.id] {
+                                Label((d.contacted ? "Contacted" : "Draft saved") + " · " + d.name, systemImage:"person.crop.circle")
+                                    .font(.callout).foregroundStyle(.secondary).padding(.bottom,8)
+                            }
+                        }.frame(maxWidth:.infinity,alignment:.leading)
                     }
                     if !tracker.data.hidden.isEmpty {
                         Button("Restore all hidden roles (\(tracker.data.hidden.count))") { tracker.edit { $0.hidden.removeAll() }; tracker.lastHidden = nil }
+                            .padding(.top,12)
                     }
-                }.padding(16)
+                }.padding(.horizontal,24).padding(.bottom,24)
             }
         }
     }

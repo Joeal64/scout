@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-12-14
+
+### Fixed
+- Applications and the other pages now use the same header and left margin as Today, so titles, filters and rows line up.
+- The Applications list keeps a stable order.
+- "Search Gmail" now searches broadly (the company name, in all mail, from the last 3 months) instead of the deadline's wording, so emails that don't use words like "closes" are still found.
+
 ## [0.2.3] - 2026-12-14
 
 ### Added

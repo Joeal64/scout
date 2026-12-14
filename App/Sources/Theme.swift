@@ -77,19 +77,23 @@ struct Card<Content: View>: View {
     }
 }
 
+/// Page header shared by every page, matching the Today page: large title, subtitle, divider.
+/// `icon` is kept for callers but no longer drawn, so all titles line up with the content.
 struct Header: View {
     let title: String; let subtitle: String; let icon: String
     var body: some View {
-        ZStack(alignment: .leading) {
-            Color(nsColor: .windowBackgroundColor)
-            HStack(spacing: 12) {
-                Image(systemName: icon).font(.system(size: 22)).foregroundColor(teal)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).font(.system(size: 17, weight: .bold)).foregroundColor(.primary)
-                    Text(subtitle).font(.system(size: 11)).foregroundColor(.secondary)
+        VStack(spacing: 0) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.system(size: 26, weight: .bold))
+                    if !subtitle.isEmpty { Text(subtitle).foregroundStyle(.secondary) }
                 }
-            }.padding(16)
-        }.frame(height: 72)
+                Spacer()
+            }
+            .padding(.leading, 24).padding(.trailing, 18).padding(.vertical, 18)
+            Divider()
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

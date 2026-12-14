@@ -4,7 +4,11 @@ extension Deadline {
     var invitation: String {
         if let gmail, URL(string:gmail)?.host == "mail.google.com", gmail.hasPrefix("https://") { return gmail }
         var link = URLComponents(string:"https://mail.google.com/mail/u/0/")!
-        link.fragment = "search/" + [company,what].compactMap{$0}.joined(separator:" ")
+        // Search broadly: only the company name, in all folders, from the last 3 months.
+        // Words like "closes" or "assessment" may not be in the email, so they could hide it.
+        let name = (company ?? "").trimmingCharacters(in: .whitespaces)
+        let term = name.contains(" ") ? "\"\(name)\"" : name
+        link.fragment = "search/" + [term, "in:anywhere", "newer_than:90d"].filter { !$0.isEmpty }.joined(separator: " ")
         return link.url!.absoluteString
     }
     var direct: URL? {
