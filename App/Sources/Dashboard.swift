@@ -128,6 +128,7 @@ struct DashboardView: View {
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
                 Spacer()
+                SidebarButton(id: "ai", title: "AI", icon: "sparkles", m: m)
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
                 SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
@@ -154,6 +155,7 @@ struct DashboardView: View {
                 case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
                 case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
+                case "ai": AIPage()
                 default: TodayPage(m: m)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.8] - 2026-12-14
+
+- **Pick who runs the scan.** No AI (fastest, free), Claude Code or Codex. With an AI picked, Scout still downloads the listings, then the AI opens each one, drops the ones that don't really fit and tells you why, and quotes the posting for why the rest match.
+- **Web search by your AI.** Indeed, IrishJobs, GradIreland, Jobs.ie and Glassdoor block apps from reading them, so your AI can search them instead, the way you would. It's slower and can miss roles, and Settings explains the difference.
+- **More job boards.** RemoteOK, Himalayas, Jobicy and Working Nomads. They're mostly experienced remote roles, so Scout tells you not to expect many graduate jobs from them.
+- **New AI page.** It shows whether Claude Code and Codex are installed and signed in, with a button to sign in, and how much Scout has used them in the last 30 days and on what.
+- **Settings explain themselves.** The less obvious settings now have a line saying what they do.
+
 ## [0.2.7] - 2026-12-14
 
 - **Company lists.** Tick ready-made lists instead of typing board names: big tech, AI companies, fintech and banking, trading and quant, Ireland, UK and Europe startups, and more. That's 196 company job boards, each checked to be live.

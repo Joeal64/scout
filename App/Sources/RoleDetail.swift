@@ -39,22 +39,16 @@ enum Insights {
     }
 
     /// Runs one research request with web search only (no file or shell tools) and returns the JSON object.
-    static func ask(_ prompt: String, _ c: Config) -> (String?, String) {
+    static func ask(_ prompt: String, _ c: Config, purpose: String = "Research") -> (String?, String) {
         guard let a = agent(c) else { return (nil, "Install Claude Code or Codex (Settings → AI review) to research this.") }
-        let p = Process(), input = Pipe(), output = Pipe()
-        p.executableURL = URL(fileURLWithPath: a.path)
-        p.currentDirectoryURL = FileManager.default.temporaryDirectory
-        p.arguments = a.key == "claude"
+        let args = a.key == "claude"
             ? ["-p", "--no-session-persistence", "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
             : ["--search", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-"]
-        p.standardInput = input; p.standardOutput = output; p.standardError = FileHandle.nullDevice
-        do { try p.run() } catch { return (nil, "Couldn't start \(a.key): \(error.localizedDescription)") }
-        DispatchQueue.global().asyncAfter(deadline: .now() + 240) { if p.isRunning { p.terminate() } }
-        try? input.fileHandleForWriting.write(contentsOf: Data(prompt.utf8)); try? input.fileHandleForWriting.close()
-        let text = String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
-        p.waitUntilExit()
+        let r = AgentRun.run(a.key, a.path, args, prompt, purpose: purpose, timeout: 240)
+        let text = r.text
+        if r.status != 0, let note = r.note { return (nil, note) }
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}") else {
-            return (nil, p.terminationStatus == 0 ? "The reply didn't contain results. Try again." : "\(a.key == "claude" ? "Claude Code" : "Codex") stopped early. Check that it is signed in.")
+            return (nil, r.status == 0 ? "The reply didn't contain results. Try again." : "\(a.key == "claude" ? "Claude Code" : "Codex") stopped early. Check that it is signed in.")
         }
         return (String(text[start...end]), a.key == "claude" ? "Claude Code" : "Codex")
     }
@@ -94,7 +88,7 @@ final class RoleDetailModel: ObservableObject {
         Company: \(r.company ?? "") · Role: \(r.title ?? "") · Location: \(r.location ?? "") · Posting: \(r.url ?? "")
         """
         DispatchQueue.global().async {
-            let (json, who) = Insights.ask(prompt, c)
+            let (json, who) = Insights.ask(prompt, c, purpose: "Company research")
             let info = json.flatMap { try? JSONDecoder().decode(CompanyInfo.self, from: Data($0.utf8)) }
             DispatchQueue.main.async {
                 self.busy = ""
@@ -124,7 +118,7 @@ final class RoleDetailModel: ObservableObject {
         Applicant's existing projects: \(c.portfolio.isEmpty ? "none listed" : c.portfolio)
         """
         DispatchQueue.global().async {
-            let (json, who) = Insights.ask(prompt, c)
+            let (json, who) = Insights.ask(prompt, c, purpose: "Recruiter search")
             let info = json.flatMap { try? JSONDecoder().decode(RecruiterInfo.self, from: Data($0.utf8)) }
             DispatchQueue.main.async {
                 self.busy = ""

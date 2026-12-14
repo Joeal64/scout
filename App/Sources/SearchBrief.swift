@@ -83,22 +83,11 @@ final class BriefDraft: ObservableObject {
             \(instructions)
             \(String(decoding: payload, as: UTF8.self))
             """
-            let p = Process(), input = Pipe(), output = Pipe()
-            p.executableURL = URL(fileURLWithPath: path)
-            p.currentDirectoryURL = dir
-            p.arguments = agent == "claude" ? ["-p","--no-session-persistence","--tools",""] :
+            let args = agent == "claude" ? ["-p","--no-session-persistence","--tools",""] :
                 ["exec","--ephemeral","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only","-"]
-            p.standardInput = input
-            p.standardOutput = output
-            p.standardError = FileHandle.nullDevice
-            try p.run()
-            DispatchQueue.global().asyncAfter(deadline: .now() + 90) { if p.isRunning { p.terminate() } }
-            try input.fileHandleForWriting.write(contentsOf: Data(prompt.utf8))
-            try input.fileHandleForWriting.close()
-            let data = output.fileHandleForReading.readDataToEndOfFile()
-            p.waitUntilExit()
-            let value = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-            return p.terminationStatus == 0 && !value.isEmpty && value.count <= 6000 ? value : nil
+            let r = AgentRun.run(agent, path, args, prompt, purpose: "Read your CV", dir: dir, timeout: 90)
+            let value = r.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            return r.status == 0 && !value.isEmpty && value.count <= 6000 ? value : nil
         } catch { return nil }
     }
 }

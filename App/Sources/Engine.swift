@@ -83,6 +83,49 @@ enum ScanEngine {
         }
     }
 
+    // Open remote-job feeds. Each is a public JSON API that allows automated reads.
+    static func remoteok() throws -> [Posting] {
+        let d = try getJSON("https://remoteok.com/api") as? [[String: Any]] ?? []
+        return d.dropFirst().map { j in
+            Posting(provider: "RemoteOK", provider_url: "https://remoteok.com", company: j["company"] as? String ?? "",
+                    title: j["position"] as? String ?? "", location: j["location"] as? String ?? "Remote", url: j["url"] as? String ?? "",
+                    posted: (j["date"] as? String).map { String($0.prefix(10)) }, remote: true, description: plain(j["description"] as? String))
+        }
+    }
+    static func himalayas() throws -> [Posting] {
+        var out: [Posting] = []
+        for offset in stride(from: 0, to: 300, by: 20) {   // the API returns at most 20 per page
+            let d = try getJSON("https://himalayas.app/jobs/api?limit=20&offset=\(offset)") as? [String: Any]
+            let jobs = d?["jobs"] as? [[String: Any]] ?? []
+            for j in jobs {
+                let locs = (j["locationRestrictions"] as? [String]) ?? []
+                out.append(Posting(provider: "Himalayas", provider_url: "https://himalayas.app", company: j["companyName"] as? String ?? "",
+                                   title: j["title"] as? String ?? "", location: locs.isEmpty ? "Remote" : "Remote (" + locs.joined(separator: ", ") + ")",
+                                   url: j["applicationLink"] as? String ?? j["guid"] as? String ?? "",
+                                   posted: (j["pubDate"] as? Double).flatMap { day($0) }, remote: true, description: plain(j["description"] as? String)))
+            }
+            if jobs.count < 20 { break }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        return out
+    }
+    static func jobicy() throws -> [Posting] {
+        let d = try getJSON("https://jobicy.com/api/v2/remote-jobs?count=100") as? [String: Any]
+        return (d?["jobs"] as? [[String: Any]] ?? []).map { j in
+            Posting(provider: "Jobicy", provider_url: "https://jobicy.com", company: j["companyName"] as? String ?? "",
+                    title: plain(j["jobTitle"] as? String), location: "Remote (" + (j["jobGeo"] as? String ?? "anywhere") + ")", url: j["url"] as? String ?? "",
+                    posted: (j["pubDate"] as? String).map { String($0.prefix(10)) }, remote: true, description: plain(j["jobDescription"] as? String))
+        }
+    }
+    static func workingnomads() throws -> [Posting] {
+        let d = try getJSON("https://www.workingnomads.com/api/exposed_jobs/") as? [[String: Any]] ?? []
+        return d.map { j in
+            Posting(provider: "Working Nomads", provider_url: "https://www.workingnomads.com", company: j["company_name"] as? String ?? "",
+                    title: j["title"] as? String ?? "", location: j["location"] as? String ?? "Remote", url: j["url"] as? String ?? "",
+                    posted: (j["pub_date"] as? String).map { String($0.prefix(10)) }, remote: true, description: plain(j["description"] as? String))
+        }
+    }
+
     static func company(_ c: Company) throws -> [Posting] {
         let name = c.name.isEmpty ? c.board : c.name
         switch c.ats {
@@ -269,6 +312,10 @@ enum ScanEngine {
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
+        if c.sources.remoteok { plan.append(("RemoteOK", remoteok)) }
+        if c.sources.himalayas { plan.append(("Himalayas", himalayas)) }
+        if c.sources.jobicy { plan.append(("Jobicy", jobicy)) }
+        if c.sources.workingnomads { plan.append(("Working Nomads", workingnomads)) }
         if c.sources.linkedin && !c.usesWorkspace { plan.append(("LinkedIn", { try linkedin(c) })) }
         for co in Packs.companies(c) { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
         let total = plan.count + 1
@@ -313,7 +360,7 @@ enum ScanEngine {
         write(kept.map { ["provider": $0.0.provider, "provider_url": $0.0.provider_url, "company": $0.0.company, "title": $0.0.title,
                           "location": $0.0.location, "url": $0.0.url, "posted": $0.0.posted ?? "", "remote": $0.0.remote] }, run + "/results.json")
         let state = errors.isEmpty ? "success" : (postings.isEmpty ? "failed" : "partial")
-        let summary: [String: Any] = [
+        var summary: [String: Any] = [
             "date": date, "lead": "Scout", "reviewer": "", "state": state,
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
@@ -326,15 +373,22 @@ enum ScanEngine {
             "errors": errors,
             "excluded": ruledOut,
         ]
+        if ["claude", "codex"].contains(c.ai.mode), !c.usesWorkspace {
+            progress(total, "Checking roles with \(c.ai.mode == "claude" ? "Claude Code" : "Codex")", finished: false)
+            summary = AgentPass.apply(summary, c)
+        }
         write(summary, run + "/SUMMARY.json")
         var lines = ["# Scout report - \(date)", "", summary["headline"] as! String, ""]
-        lines += fresh.isEmpty ? ["No new matches."] : fresh.map { "- **\($0.0.company)** - \($0.0.title) (\($0.0.location.isEmpty ? "location not given" : $0.0.location)) - \($0.0.url) _(via \($0.0.provider))_" }
+        let finalRoles = summary["roles"] as? [[String: Any]] ?? []
+        lines += finalRoles.isEmpty ? ["No new matches."] : finalRoles.map { r in
+            let loc = (r["location"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "location not given"
+            return "- **\(r["company"] as? String ?? "")** - \(r["title"] as? String ?? "") (\(loc)) - \(r["url"] as? String ?? "")" }
         if !errors.isEmpty { lines += ["", "## Sources that failed"] + errors.map { "- \($0)" } }
         try? (lines.joined(separator: "\n") + "\n").write(toFile: run + "/REPORT.md", atomically: true, encoding: .utf8)
         // Only remember roles as seen once the summary that shows them is saved.
         write(Array(seenBefore.union(seenNow)).sorted(), seenPath)
         progress(total, "done", finished: true)
-        print(summary["headline"] as! String)
+        print(summary["headline"] as? String ?? "")
         return state == "failed" ? 2 : 0
     }
 }

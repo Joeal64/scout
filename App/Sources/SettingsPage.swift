@@ -58,6 +58,13 @@ struct CompaniesEditor: View {
     }
 }
 
+/// A plain-English line under a setting.
+struct Explain: View {
+    let text: String
+    init(_ t: String) { text = t }
+    var body: some View { Text(text).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+}
+
 struct SettingsForm: View {
     @ObservedObject var model: SettingsModel
     var body: some View {
@@ -70,6 +77,7 @@ struct SettingsForm: View {
                 }.onChange(of:model.c.profile.level) { _,level in
                     SearchProposal(level:level).apply(to:&model.c)
                 }
+                Explain("Changing the level resets the title words and experience limit below to sensible ones for that level.")
                 HStack {
                     VStack(alignment: .leading) { Text("Graduating (optional)").font(.system(size: 11)); TextField("May 2027", text: $model.c.profile.graduation).textFieldStyle(.roundedBorder) }
                     VStack(alignment: .leading) { Text("Available from").font(.system(size: 11)); TextField("June 2027", text: $model.c.profile.available_from).textFieldStyle(.roundedBorder) }
@@ -82,35 +90,25 @@ struct SettingsForm: View {
             }
             Card(title: "Roles", icon: "briefcase") {
                 ListField(label: "Level words in the job title (any)", items: $model.c.title_include, hint: "graduate, junior, entry")
-
+                Explain("A job title needs at least one of these words. This is how Scout tells a graduate role from a senior one.")
                 ListField(label: "Skip titles containing", items: $model.c.title_exclude, hint: "senior, manager")
                 Stepper("Skip roles asking for more than \(model.c.max_years_experience) year\(model.c.max_years_experience == 1 ? "" : "s") experience", value: $model.c.max_years_experience, in: 0...15)
                 Picker("Posted within", selection: $model.c.posted_within_days) {
                     Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
                 }
-                ListField(label: "Other rules for the AI reviewer", items: $model.c.exclude_rules, hint: "e.g. no roles needing a Master's")
+                Explain("Older roles are hidden. Some boards don't say when a role was posted, so those are always kept.")
+                ListField(label: "Other rules for the AI", items: $model.c.exclude_rules, hint: "e.g. no roles needing a Master's")
+                Explain("Only used when Claude Code or Codex runs the scan. Write them how you'd say them to a friend.")
                 Toggle("Include internships at big firms", isOn: $model.c.big_firm_internships)
             }
-            Card(title: "Sources", icon: "network") {
-                Toggle("Arbeitnow (Europe-wide job board)", isOn: $model.c.sources.arbeitnow)
-                Toggle("Remotive (remote software jobs)", isOn: $model.c.sources.remotive)
-                PackPicker(selected: $model.c.sources.packs)
+            Card(title: "Where Scout looks", icon: "network") {
+                SourcesPicker(c: $model.c)
                 WideDisclosure("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
-                if !model.c.usesWorkspace {
-                    Divider()
-                    Toggle("LinkedIn (slower, can be rate-limited)", isOn: $model.c.sources.linkedin)
-                    if model.c.sources.linkedin {
-                        TextField("LinkedIn location, e.g. Ireland", text: $model.c.sources.linkedin_location).textFieldStyle(.roundedBorder)
-                        Label("LinkedIn often limits how fast it can be read, so Scout waits 8 seconds between pages and backs off when it's blocked. Scans with LinkedIn can take several minutes, and timeouts are likely. LinkedIn's terms don't allow automated access, so use this at your own risk. LinkedIn results skip the description checks (years of experience, flags).",
-                              systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
                 if model.c.usesWorkspace {
                     Divider()
                     Text("Workspace scanner").font(.system(size: 12, weight: .semibold))
                     Toggle("Generic job platforms only (no single-employer boards)", isOn: $model.c.sources.generic_platforms_only)
                     Toggle("GradIreland", isOn: $model.c.sources.gradireland)
-                    Toggle("LinkedIn", isOn: $model.c.sources.linkedin)
                     if model.c.sources.linkedin {
                         HStack {
                             TextField("LinkedIn location", text: $model.c.sources.linkedin_location).textFieldStyle(.roundedBorder)
@@ -124,32 +122,27 @@ struct SettingsForm: View {
                     }
                 }
             }
+            Card(title: "Who runs the scan", icon: "sparkles") {
+                AgentSetup(agents: model.agents, mode: $model.c.ai.mode, quick: $model.c.ai.quick_review, workspace: model.c.usesWorkspace)
+                SetupSearchButton(model: model)
+                Text("Extra instructions for the AI").font(.system(size: 12, weight: .semibold))
+                TextEditor(text: $model.c.extra_instructions).font(.system(size: 12)).frame(height: 60)
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
+            }
             Card(title: "Schedule", icon: "sunrise") {
                 Toggle("Scan once a day, on first login, wake or unlock", isOn: $model.c.schedule.enabled)
                 Stepper("Not before \(model.c.schedule.earliest_hour):00", value: $model.c.schedule.earliest_hour, in: 0...12)
+                Explain("Scout runs the first time you use your Mac each day, after this hour. You can always run it yourself with ⌘R.")
                 Toggle("Open Scout when you log in", isOn: $model.launchAtLogin)
-            }
-            Card(title: "Setup", icon: "wand.and.stars") {
-                Text("Go through the first-run setup again: AI agents, the browser extension, roles, locations and sources.")
-                    .font(.caption).foregroundStyle(.secondary)
-                Button("Run setup again") { NotificationCenter.default.post(name: .scoutRunSetup, object: nil) }
+                Explain("Needed for the daily scan. Scout only sits in the menu bar until there's something to show.")
             }
             Card(title: "Email links", icon: "envelope") {
                 TextField("The Gmail address your job emails go to", text: $model.c.gmail_account).textFieldStyle(.roundedBorder)
-                Text("Scout adds this to every \"View invitation\" link so Gmail opens the right account, even if another Google account is your browser's default.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Explain("If you have more than one Google account, Gmail opens the first one by default and says it can't find the email. Add the address here and \"View invitation\" opens the right account.")
             }
             Card(title: "Your projects", icon: "hammer") {
-                Text("List things you've built, with links. When Scout suggests project ideas for a recruiter message, it checks these first, so you can share something you already have instead of building a new demo.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Explain("List things you've built, with links. When Scout suggests projects to mention to a recruiter, it checks these first, so you can share something you already have instead of building a new demo.")
                 TextEditor(text: $model.c.portfolio).font(.system(size: 12)).frame(height: 80)
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
-            }
-            Card(title: "AI review (optional)", icon: "sparkles") {
-                SetupSearchButton(model: model)
-                AgentSetup(agents: model.agents, mode: $model.c.ai.mode, quick: $model.c.ai.quick_review)
-                Text("Extra instructions for the reviewer").font(.system(size: 12, weight: .semibold))
-                TextEditor(text: $model.c.extra_instructions).font(.system(size: 12)).frame(height: 60)
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
             }
             Card(title: "Notifications", icon: "bell.badge") {
@@ -157,6 +150,9 @@ struct SettingsForm: View {
                 Toggle("Summary popup when the run finishes", isOn: $model.c.notify.summary_popup)
                 Toggle("Error popup when something fails", isOn: $model.c.notify.error_popup)
                 Toggle("Play a sound", isOn: $model.c.notify.sound)
+            }
+            Card(title: "Setup", icon: "wand.and.stars") {
+                Button("Run setup again") { NotificationCenter.default.post(name: .scoutRunSetup, object: nil) }
             }
             Card(title: "Advanced", icon: "folder.badge.gearshape") {
                 HStack {
@@ -166,9 +162,47 @@ struct SettingsForm: View {
                         if p.runModal() == .OK, let u = p.url { model.c.workspace = u.path }
                     }
                 }
-                Text("A workspace is your own scanner folder with morning.sh and scan_progress.sh. Scout then shows its progress and results instead.")
-                    .font(.system(size: 10)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
+                Explain("Most people should leave this empty. It's for people who wrote their own scanner scripts and want Scout to show their results.")
             }
+        }
+    }
+}
+
+/// Job boards, company lists and web search, with what each one means. Used in Settings and setup.
+struct SourcesPicker: View {
+    @Binding var c: Config
+    static let webSites = [("ie.indeed.com", "Indeed"), ("irishjobs.ie", "IrishJobs"), ("gradireland.com", "GradIreland"),
+                           ("jobs.ie", "Jobs.ie"), ("glassdoor.ie", "Glassdoor"), ("uk.indeed.com", "Indeed UK")]
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Job boards Scout reads").font(.system(size: 12, weight: .semibold))
+            Explain("Scout downloads every listing from these itself. It's fast, free and doesn't miss anything on the board.")
+            Toggle("Arbeitnow (jobs across Europe)", isOn: $c.sources.arbeitnow)
+            Toggle("Remotive (remote software jobs)", isOn: $c.sources.remotive)
+            Toggle("RemoteOK (remote jobs)", isOn: $c.sources.remoteok)
+            Toggle("Himalayas (remote jobs)", isOn: $c.sources.himalayas)
+            Toggle("Jobicy (remote jobs)", isOn: $c.sources.jobicy)
+            Toggle("Working Nomads (remote jobs)", isOn: $c.sources.workingnomads)
+            if c.sources.remoteok || c.sources.himalayas || c.sources.jobicy || c.sources.workingnomads || c.sources.remotive {
+                Explain("Heads up: the remote boards are mostly experienced roles. They rarely have graduate jobs, so expect few matches from them.")
+            }
+            Toggle("LinkedIn (slower)", isOn: $c.sources.linkedin)
+            if c.sources.linkedin {
+                if !c.usesWorkspace { TextField("LinkedIn location, e.g. Ireland", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
+                Label("No LinkedIn login needed: Scout reads LinkedIn's public job pages. LinkedIn limits how fast it can be read, so Scout waits between pages and backs off when it's blocked. Scans can take several minutes and timeouts are likely. LinkedIn's terms don't allow automated access, so use it at your own risk. Scout can't read LinkedIn descriptions, so the experience and dealbreaker checks are skipped for these.",
+                      systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            }
+            Divider()
+            PackPicker(selected: $c.sources.packs)
+            Divider()
+            Text("Web search by your AI").font(.system(size: 12, weight: .semibold))
+            Explain("Some sites, like Indeed and IrishJobs, block apps from reading them, so Scout can't download their listings. Instead, Claude Code or Codex searches them the way you would on Google and opens the roles it finds. That's slower, it uses your AI plan, and it only finds what shows up in search, so it can miss roles. It only works when Claude Code or Codex runs the scan.")
+            ForEach(Self.webSites, id: \.0) { site in
+                Toggle(site.1, isOn: Binding(get: { c.sources.agent_sites.contains(site.0) },
+                                             set: { on in if on { c.sources.agent_sites.append(site.0) } else { c.sources.agent_sites.removeAll { $0 == site.0 } } }))
+                    .disabled(c.ai.mode == "none")
+            }
+            if c.ai.mode == "none" { Explain("Pick Claude Code or Codex under \"Who runs the scan\" to use these.").foregroundStyle(.orange) }
         }
     }
 }

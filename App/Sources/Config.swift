@@ -24,13 +24,15 @@ struct Config: Codable {
         var generic_platforms_only = true; var gradireland = true
         var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
         var packs: [String] = ["big-tech", "ai-companies", "fintech-banking"]   // ready-made company lists
+        var remoteok = false; var himalayas = false; var jobicy = false; var workingnomads = false
+        var agent_sites: [String] = []          // sites the AI agent searches when it runs the scan
         init() {}
         // Missing keys fall back one by one, so a partial file never resets the whole section.
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Sources()
             func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
             arbeitnow = v(.arbeitnow, z.arbeitnow); remotive = v(.remotive, z.remotive); companies = v(.companies, z.companies)
             generic_platforms_only = v(.generic_platforms_only, z.generic_platforms_only); gradireland = v(.gradireland, z.gradireland)
-            packs = v(.packs, z.packs); linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
+            packs = v(.packs, z.packs); remoteok = v(.remoteok, false); himalayas = v(.himalayas, false); jobicy = v(.jobicy, false); workingnomads = v(.workingnomads, false); agent_sites = v(.agent_sites, z.agent_sites); linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
     }
     struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20
         init() {}
@@ -41,7 +43,7 @@ struct Config: Codable {
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
             enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true; earliest_hour = (try? c.decodeIfPresent(Int.self, forKey: .earliest_hour)) ?? 7 } }
-    struct AI: Codable { var mode = "none"; var quick_review = true   // none, claude, codex, alternate
+    struct AI: Codable { var mode = "none"; var quick_review = true   // who runs the scan: none (rules only), claude, codex; alternate is workspace-only
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
             mode = (try? c.decodeIfPresent(String.self, forKey: .mode)) ?? "none"; quick_review = (try? c.decodeIfPresent(Bool.self, forKey: .quick_review)) ?? true } }

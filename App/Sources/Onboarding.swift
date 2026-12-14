@@ -36,7 +36,7 @@ struct OnboardingView: View {
                 case 1:
                     Text("Choose a reviewer or continue without AI. To sign in, launch the installed tool once in Terminal and follow its prompts.")
                     SetupSearchButton(model: s)
-                    AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review)
+                    AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review, workspace: s.c.usesWorkspace)
                 case 2:
                     ExtensionSetup()
                 case 3:
@@ -53,12 +53,7 @@ struct OnboardingView: View {
                     Picker("Posted within", selection: $s.c.posted_within_days) {
                         Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
                     }
-                    PackPicker(selected: $s.c.sources.packs)
-                    Toggle("Also check LinkedIn (slower)", isOn: $s.c.sources.linkedin)
-                    if s.c.sources.linkedin {
-                        Text("No LinkedIn login is needed: Scout reads LinkedIn's public job pages. It waits between pages, so scans take a few minutes, and LinkedIn often rate-limits, so timeouts are likely. LinkedIn's terms don't allow automated access, so use this at your own risk.")
-                            .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-                    }
+                    SourcesPicker(c: $s.c)
                     TextField("Gmail address for job emails (optional)", text: $s.c.gmail_account).textFieldStyle(.roundedBorder)
                     Toggle("Scan automatically once a day", isOn: $s.c.schedule.enabled)
                     Toggle("Open Scout when you log in", isOn: $s.launchAtLogin)
