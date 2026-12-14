@@ -20,7 +20,7 @@ final class Windows {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
-    let item = NSStatusBar.system.statusItem(withLength: 64)
+    let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     let windows = Windows()
     let defaults = UserDefaults.standard
 
@@ -70,9 +70,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func render() {
-        let dark = item.button?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         let failed = !model.errors.isEmpty
-        item.button?.image = menuBarImage(model.live, failed: failed, dark: dark)
+        item.button?.image = scoutMenuBarImage(model.live, failed: failed)
         item.button?.toolTip = "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
         popupsIfNeeded()
     }
