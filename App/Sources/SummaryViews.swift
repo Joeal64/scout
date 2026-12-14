@@ -24,7 +24,10 @@ struct RoleCard: View {
     }
     @ViewBuilder var posting: some View {
         if let link = r.url, !link.isEmpty {
-            Button("Apply ↗") { openURL(link) }.buttonStyle(.borderedProminent).help("Open the job posting to apply")
+            HStack {
+                Button("Company & recruiter") { RoleDetailWindow.open(r) }.help("About the company, a recruiter to contact and project ideas")
+                Button("Apply ↗") { openURL(link) }.buttonStyle(.borderedProminent).help("Open the job posting to apply")
+            }
         }
     }
 }

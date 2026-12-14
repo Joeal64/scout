@@ -59,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.refresh(); render()
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in self.model.refresh(); self.render() }
         Updater.shared.present = { [weak self] in self?.showUpdate() }
+        RoleDetailWindow.config = { [weak self] in self?.model.config ?? Config() }
         if ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"] != nil && CommandLine.arguments.contains("--test-update-install") {
             Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
         }
