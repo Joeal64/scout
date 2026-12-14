@@ -51,20 +51,27 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(withTitle: "Run today's scan", action: #selector(runNow), keyEquivalent: "r").target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: "Check for updates…", action: #selector(checkUpdates), keyEquivalent: "").target = self
+        updateItem = menu.addItem(withTitle: "Check for updates…", action: #selector(checkUpdates), keyEquivalent: "")
+        updateItem?.target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Scout", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
 
         model.refresh(); render()
-        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in self.model.refresh(); self.render() }
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+            self.model.refresh(); self.render()
+            self.updateItem?.title = self.model.update.map { "Install update \($0)…" } ?? "Check for updates…"
+        }
         Updater.shared.present = { [weak self] in self?.showUpdate() }
         RoleDetailWindow.config = { [weak self] in self?.model.config ?? Config() }
         if ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"] != nil && CommandLine.arguments.contains("--test-update-install") {
             Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
         }
-        Updates.check(m: model)
-        Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in Updates.check(m: self.model) }
+        // Look for updates at launch, every hour, and when you come back to Scout or wake the Mac (at most every 15 minutes).
+        autoCheckUpdates(force: true)
+        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in self.autoCheckUpdates(force: true) }
+        NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
 
         if model.store.isFirstRun && !CommandLine.arguments.contains("--no-onboarding") { showOnboarding() }
         let login = NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
@@ -185,7 +192,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         openMain()
         if !model.busy { model.manualScan() }
     }
-    @objc func checkUpdates() { Updates.check(m: model, manual: true) }
+    var updateItem: NSMenuItem?
+    var lastUpdateCheck = Date.distantPast
+    func autoCheckUpdates(force: Bool = false) {
+        guard force || Date().timeIntervalSince(lastUpdateCheck) > 900 else { return }
+        lastUpdateCheck = Date()
+        Updates.check(m: model)
+    }
+    @objc func checkUpdates() {
+        if model.update != nil { Updater.shared.present?() } else { Updates.check(m: model, manual: true) }
+    }
     var updateWindow: NSWindow?
     func showUpdate() {
         if let w = updateWindow, w.isVisible { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }

@@ -137,8 +137,10 @@ struct DashboardView: View {
                 }
                 if let u = m.update {
                     Button { Updater.shared.present?() } label: {
-                        Label("Update \(u) available", systemImage: "arrow.down.circle.fill").font(.system(size: 11, weight: .semibold))
-                    }.buttonStyle(.plain).foregroundColor(teal)
+                        Label("Update to \(u)", systemImage: "arrow.down.circle.fill").font(.system(size: 12, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                    }.buttonStyle(.borderedProminent).tint(Color(red: 0.91, green: 0.47, blue: 0.26)).controlSize(.large)
+                    .help("A new version of Scout is ready. Click to see what's new and install it.")
                 }
             }
             .padding(14).frame(width: 196)
