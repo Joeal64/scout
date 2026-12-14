@@ -50,6 +50,15 @@ struct OnboardingView: View {
                 case 4:
                     ListField(label: "Locations", items: $s.c.locations, hint: "Dublin, Ireland, London")
                     Toggle("Include remote roles", isOn: $s.c.remote_ok)
+                    Picker("Posted within", selection: $s.c.posted_within_days) {
+                        Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
+                    }
+                    Toggle("Also check LinkedIn (slower)", isOn: $s.c.sources.linkedin)
+                    if s.c.sources.linkedin {
+                        Text("No LinkedIn login is needed: Scout reads LinkedIn's public job pages. It waits between pages, so scans take a few minutes, and LinkedIn often rate-limits, so timeouts are likely. LinkedIn's terms don't allow automated access, so use this at your own risk.")
+                            .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    }
+                    TextField("Gmail address for job emails (optional)", text: $s.c.gmail_account).textFieldStyle(.roundedBorder)
                     Toggle("Scan automatically once a day", isOn: $s.c.schedule.enabled)
                     Toggle("Open Scout when you log in", isOn: $s.launchAtLogin)
                 default:

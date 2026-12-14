@@ -78,6 +78,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if CommandLine.arguments.contains("--summary") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.showSummary() } }
         if CommandLine.arguments.contains("--onboarding") { showOnboarding() }
+        NotificationCenter.default.addObserver(forName: .scoutRunSetup, object: nil, queue: .main) { [weak self] _ in self?.showOnboarding() }
         if CommandLine.arguments.contains("--enable-login-item") { LoginItem.set(true) }
 
         // Daily run: shortly after launch, every 5 minutes, and on the first wake or unlock.

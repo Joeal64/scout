@@ -85,6 +85,9 @@ struct SettingsForm: View {
 
                 ListField(label: "Skip titles containing", items: $model.c.title_exclude, hint: "senior, manager")
                 Stepper("Skip roles asking for more than \(model.c.max_years_experience) year\(model.c.max_years_experience == 1 ? "" : "s") experience", value: $model.c.max_years_experience, in: 0...15)
+                Picker("Posted within", selection: $model.c.posted_within_days) {
+                    Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
+                }
                 ListField(label: "Other rules for the AI reviewer", items: $model.c.exclude_rules, hint: "e.g. no roles needing a Master's")
                 Toggle("Include internships at big firms", isOn: $model.c.big_firm_internships)
             }
@@ -92,6 +95,15 @@ struct SettingsForm: View {
                 Toggle("Arbeitnow (Europe-wide job board)", isOn: $model.c.sources.arbeitnow)
                 Toggle("Remotive (remote software jobs)", isOn: $model.c.sources.remotive)
                 CompaniesEditor(companies: $model.c.sources.companies)
+                if !model.c.usesWorkspace {
+                    Divider()
+                    Toggle("LinkedIn (slower, can be rate-limited)", isOn: $model.c.sources.linkedin)
+                    if model.c.sources.linkedin {
+                        TextField("LinkedIn location, e.g. Ireland", text: $model.c.sources.linkedin_location).textFieldStyle(.roundedBorder)
+                        Label("LinkedIn often limits how fast it can be read, so Scout waits 8 seconds between pages and backs off when it's blocked. Scans with LinkedIn can take several minutes, and timeouts are likely. LinkedIn's terms don't allow automated access, so use this at your own risk. LinkedIn results skip the description checks (years of experience, flags).",
+                              systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 if model.c.usesWorkspace {
                     Divider()
                     Text("Workspace scanner").font(.system(size: 12, weight: .semibold))
@@ -115,6 +127,22 @@ struct SettingsForm: View {
                 Toggle("Scan once a day, on first login, wake or unlock", isOn: $model.c.schedule.enabled)
                 Stepper("Not before \(model.c.schedule.earliest_hour):00", value: $model.c.schedule.earliest_hour, in: 0...12)
                 Toggle("Open Scout when you log in", isOn: $model.launchAtLogin)
+            }
+            Card(title: "Setup", icon: "wand.and.stars") {
+                Text("Go through the first-run setup again: AI agents, the browser extension, roles, locations and sources.")
+                    .font(.caption).foregroundStyle(.secondary)
+                Button("Run setup again") { NotificationCenter.default.post(name: .scoutRunSetup, object: nil) }
+            }
+            Card(title: "Email links", icon: "envelope") {
+                TextField("The Gmail address your job emails go to", text: $model.c.gmail_account).textFieldStyle(.roundedBorder)
+                Text("Scout adds this to every \"View invitation\" link so Gmail opens the right account, even if another Google account is your browser's default.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Card(title: "Your projects", icon: "hammer") {
+                Text("List things you've built, with links. When Scout suggests project ideas for a recruiter message, it checks these first, so you can share something you already have instead of building a new demo.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                TextEditor(text: $model.c.portfolio).font(.system(size: 12)).frame(height: 80)
+                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
             }
             Card(title: "AI review (optional)", icon: "sparkles") {
                 SetupSearchButton(model: model)
@@ -160,3 +188,5 @@ struct SettingsPage: View {
         }
     }
 }
+
+extension Notification.Name { static let scoutRunSetup = Notification.Name("ScoutRunSetup") }

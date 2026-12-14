@@ -3,7 +3,7 @@ import SwiftUI
 extension Deadline {
     var invitation: String {
         if let gmail, URL(string:gmail)?.host == "mail.google.com", gmail.hasPrefix("https://") { return Self.openableGmail(gmail) }
-        var link = URLComponents(string:"https://mail.google.com/mail/u/0/")!
+        var link = URLComponents(string: Self.gmailBase)!
         // Search broadly: only the company name, in all folders, from the last 3 months.
         // Words like "closes" or "assessment" may not be in the email, so they could hide it.
         let name = (company ?? "").trimmingCharacters(in: .whitespaces)
@@ -13,14 +13,25 @@ extension Deadline {
     }
     /// Gmail's web app only opens a thread from its decimal "thread-f:" id. Links built from the
     /// Gmail API's hex thread id (…#all/1a211c30faca9d35) land on the inbox, so convert them.
+    /// Gmail's own way to pick an account: ?authuser=<address>. Without it, /u/0/ opens whichever
+    /// account is first in the browser, which shows "The conversation could not be loaded".
+    static var gmailBase: String {
+        let a = (RoleDetailWindow.config().gmail_account).trimmingCharacters(in: .whitespaces)
+        guard !a.isEmpty, let e = a.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return "https://mail.google.com/mail/u/0/" }
+        return "https://mail.google.com/mail/?authuser=" + e
+    }
     static func openableGmail(_ link: String) -> String {
-        guard let hash = link.range(of: "#") else { return link }
-        let fragment = String(link[hash.upperBound...])
+        guard let hash = link.firstIndex(of: "#") else { return link }
+        var fragment = String(link[link.index(after: hash)...])
+        // Gmail's web app only opens a thread from its decimal "thread-f:" id, not the API's hex id.
         let parts = fragment.split(separator: "/", maxSplits: 1).map(String.init)
-        guard parts.count == 2, !parts[1].hasPrefix("thread-f:"), !parts[1].contains("search"),
-              parts[1].count >= 12, parts[1].allSatisfy({ $0.isHexDigit }), let id = UInt64(parts[1], radix: 16) else { return link }
-        let base = link[..<hash.lowerBound]
-        return "\(base)#all/thread-f:\(id)"
+        if parts.count == 2, !parts[1].hasPrefix("thread-f:"), !parts[1].contains("search"),
+           parts[1].count >= 12, parts[1].allSatisfy({ $0.isHexDigit }), let id = UInt64(parts[1], radix: 16) {
+            fragment = "all/thread-f:\(id)"
+        }
+        // Keep an account the link already names; otherwise use the address from Settings.
+        let base = link.contains("authuser=") || !gmailBase.contains("authuser=") ? String(link[..<hash]) : gmailBase
+        return base + "#" + fragment
     }
     var direct: URL? {
         guard let url, let link = URL(string:url), link.scheme == "https", link.host != nil, link.user == nil else { return nil }

@@ -33,7 +33,11 @@ struct ExtensionSetup: View {
 final class KitFeedback: ObservableObject { @Published var message = "" }
 
 enum KitProfile {
-    static let fields = [("first","First name"),("last","Last name"),("name","Full name"),("email","Email"),("phone","Phone"),("linkedin","LinkedIn"),("github","GitHub"),("portfolio","Portfolio")]
+    static let fields = [("first","First name"),("last","Last name"),("name","Full name"),("email","Email"),("phone","Phone"),
+                         ("address","Address"),("city","City / town"),("postcode","Postcode / Eircode"),("country","Country"),
+                         ("linkedin","LinkedIn"),("github","GitHub"),("portfolio","Portfolio"),("website","Website"),
+                         ("university","University"),("degree","Degree"),("graduation","Graduation date"),
+                         ("right_to_work","Right to work"),("notice","Notice period / start date")]
     static func extract(_ text: String) -> [String:String] {
         let patterns = [
             "email": #"[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"#,
@@ -50,7 +54,58 @@ enum KitProfile {
                 result[k] = value
             }
         }
+        // Address: the location part of the contact line near the top, e.g. "Dublin, Ireland | +353 …".
+        let top = text.components(separatedBy: .newlines).prefix(8).map { $0.trimmingCharacters(in: .whitespaces) }
+        let countries = ["Ireland","United Kingdom","UK","Northern Ireland","Germany","France","Netherlands","Spain","Italy","Poland","Portugal","Belgium","Sweden","Denmark","Norway","Finland","Switzerland","Austria","United States","USA","Canada","India"]
+        if let line = top.first(where: { l in countries.contains { l.contains($0) } }) {
+            let place = line.components(separatedBy: CharacterSet(charactersIn: "|•·")).map { $0.trimmingCharacters(in: .whitespaces) }
+                .first { p in countries.contains { p.contains($0) } && !p.contains("@") } ?? ""
+            let parts = place.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            if parts.count >= 2 {
+                result["address"] = place
+                result["country"] = parts.last
+                result["city"] = parts[parts.count - 2]
+            }
+        }
+        if let r = text.range(of: #"\b[A-Z]\d{2}\s?[A-Z0-9]{4}\b"#, options: .regularExpression) { result["postcode"] = String(text[r]) }   // Irish Eircode
+        let lines = text.components(separatedBy: .newlines)
+        if let uni = lines.first(where: { $0.range(of: #"(University|College|Institute of Technology|Technological University|TU Dublin|School of)"#, options: .regularExpression) != nil }) {
+            let u = uni.components(separatedBy: CharacterSet(charactersIn: "|–—")).map { $0.trimmingCharacters(in: .whitespaces) }
+                .first { $0.range(of: #"(University|College|Institute|TU Dublin|School of)"#, options: .regularExpression) != nil } ?? uni
+            result["university"] = String(u.prefix(80)).trimmingCharacters(in: .whitespaces)
+        }
+        if let r = text.range(of: #"\b(BSc|BA|BEng|BE|MEng|MSc|MA|BBS|Bachelor|Master)[^\n|,]{0,60}"#, options: .regularExpression) {
+            result["degree"] = String(text[r]).trimmingCharacters(in: .whitespaces)
+        }
+        if let r = text.range(of: #"(?:Expected\s+)?graduat\w*\s*(?:date)?:?\s*((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+20\d\d|20\d\d)"#, options: [.regularExpression, .caseInsensitive]) {
+            let m = String(text[r]); if let y = m.range(of: #"((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?20\d\d"#, options: [.regularExpression, .caseInsensitive]) { result["graduation"] = String(m[y]) }
+        }
+        if let name = name(in: text) {
+            result["name"] = name
+            let parts = name.split(separator: " ").map(String.init)
+            result["first"] = parts.first
+            if parts.count > 1 { result["last"] = parts.dropFirst().joined(separator: " ") }
+        }
         return result
+    }
+    /// The candidate's name is almost always the first short line of a CV: 2 to 4 words of letters.
+    /// Headings are skipped, and ALL-CAPS names are turned into normal capitals.
+    static func name(in text: String) -> String? {
+        let skip: Set<String> = ["curriculum vitae", "resume", "résumé", "cv", "profile", "summary", "contact", "personal details", "about me"]
+        for raw in text.components(separatedBy: .newlines).prefix(12) {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines).trimmingCharacters(in: CharacterSet(charactersIn: "|•·-–—"))
+                .trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty, !skip.contains(line.lowercased()) else { continue }
+            let words = line.split(separator: " ")
+            guard (2...4).contains(words.count), line.count <= 40,
+                  line.range(of: #"^[\p{L}][\p{L}'’.-]*(?: [\p{L}][\p{L}'’.-]*){1,3}$"#, options: .regularExpression) != nil else { break }
+            let isCaps = line == line.uppercased()
+            return words.map { w -> String in
+                let s = String(w)
+                return isCaps || s == s.lowercased() ? s.lowercased().capitalized : s
+            }.joined(separator: " ")
+        }
+        return nil
     }
     static func payload(_ fields: [String:String]) throws -> String {
         var safe = [String:String]()
@@ -58,12 +113,18 @@ enum KitProfile {
             if let v = fields[key]?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty { safe[key] = v }
         }
         if safe["name"] == nil, let first = safe["first"], let last = safe["last"] { safe["name"] = first + " " + last }
+        for (key, v) in fields where key.hasPrefix("custom:") {
+            let value = v.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !value.isEmpty && key.count > 7 && key.count <= 70 { safe[key] = value }
+        }
         let bytes = try JSONSerialization.data(withJSONObject: ["scout":1,"fields":safe])
         return String(decoding: bytes, as: UTF8.self)
     }
 }
 final class KitModel: ObservableObject {
     @Published var values = [String:String]()
+    @Published var customLabels: [String] = []     // your own fields, e.g. "Student number"
+    @Published var newLabel = ""
     @Published var status = ""
     func copy(_ text: String) {
         let board = NSPasteboard.general
@@ -90,13 +151,18 @@ final class KitModel: ObservableObject {
 
 struct ApplicationKit: View {
     @ObservedObject var kit: KitModel
+    func addField() {
+        let label = kit.newLabel.trimmingCharacters(in: .whitespaces)
+        guard !label.isEmpty, label.count <= 60, !kit.customLabels.contains(label) else { return }
+        kit.customLabels.append(label); kit.newLabel = ""
+    }
     var body: some View {
         VStack(spacing: 0) {
             Header(title:"Application Kit", subtitle:"Review your contact details before filling a form", icon:"person.text.rectangle")
             ScrollView {
                 VStack(alignment:.leading,spacing:14) {
                     DisclosureGroup("Set up the browser extension") { ExtensionSetup().padding(.vertical,8) }
-                    Text("Import email, phone and profile links locally or enter them below. Details stay in memory until you clear them or quit Scout.")
+                    Text("Import your name, contact details, address, education and profile links from your CV, or enter them below. Details stay in memory until you clear them or quit Scout.")
                     HStack {
                         Button("Import CV…") { kit.load() }
                         Button("Clear fields") { kit.values = [:]; kit.status = "" }
@@ -109,6 +175,21 @@ struct ApplicationKit: View {
                             Button("Copy") { kit.copy(kit.values[field.0] ?? "") }.disabled(kit.values[field.0,default:""].isEmpty)
                         }
                     }
+                    Divider()
+                    Text("Your own fields").font(.headline)
+                    ForEach(kit.customLabels, id: \.self) { label in
+                        HStack {
+                            Text(label).frame(width:95, alignment:.leading).lineLimit(2)
+                            TextField(label, text: Binding(get: { kit.values["custom:" + label] ?? "" }, set: { kit.values["custom:" + label] = $0; kit.status = "" }))
+                            Button("Copy") { kit.copy(kit.values["custom:" + label] ?? "") }.disabled(kit.values["custom:" + label, default: ""].isEmpty)
+                            Button { kit.customLabels.removeAll { $0 == label }; kit.values["custom:" + label] = nil } label: { Image(systemName: "minus.circle") }.buttonStyle(.borderless)
+                        }
+                    }
+                    HStack {
+                        TextField("Add a field, e.g. Student number or Date of birth", text: $kit.newLabel).onSubmit(addField)
+                        Button("Add field", action: addField).disabled(kit.newLabel.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                    Text("The extension fills a custom field when the form's label matches its name.").font(.caption).foregroundStyle(.secondary)
                     Text("Copy the profile, open Scout in your browser and paste it to preview. Clipboard managers and synced devices may retain copies.").foregroundStyle(.secondary)
                     Button("Copy profile for extension") {
                         if let profile = try? KitProfile.payload(kit.values) { kit.copy(profile) }

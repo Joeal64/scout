@@ -92,7 +92,8 @@ enum ScanEngine {
                 let loc = (j["location"] as? [String: Any])?["name"] as? String ?? ""
                 return Posting(provider: "Greenhouse", provider_url: "https://boards.greenhouse.io/\(c.board)", company: name,
                                title: j["title"] as? String ?? "", location: loc, url: j["absolute_url"] as? String ?? "",
-                               posted: nil, remote: loc.lowercased().contains("remote"), description: plain(plain(j["content"] as? String)))
+                               posted: ((j["first_published"] as? String) ?? (j["updated_at"] as? String)).map { String($0.prefix(10)) },
+                               remote: loc.lowercased().contains("remote"), description: plain(plain(j["content"] as? String)))
             }
         case "lever":
             let d = try getJSON("https://api.lever.co/v0/postings/\(c.board)?mode=json") as? [[String: Any]]
@@ -117,6 +118,95 @@ enum ScanEngine {
             throw NSError(domain: "Scout", code: 3, userInfo: [NSLocalizedDescriptionKey: "unknown job board type \(c.ats)"])
         }
     }
+
+    /// Optional LinkedIn source (off by default). Uses LinkedIn's public job-search pages, slowly:
+    /// 8 s between pages, longer waits when rate-limited, and it stops early rather than retrying forever.
+    static func linkedin(_ c: Config) throws -> [Posting] {
+        let level = c.title_include.first ?? ""
+        let queries = (c.field_keywords.isEmpty ? ["software engineer"] : Array(c.field_keywords.prefix(3))).map { "\(level) \($0)".trimmingCharacters(in: .whitespaces) }
+        let tpr = [1: "r86400", 7: "r604800", 30: "r2592000"][c.posted_within_days].map { "&f_TPR=\($0)" } ?? ""
+        var out: [Posting] = [], seen = Set<String>(), limited = 0
+        for q in queries {
+            for start in [0, 25] {
+                var comps = URLComponents(string: "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search")!
+                comps.queryItems = [.init(name: "keywords", value: q), .init(name: "location", value: c.sources.linkedin_location), .init(name: "start", value: String(start))]
+                guard let url = URL(string: comps.url!.absoluteString + tpr) else { continue }
+                var html: String?
+                for attempt in 0..<3 {
+                    var req = URLRequest(url: url, timeoutInterval: 25); req.setValue("Mozilla/5.0 (Macintosh) Scout", forHTTPHeaderField: "User-Agent")
+                    let sem = DispatchSemaphore(value: 0); var data: Data?; var code = 0
+                    URLSession.shared.dataTask(with: req) { d, r, _ in data = d; code = (r as? HTTPURLResponse)?.statusCode ?? 0; sem.signal() }.resume(); sem.wait()
+                    if code == 200 { html = data.map { String(decoding: $0, as: UTF8.self) }; break }
+                    if code == 429 || code == 999 { limited += 1; Thread.sleep(forTimeInterval: Double(45 * (attempt + 1))); continue }
+                    break
+                }
+                guard let html else {
+                    if limited >= 3 { throw NSError(domain: "Scout", code: 429, userInfo: [NSLocalizedDescriptionKey: "LinkedIn rate-limited the scan, so results are partial. Try again later."]) }
+                    continue
+                }
+                for card in html.components(separatedBy: "<li").dropFirst() {
+                    func grab(_ pattern: String) -> String? {
+                        guard let r = card.range(of: pattern, options: .regularExpression) else { return nil }
+                        let m = String(card[r]); guard let a = m.firstIndex(of: ">") ?? m.firstIndex(of: "\""), let b = m.lastIndex(of: "<") ?? m.lastIndex(of: "\"") , a < b else { return nil }
+                        return plain(String(m[m.index(after: a)..<b]))
+                    }
+                    guard let link = card.range(of: #"https://[a-z]+\.linkedin\.com/jobs/view/[^"?]+"#, options: .regularExpression).map({ String(card[$0]) }),
+                          !seen.contains(link) else { continue }
+                    seen.insert(link)
+                    let title = grab(#"base-search-card__title[^>]*>[^<]+<"#) ?? ""
+                    let company = grab(#"base-search-card__subtitle[^>]*>\s*(<a[^>]*>)?[^<]+<"#) ?? ""
+                    let location = grab(#"job-search-card__location[^>]*>[^<]+<"#) ?? ""
+                    let posted = card.range(of: #"datetime="\d{4}-\d{2}-\d{2}"#, options: .regularExpression).map { String(card[$0].suffix(10)) }
+                    out.append(Posting(provider: "LinkedIn", provider_url: "https://www.linkedin.com/jobs", company: company, title: title, location: location,
+                                       url: link, posted: posted, remote: location.lowercased().contains("remote"), description: ""))
+                }
+                Thread.sleep(forTimeInterval: 8)
+            }
+        }
+        return out
+    }
+
+    /// "We're hiring 10 graduates" → 10. Only numbers the posting states.
+    static func openings(_ desc: String) -> Int? {
+        let p = #"(?:hiring|recruiting|looking for|taking on|filling|offering|have)\s+(?:up to\s+|around\s+|approximately\s+)?(\d{1,3})\s+(?:new\s+)?(?:graduates?|engineers?|people|positions?|roles?|openings?|places?|vacancies|developers?|interns?|hires?|analysts?)|(\d{1,3})\s+(?:open\s+)?(?:positions|openings|vacancies|places)\s+(?:available|open)"#
+        guard let re = try? NSRegularExpression(pattern: p, options: .caseInsensitive),
+              let m = re.firstMatch(in: desc, range: NSRange(desc.startIndex..., in: desc)) else { return nil }
+        for i in 1...2 { if let r = Range(m.range(at: i), in: desc), let n = Int(desc[r]), n > 0 { return n } }
+        return nil
+    }
+
+    /// Two plain reasons the role matched, from the title and location.
+    static func reasons(_ p: Posting, _ c: Config) -> [String] {
+        var out: [String] = []
+        let words = (c.title_include + c.field_keywords).filter { hasWord(p.title, [$0]) }
+        if !words.isEmpty { out.append("Title mentions " + words.prefix(2).map { "\"\($0)\"" }.joined(separator: " and ")) }
+        if let loc = c.locations.first(where: { hasWord(p.location, [$0]) }) { out.append("In \(loc)") }
+        else if p.remote { out.append("Remote") }
+        if let y = requiredYears(p.description) { out.append("Asks for \(y) year\(y == 1 ? "" : "s"), within your limit") }
+        return Array(out.prefix(2))
+    }
+
+    /// Possible dealbreakers stated in the posting, quoted briefly so the user can check them.
+    static func flags(_ desc: String) -> [String] {
+        let checks: [(String, String)] = [
+            (#"(?:graduat\w*|degree)\s+(?:in|by|between|during|from)\s+(?:[a-z]+\s+)?20\d\d(?:\s*(?:and|or|-|–|to)\s*20\d\d)?"#, "Graduation window"),
+            (#"(?:no|not able to|unable to|cannot|won't|will not|do not)\s+(?:offer\s+|provide\s+)?(?:visa\s+)?sponsor\w*"#, "No visa sponsorship"),
+            (#"(?:right to work|work authori[sz]ation|eligible to work|work permit)[^.]{0,60}"#, "Work authorisation"),
+            (#"(?:security clearance|SC clearance|DV clearance|must be a (?:UK|US) (?:citizen|national))[^.]{0,40}"#, "Clearance or citizenship"),
+            (#"(?:fluent|fluency|native)\s+(?:in\s+)?(?:German|French|Dutch|Spanish|Italian|Polish|Swedish|Danish|Portuguese|Japanese)"#, "Language requirement"),
+        ]
+        return checks.compactMap { pattern, label in
+            guard let r = desc.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else { return nil }
+            return "\(label): \"\(desc[r].prefix(90))\""
+        }
+    }
+
+    /// Same job listed more than once: company plus title, ignoring punctuation and case.
+    static func dupKey(_ p: Posting) -> String {
+        (p.company + "|" + p.title).lowercased().replacingOccurrences(of: "[^a-z0-9|]", with: "", options: .regularExpression)
+    }
+    /// Prefer the employer's own board over job aggregators.
+    static func rank(_ p: Posting) -> Int { ["Greenhouse", "Lever", "Ashby"].contains(p.provider) ? 0 : p.provider == "LinkedIn" ? 2 : 1 }
 
     // MARK: matching
 
@@ -147,6 +237,8 @@ enum ScanEngine {
         if hasWord(p.title, c.title_exclude) { return (false, nil, nil) }
         if !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil, nil) }
         if !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil, nil) }
+        if c.posted_within_days > 0, let d = p.posted, let date = ISO8601DateFormatter.dayOnly.date(from: d),
+           date < Calendar.current.date(byAdding: .day, value: -c.posted_within_days, to: Calendar.current.startOfDay(for: Date()))! { return (false, nil, nil) }
         if hasWord(p.location, c.exclude_locations) { return (false, nil, "Location is on your exclude list (\(p.location))") }
         var note: String?
         if !c.locations.isEmpty && !hasWord(p.location, c.locations) {
@@ -177,6 +269,7 @@ enum ScanEngine {
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
+        if c.sources.linkedin && !c.usesWorkspace { plan.append(("LinkedIn", { try linkedin(c) })) }
         for co in c.sources.companies where !co.board.isEmpty { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
         let total = plan.count + 1
         func progress(_ done: Int, _ phase: String, finished: Bool = false) {
@@ -191,6 +284,17 @@ enum ScanEngine {
             Thread.sleep(forTimeInterval: 1)
         }
 
+        // Group duplicate listings and keep the employer's own link; remember where else it was listed.
+        var groups: [String: [Posting]] = [:]
+        for p in postings where !p.url.isEmpty { groups[dupKey(p), default: []].append(p) }
+        var alsoListed: [String: [String]] = [:]
+        postings = groups.values.map { g in
+            let best = g.sorted { rank($0) < rank($1) }[0]
+            let others = Array(Set(g.map(\.provider).filter { $0 != best.provider })).sorted()
+            if !others.isEmpty { alsoListed[best.url] = others }
+            return best
+        }
+        let checkedAt = ISO8601DateFormatter().string(from: Date())
         var seenNow = Set<String>(), kept: [(Posting, String?)] = [], ruledOut: [[String: String]] = []
         for p in postings where !p.url.isEmpty && !seenNow.contains(p.url) {
             let (ok, note, reason) = check(p, c)
@@ -214,8 +318,10 @@ enum ScanEngine {
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
                 ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan",
+                 "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
                  "provider": p.provider, "provider_url": p.provider_url,
-                 "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },
+                 "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
+                          + (p.provider == "LinkedIn" ? ["description not checked"] : []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },
             "deadlines": c.deadlines.map { ["company": $0.company ?? "", "what": $0.what ?? "", "due": $0.due ?? "", "url": $0.url ?? ""] },
             "errors": errors,
             "excluded": ruledOut,
@@ -231,4 +337,8 @@ enum ScanEngine {
         print(summary["headline"] as! String)
         return state == "failed" ? 2 : 0
     }
+}
+
+extension ISO8601DateFormatter {
+    static let dayOnly: ISO8601DateFormatter = { let f = ISO8601DateFormatter(); f.formatOptions = [.withFullDate]; return f }()
 }

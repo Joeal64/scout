@@ -1,5 +1,7 @@
 const byId = id => document.getElementById(id);
-const names = {first:'First name',last:'Last name',name:'Full name',email:'Email',phone:'Phone',linkedin:'LinkedIn',github:'GitHub',portfolio:'Portfolio'};
+const names = {first:'First name',last:'Last name',name:'Full name',email:'Email',phone:'Phone',linkedin:'LinkedIn',github:'GitHub',portfolio:'Portfolio',
+  website:'Website',address:'Address',city:'City',postcode:'Postcode',country:'Country',university:'University',degree:'Degree',graduation:'Graduation date',right_to_work:'Right to work',notice:'Notice period'};
+const label = key => names[key] || (key.startsWith('custom:') ? key.slice(7) : key);
 const statusLine = byId('status'), fields = byId('fields'), fill = byId('fill');
 let session;
 function reset() { session = null; fields.replaceChildren(); fill.hidden = true; statusLine.textContent = ''; }
@@ -29,7 +31,7 @@ byId('preview').onclick = async () => {
     for (const key of keys) {
       const line = document.createElement('label'), box = document.createElement('input');
       box.type = 'checkbox'; box.value = key;
-      line.append(box, names[key] + ' · ' + values[key]); fields.append(line);
+      line.append(box, label(key) + ' · ' + values[key]); fields.append(line);
     }
     session = {tabId:tab.id,documentId:frame.documentId,url,values};
     fill.hidden = false;

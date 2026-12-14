@@ -14,6 +14,16 @@ struct RoleCard: View {
                 Text(r.company ?? "Unknown company").font(.body)
                 if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
+                if let why = r.why, !why.isEmpty {
+                    Label(why.joined(separator: " · "), systemImage: "checkmark.seal").font(.callout).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
+                }
+                ForEach(r.flags ?? [], id: \.self) { f in
+                    Label(f, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                }
+                if r.checked != nil || !(r.also ?? []).isEmpty {
+                    Text([r.checked.flatMap(checkedText), (r.also ?? []).isEmpty ? nil : "Also listed on " + (r.also ?? []).joined(separator: ", ")]
+                        .compactMap { $0 }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+                }
                 ViewThatFits(in:.horizontal) {
                     HStack { RoleActions(r:r); Spacer(); posting }
                     VStack(alignment:.leading) { RoleActions(r:r); posting }
@@ -175,4 +185,12 @@ struct RuledOutSection: View {
             }
         }
     }
+}
+
+
+/// "Open when checked today at 08:02" from an ISO time.
+func checkedText(_ iso: String) -> String? {
+    guard let d = ISO8601DateFormatter().date(from: iso) else { return nil }
+    let f = DateFormatter(); f.dateFormat = Calendar.current.isDateInToday(d) ? "'today at' HH:mm" : "d MMM 'at' HH:mm"
+    return "Open when checked " + f.string(from: d)
 }

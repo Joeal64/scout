@@ -9,8 +9,16 @@ function scoutFields(request) {
     ['phone','phone'], ['phone number','phone'], ['mobile number','phone'],
     ['linkedin','linkedin'], ['linkedin url','linkedin'], ['linkedin profile','linkedin'],
     ['linkedin profile url','linkedin'], ['github','github'], ['github url','github'],
-    ['portfolio','portfolio'], ['portfolio url','portfolio'], ['website','portfolio']
+    ['portfolio','portfolio'], ['portfolio url','portfolio'], ['website','website'], ['personal website','website'],
+    ['address','address'], ['street address','address'], ['address line 1','address'], ['home address','address'],
+    ['city','city'], ['town','city'], ['city / town','city'], ['postcode','postcode'], ['post code','postcode'],
+    ['postal code','postcode'], ['zip','postcode'], ['zip code','postcode'], ['eircode','postcode'], ['country','country'],
+    ['school','university'], ['university','university'], ['college','university'], ['school name','university'],
+    ['degree','degree'], ['qualification','degree'], ['graduation date','graduation'], ['expected graduation','graduation'],
+    ['expected graduation date','graduation'], ['right to work','right_to_work'], ['notice period','notice'], ['start date','notice']
   ]);
+  // Custom fields from the Application Kit match a form label with the same text.
+  for (const key of request.keys) if (key.startsWith('custom:')) labels.set(key.slice(7).toLowerCase().replace(/[_-]/g,' ').trim().replace(/\s+/g,' '), key);
   const found = new Map();
   for (const el of document.querySelectorAll('input')) {
     if (!['text','email','tel','url'].includes(el.type) || el.disabled || el.readOnly ||

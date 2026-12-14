@@ -12,16 +12,43 @@ struct Company: Codable, Hashable, Identifiable {
 }
 
 struct Config: Codable {
-    struct Profile: Codable { var looking_for = "Entry-level software, data and AI roles"; var level = "graduate"; var graduation = ""; var available_from = "" }
+    struct Profile: Codable {
+        var looking_for = "Entry-level software, data and AI roles"; var level = "graduate"; var graduation = ""; var available_from = ""
+        init() {}
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Profile()
+            looking_for = (try? c.decodeIfPresent(String.self, forKey: .looking_for)) ?? z.looking_for; level = (try? c.decodeIfPresent(String.self, forKey: .level)) ?? z.level
+            graduation = (try? c.decodeIfPresent(String.self, forKey: .graduation)) ?? z.graduation; available_from = (try? c.decodeIfPresent(String.self, forKey: .available_from)) ?? z.available_from }
+    }
     struct Sources: Codable {
         var arbeitnow = true; var remotive = false; var companies: [Company] = Config.starterCompanies
         var generic_platforms_only = true; var gradireland = true
         var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
+        init() {}
+        // Missing keys fall back one by one, so a partial file never resets the whole section.
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Sources()
+            func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
+            arbeitnow = v(.arbeitnow, z.arbeitnow); remotive = v(.remotive, z.remotive); companies = v(.companies, z.companies)
+            generic_platforms_only = v(.generic_platforms_only, z.generic_platforms_only); gradireland = v(.gradireland, z.gradireland)
+            linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
     }
-    struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20 }
-    struct Schedule: Codable { var enabled = true; var earliest_hour = 7 }
-    struct AI: Codable { var mode = "none"; var quick_review = true }   // none, claude, codex, alternate
-    struct Notify: Codable { var summary_popup = true; var error_popup = true; var sound = true }
+    struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20
+        init() {}
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Local()
+            enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? z.enabled; areas = (try? c.decodeIfPresent(String.self, forKey: .areas)) ?? z.areas
+            radius_km = (try? c.decodeIfPresent(Int.self, forKey: .radius_km)) ?? z.radius_km } }
+    struct Schedule: Codable { var enabled = true; var earliest_hour = 7
+        init() {}
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
+            enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true; earliest_hour = (try? c.decodeIfPresent(Int.self, forKey: .earliest_hour)) ?? 7 } }
+    struct AI: Codable { var mode = "none"; var quick_review = true   // none, claude, codex, alternate
+        init() {}
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
+            mode = (try? c.decodeIfPresent(String.self, forKey: .mode)) ?? "none"; quick_review = (try? c.decodeIfPresent(Bool.self, forKey: .quick_review)) ?? true } }
+    struct Notify: Codable { var summary_popup = true; var error_popup = true; var sound = true
+        init() {}
+        init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
+            summary_popup = (try? c.decodeIfPresent(Bool.self, forKey: .summary_popup)) ?? true; error_popup = (try? c.decodeIfPresent(Bool.self, forKey: .error_popup)) ?? true
+            sound = (try? c.decodeIfPresent(Bool.self, forKey: .sound)) ?? true } }
 
     var version = 1
     var profile = Profile()
@@ -33,6 +60,7 @@ struct Config: Codable {
     var title_exclude = ["senior", "staff", "principal", "lead", "manager", "director", "head of"]
     var exclude_rules: [String] = ["roles that need 2+ years experience"]
     var max_years_experience = 2
+    var posted_within_days = 0          // 0 = any time; otherwise 1, 7 or 30
     var big_firm_internships = false
     var sources = Sources()
     var local_part_time = Local()
@@ -40,6 +68,8 @@ struct Config: Codable {
     var ai = AI()
     var notify = Notify()
     var extra_instructions = ""
+    var gmail_account = ""              // the Google account your job emails go to, so links open the right inbox
+    var portfolio = ""                  // your own projects with links, used before suggesting new ones
     var role_types: [String] = []        // free-text role list for the AI review prompt
     var deadlines: [Deadline] = []       // your own assessments and closing dates, shown in the summary
     var workspace = ""   // empty = built-in engine
@@ -59,9 +89,9 @@ struct Config: Codable {
         exclude_locations = v(.exclude_locations, z.exclude_locations); remote_ok = v(.remote_ok, z.remote_ok)
         title_include = v(.title_include, z.title_include); field_keywords = v(.field_keywords, z.field_keywords)
         title_exclude = v(.title_exclude, z.title_exclude); exclude_rules = v(.exclude_rules, z.exclude_rules)
-        max_years_experience = v(.max_years_experience, z.max_years_experience); big_firm_internships = v(.big_firm_internships, z.big_firm_internships)
+        max_years_experience = v(.max_years_experience, z.max_years_experience); posted_within_days = v(.posted_within_days, z.posted_within_days); big_firm_internships = v(.big_firm_internships, z.big_firm_internships)
         sources = v(.sources, z.sources); local_part_time = v(.local_part_time, z.local_part_time); schedule = v(.schedule, z.schedule)
-        ai = v(.ai, z.ai); notify = v(.notify, z.notify); extra_instructions = v(.extra_instructions, z.extra_instructions); workspace = v(.workspace, z.workspace)
+        ai = v(.ai, z.ai); notify = v(.notify, z.notify); extra_instructions = v(.extra_instructions, z.extra_instructions); portfolio = v(.portfolio, z.portfolio); gmail_account = v(.gmail_account, z.gmail_account); workspace = v(.workspace, z.workspace)
         role_types = v(.role_types, z.role_types); deadlines = v(.deadlines, z.deadlines)
     }
 
