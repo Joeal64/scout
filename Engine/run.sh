@@ -10,7 +10,7 @@ bin="$1"; data="$2"; day="$3"
 case "$day" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;; *) echo "bad date: $day" >&2; exit 2;; esac
 run="$data/runs/$day"
 mkdir -p "$run" || exit 1
-[ -e "$run/.done" ] && exit 0
+[ -e "$run/.done" ] && [ "${4:-daily}" != manual ] && exit 0
 mkdir "$run/.active" 2>/dev/null || { echo "a run is already active" >&2; exit 0; }
 trap 'rmdir "$run/.active" 2>/dev/null' EXIT
 rm -f "$run/errors"

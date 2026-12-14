@@ -18,24 +18,71 @@ final class AppModel: ObservableObject {
         let c = config
         DispatchQueue.global().async {
             let l = RunStore.live(c), h = RunStore.history(c), e = RunStore.errors(c)
-            DispatchQueue.main.async { self.live = l; self.history = h; self.errors = e }
+            DispatchQueue.main.async { guard !self.launching else { return }; self.live = l; self.history = h; self.errors = e }
         }
     }
 
-    /// Starts today's run once (the run scripts refuse a second start for the same day).
-    func startRun() {
+    @Published var launching = false
+    @Published var launchError = ""
+    var busy: Bool { launching || (!live.isDone && live.phase != "idle") }
+    func manualScan() {
         let c = config, day = today()
-        if c.usesWorkspace {
-            shell("nohup ./morning.sh \(day) >/dev/null 2>&1 &", in: c.workspace, wait: false)
-        } else {
-            // Arguments are passed directly (no shell string), so unusual folder names are safe.
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: Bundle.main.resourcePath! + "/Engine/run.sh")
-            p.arguments = [Bundle.main.executablePath!, Paths.support, day]
-            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-            try? p.run()
+        guard !busy && !ManualScan.running(day,c) else {
+            launchError = "A scan is already running. Follow its progress here."
+            refresh(); return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.refresh() }
+        let repeatRun = RunStore.alreadyRan(day,c) || live.isDone
+        if repeatRun {
+            let alert = NSAlert()
+            alert.messageText = "Run another scan today?"
+            alert.informativeText = (c.usesWorkspace
+                ? "Scout will move today’s earlier workspace results to runs/archive and start a fresh scan."
+                : "Scout will check your sources again and keep today’s earlier matches.") + " Optional AI reviews can use additional account quota."
+            alert.addButton(withTitle:"Run Again")
+            alert.addButton(withTitle:"Cancel")
+            guard alert.runModal() == .alertFirstButtonReturn else { return }
+        }
+        startRun(repeatRun:repeatRun)
+    }
+
+    func startRun(repeatRun: Bool = false) {
+        let c = config, day = today()
+        guard !launching, !ManualScan.running(day,c), repeatRun || !RunStore.alreadyRan(day,c) else { return }
+        launching = true; launchError = ""
+        var moved:[(URL,URL)] = []
+        let p = Process()
+        do {
+            if c.usesWorkspace {
+                p.currentDirectoryURL = URL(fileURLWithPath:c.workspace)
+                p.executableURL = URL(fileURLWithPath:"/bin/bash")
+                p.arguments = ["./morning.sh",day]
+                guard FileManager.default.isReadableFile(atPath:c.workspace + "/morning.sh") else { throw CocoaError(.fileReadNoPermission) }
+                if repeatRun { moved = try ManualScan.archive(day,c) }
+            } else {
+                p.executableURL = Bundle.main.resourceURL!.appendingPathComponent("Engine/run.sh")
+                p.arguments = [Bundle.main.executablePath!,Paths.support,day,repeatRun ? "manual" : "daily"]
+            }
+            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+            p.terminationHandler = { process in
+                DispatchQueue.main.async {
+                    if process.terminationStatus != 0 { self.launchError = "The scanner stopped. Check the report and your source settings." }
+                    self.refresh()
+                }
+            }
+            try p.run()
+            live = LiveState(percent:0,phase:"scanning",detail:"Starting scan…")
+            errors = []
+            if repeatRun {
+                UserDefaults.standard.removeObject(forKey:"summaryShown")
+                UserDefaults.standard.removeObject(forKey:"errShown-" + day)
+            }
+        } catch {
+            ManualScan.restore(moved)
+            launchError = "Couldn’t start a scan. Check the scanner folder and available disk space."
+            launching = false
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline:.now()+1) { self.launching = false; self.refresh() }
     }
 
     @Published var reportDay = today()
@@ -78,6 +125,9 @@ struct DashboardView: View {
                 SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
                 Spacer()
+                if m.page != "today" {
+                    ScanControl(model:m)
+                }
                 if let u = m.update {
                     Button { openURL("https://github.com/Joeal64/scout/releases/latest") } label: {
                         Label("Update \(u) available", systemImage: "arrow.down.circle.fill").font(.system(size: 11, weight: .semibold))
@@ -112,6 +162,8 @@ struct TodayPage: View {
         let s = RunStore.summary(for: today(), m.config)
         VStack(spacing: 0) {
             Header(title: "Today", subtitle: phaseText, icon: "sunrise.fill")
+                .overlay(alignment:.trailing) { ScanControl(model:m) }
+            if !m.launchError.isEmpty { Text(m.launchError).foregroundStyle(.secondary).padding(8) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if m.live.isDone && m.errors.isEmpty {
@@ -131,7 +183,6 @@ struct TodayPage: View {
                         }
                         if !m.live.detail.isEmpty && m.live.detail != "done" && m.live.detail != m.live.phase { Text(m.live.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary).lineLimit(2) }
                         HStack {
-                            if m.live.phase == "idle" { Button("Run today’s scan") { m.startRun() } }
                             Button("Open report") { m.showReport(today()) }
                             Spacer()
                             Text(m.config.usesWorkspace ? "Workspace mode" : "Built-in engine").font(.system(size: 10)).foregroundColor(.secondary)

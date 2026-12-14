@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-14
+
+- Run Scan stays visible in the Today header and on every other page in the sidebar. Press ⌘R to start a scan.
+- Confirm a repeat scan to keep earlier matches in built-in mode or archive the previous workspace results. Active runs block duplicates.
+
 ## [0.2.0] - 2026-12-14
 
 First public Mac preview. Requires macOS 14 or later. Ad-hoc signed and not notarized by Apple.

@@ -75,6 +75,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func render() {
         let failed = !model.errors.isEmpty
+        if let action = item.menu?.items.first(where: { $0.action == #selector(runNow) }) {
+            action.title = model.busy ? "View scan progress" : model.live.isDone ? "Run Again…" : "Run Scan"
+        }
         item.button?.image = scoutMenuBarImage(model.live, failed: failed)
         item.button?.toolTip = "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
         popupsIfNeeded()
@@ -144,11 +147,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     @objc func openSettings() { model.page = "settings"; openMain() }
     @objc func runNow() {
-        guard !RunStore.alreadyRan(today(), model.config) else {
-            let a = NSAlert(); a.messageText = "Today's scan has already run or is running"; a.informativeText = "Open Scout to follow it or see the results."
-            a.runModal(); return
-        }
-        model.startRun()
+        if model.store.isFirstRun { windows.popup?.makeKeyAndOrderFront(nil); return }
+        model.page = "today"
+        openMain()
+        if !model.busy { model.manualScan() }
     }
     @objc func checkUpdates() { Updates.check(m: model, manual: true) }
     @objc func showSummary() {

@@ -34,6 +34,10 @@ Job hunting means opening the same job boards every day to check for anything ne
 
 It was built for a graduate job search, but it works for any level: set the level, field and locations you want.
 
+## Run a scan
+
+Choose **Run Scan** at the top right of Today, use the button at the bottom of the sidebar on other pages, or press ⌘R. During a scan the button shows progress. Choose **Run Scan Again** to check for more openings. Built-in scans retain the day’s earlier matches. Workspace reruns move the previous run to `runs/archive` before starting a fresh scan. Scheduled scans still run once a day.
+
 ## What it does
 
 - **A menu-bar progress bar.** A compass indicator shows today's scan as a percentage, then a ✓ when it's done or a red ! if something went wrong.
@@ -68,7 +72,7 @@ It does **not** scrape LinkedIn, Indeed or other sites whose terms forbid it. Re
 
 > **Preview build:** Scout is not yet notarized by Apple, because that needs a paid developer account. The app is open source, so you can read the code or [build it yourself](CONTRIBUTING.md#build-from-source).
 
-1. Download **Scout-0.2.0.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
+1. Download **Scout-0.2.1.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
 2. Open it and drag **Scout** into **Applications**.
 3. The first time, **right-click Scout → Open → Open**. Or open it normally, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 4. Choose whether to set up AI and browser integration, then review your filters and start a scan.

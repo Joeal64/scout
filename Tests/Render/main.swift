@@ -33,6 +33,11 @@ func render<V:View>(_ v:V,_ name:String,_ width:Int,_ height:Int,_ dark:Bool) th
     try bytes.write(to:out.appendingPathComponent(name + (dark ? "-dark" : "") + ".png"))
 }
 for dark in [false,true] {
+    model.page = "today"
+    for phase in ["idle","scanning","done"] {
+        model.live.phase = phase
+        try render(ScanControl(model:model),"button-" + phase,220,68,dark)
+    }
     for page in ["today","applications","assessments","report","history","kit","settings","feedback","about"] {
         model.page = page
         try render(DashboardView(m:model),page,860,640,dark)

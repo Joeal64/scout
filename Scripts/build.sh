@@ -3,7 +3,7 @@
 # Usage: Scripts/build.sh [version]     (needs Xcode or the Command Line Tools)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="${1:-0.2.0}"
+version="${1:-0.2.1}"
 mkdir -p build
 work=$(mktemp -d "$PWD/build/scout-build.XXXXXX")
 app="$work/Scout.app"
