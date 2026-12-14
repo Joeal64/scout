@@ -3,141 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Scout: fresh job openings every morning</title>
-<meta name="description" content="A free, open-source Mac menu-bar app that checks job boards every morning and shows only the new roles that fit you, plus your upcoming deadlines. No account, no tracking.">
+<title>Scout: new jobs every morning, in your Mac's menu bar</title>
+<meta name="description" content="Scout is a free Mac app that checks job boards every morning and shows you only the new roles that fit you, with links, deadlines and the reasons each one matched.">
 <meta property="og:title" content="Scout">
-<meta property="og:description" content="Fresh job openings every morning, right in your Mac's menu bar. Free, open source, private.">
-<meta property="og:image" content="https://joeal64.github.io/scout/assets/today.png">
+<meta property="og:description" content="Stop refreshing job boards. Scout checks them every morning and shows you only what's new.">
+<meta property="og:image" content="assets/today.png">
 <link rel="icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #111c27; --dusk: #192a3a; --teal: #e87942; --violet: #f2b27a; --gold: #f5c26b;
-    --text: #f5f2eb; --muted: #b3bcc6; --card: rgba(255,255,255,0.05); --line: rgba(255,255,255,0.10);
+    --bg: #0e1620; --bg2: #13202d; --card: #172634; --line: rgba(245,242,235,0.09);
+    --text: #f5f2eb; --muted: #a9b4bf; --orange: #e87942; --amber: #f2b27a; --green: #5fd38a;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: var(--text); background: var(--ink); }
-  a { color: var(--teal); }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-  header.hero { background: radial-gradient(1200px 500px at 70% -10%, rgba(232,121,66,0.18), transparent), linear-gradient(160deg, var(--ink), var(--dusk)); padding: 64px 0 40px; text-align: center; }
-  .hero img.icon { width: 112px; height: 112px; filter: drop-shadow(0 12px 30px rgba(0,0,0,0.35)); }
-  h1 { font-size: clamp(36px, 6vw, 58px); margin: 12px 0 4px; letter-spacing: -0.02em; }
-  .grad { background: linear-gradient(90deg, var(--teal), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .lead { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 26px; }
-  .bar { width: min(340px, 80%); height: 22px; margin: 0 auto 28px; border-radius: 99px; background: var(--line); overflow: hidden; position: relative; }
-  .bar span { position: absolute; inset: 0; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--teal), var(--violet)); animation: fill 3.2s ease-in-out infinite alternate; }
-  .bar b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 12px ui-monospace, monospace; color: #fff; }
-  @keyframes fill { from { width: 8%; } to { width: 100%; } }
-  .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-  .btn.primary { background: linear-gradient(90deg, var(--teal), var(--violet)); color: #111c27; }
-  .btn.ghost { border: 1px solid var(--line); color: var(--text); background: var(--card); }
-  .small { font-size: 13px; color: var(--muted); margin-top: 12px; }
-  .shot { margin: 40px auto 0; max-width: 860px; }
-  .shot img { width: 100%; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,0.5); border: 1px solid var(--line); }
-  section { padding: 64px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
-  .card h3 { margin: 6px 0; font-size: 17px; }
-  .card p { margin: 0; color: var(--muted); font-size: 15px; }
-  .emoji { font-size: 22px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center; }
-  .two img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
-  ol.steps { padding-left: 20px; } ol.steps li { margin: 8px 0; }
-  .note { border-left: 3px solid var(--gold); background: rgba(255,200,90,0.07); padding: 12px 16px; border-radius: 8px; color: var(--text); }
-  details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin: 10px 0; }
-  summary { cursor: pointer; font-weight: 700; }
-  footer { padding: 30px 0 50px; color: var(--muted); font-size: 14px; text-align: center; border-top: 1px solid var(--line); }
-  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } header.hero { padding-top: 44px; } }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; max-width: 100%; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+  /* nav */
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(14,22,32,0.72); border-bottom: 1px solid var(--line); }
+  nav .wrap { display: flex; align-items: center; gap: 26px; height: 62px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+  .brand img { width: 30px; height: 30px; }
+  .links { display: flex; gap: 22px; margin-left: auto; font-size: 15px; color: var(--muted); }
+  .links a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-radius: 12px; padding: 12px 20px; font-size: 15px; transition: transform .15s ease, background .15s ease; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.primary { background: var(--orange); color: #14100c; }
+  .btn.primary:hover { background: #f0874f; }
+  .btn.ghost { border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
+  nav .btn { padding: 8px 14px; font-size: 14px; }
+
+  /* hero */
+  .hero { text-align: center; padding: 96px 0 40px; background: radial-gradient(900px 420px at 50% -80px, rgba(232,121,66,0.20), transparent 70%); }
+  .hero img.icon { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.45)); }
+  h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 18px; font-weight: 800; }
+  .lede { font-size: clamp(18px, 2.3vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .film { margin: 56px auto 0; max-width: 1000px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.55); background: #0b121a; }
+
+  /* strip */
+  .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 70px 0 0; }
+  .strip div { background: var(--bg); padding: 22px 24px; }
+  .strip b { display: block; font-size: 28px; letter-spacing: -0.02em; }
+  .strip span { color: var(--muted); font-size: 15px; }
+
+  /* feature rows */
+  section.feature { padding: 110px 0 0; }
+  .row { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .row.flip { grid-template-columns: 1.15fr 1fr; }
+  .row.flip .text { order: 2; }
+  .eyebrow { color: var(--orange); font-weight: 600; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 10px; }
+  h2 { font-size: clamp(32px, 4.4vw, 46px); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 16px; font-weight: 800; }
+  .text p { color: var(--muted); margin: 0 0 14px; }
+  .ticks { list-style: none; padding: 0; margin: 18px 0 0; }
+  .ticks li { padding-left: 28px; position: relative; margin: 10px 0; color: var(--text); }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(232,121,66,0.18); box-shadow: inset 0 0 0 5px var(--orange); }
+  .shot { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,0.5); }
+
+  /* packs */
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 9px 15px; font-size: 15px; }
+  .chip b { color: var(--amber); margin-left: 6px; font-weight: 600; }
+
+  /* cards */
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 30px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .card h3 { margin: 6px 0 6px; font-size: 19px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(232,121,66,0.16); color: var(--orange); font-weight: 700; font-size: 15px; }
+
+  .why { max-width: 720px; margin: 0 auto; text-align: left; }
+  .why p { color: var(--muted); font-size: 18px; }
+  .note { border-left: 3px solid var(--amber); background: rgba(242,178,122,0.07); padding: 14px 18px; border-radius: 10px; color: var(--text); font-size: 15.5px; margin-top: 20px; }
+  details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; }
+  .final { text-align: center; padding: 120px 0 90px; background: radial-gradient(700px 300px at 50% 100%, rgba(232,121,66,0.16), transparent 70%); }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 50px; color: var(--muted); font-size: 14px; }
+  footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between; }
+  center-h { display:block; text-align:center; }
+
+  @media (max-width: 860px) {
+    .links { display: none; }
+    .row, .row.flip { grid-template-columns: 1fr; gap: 30px; }
+    .row.flip .text { order: 0; }
+    .strip, .cards { grid-template-columns: 1fr; }
+    section.feature { padding-top: 80px; }
+  }
 </style>
 </head>
 <body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/icon.png" alt="">Scout</a>
+    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="updates.html">What's new</a><a href="https://github.com/Joeal64/scout">GitHub</a></div>
+    <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
+  </div>
+</nav>
+
 <header class="hero">
   <div class="wrap">
-    <img class="icon" src="assets/icon.png" alt="Scout icon">
-    <h1><span class="grad">Scout</span></h1>
-    <p class="lead">Fresh job openings every morning, right in your Mac's menu bar. It checks the job boards for you and shows only what's new.</p>
-    <div class="bar" aria-hidden="true"><span></span><b>scanning…</b></div>
-    <div class="btns">
-      <a class="btn primary" href="https://github.com/Joeal64/scout/releases/download/v0.2.2/Scout-0.2.2.dmg">⬇︎ Download for Mac</a>
-      <a class="btn ghost" href="updates.html">What's new</a>
-      <a class="btn ghost" href="https://github.com/Joeal64/scout">★ View on GitHub</a>
+    <img class="icon" src="assets/icon.png" alt="Scout icon, a compass">
+    <h1>Stop refreshing<br>job boards.</h1>
+    <p class="lede">Scout checks the job boards you care about every morning and shows you only what's new. It lives in your Mac's menu bar and it's free.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download for Mac</a>
+      <a class="btn ghost" href="#how">See how it works</a>
     </div>
-    <p class="small">Free and open source · macOS 14 or later · Apple silicon and Intel · Preview build (not yet notarized)</p>
-    <div class="shot"><img src="assets/today.png" alt="Scout Today page showing a finished scan, an assessment due today and new roles"></div>
+    <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel</p>
+    <div class="film">
+      <video src="assets/scout-promo.mp4" poster="assets/today.png" autoplay muted loop playsinline aria-label="Scout running: the menu bar counts up, new roles appear, then the company and recruiter view"></video>
+    </div>
+    <div class="strip">
+      <div><b>196</b><span>company job boards ready to tick</span></div>
+      <div><b>Only new</b><span>roles you've seen don't come back</span></div>
+      <div><b>No account</b><span>everything stays on your Mac</span></div>
+    </div>
   </div>
 </header>
 
-<section>
-  <div class="wrap">
-    <h2>Stop refreshing job boards</h2>
-    <p class="sub">Scout does the morning check for you, then gets out of the way.</p>
-    <div class="grid">
-      <div class="card"><h3>Morning scan</h3><p>Choose your sources and earliest start time. See new listings and scan coverage in one place.</p></div>
-      <div class="card"><h3>Search by experience</h3><p>Set filters yourself or share selected CV text with Claude Code or Codex to get role ideas.</p></div>
-      <div class="card"><h3>Application Kit</h3><p>Copy details locally or preview selected fields with the optional Chrome and Edge extension.</p></div>
-      <div class="card"><h3>Applications</h3><p>Save a job, mark it applied and track interviews, offers and rejections across scans.</p></div>
-      <div class="card"><h3>Assessments</h3><p>Keep due dates, invitation links and Gmail shortcuts together. Get reminders while Scout is running.</p></div>
-      <div class="card"><h3>Recruiter drafts</h3><p>Prepare a connection note or email for a specific role. Review and send it yourself.</p></div>
+<main class="wrap" id="features">
+
+  <section class="feature">
+    <div class="row">
+      <div class="text">
+        <div class="eyebrow">Every morning</div>
+        <h2>It runs before you've had your coffee.</h2>
+        <p>The first time you open your Mac each day, Scout checks your job boards. You can watch the progress in the menu bar, then you get a short summary when it's done.</p>
+        <p>You don't have to remember to do it, and it only runs once a day unless you ask.</p>
+      </div>
+      <img class="shot" src="assets/scanning.png" alt="Scout's Today page while a scan is running, at 64 percent">
     </div>
-  </div>
-</section>
+  </section>
 
-<section>
-  <div class="wrap two">
-    <div>
-      <h2>Your morning summary</h2>
-      <p class="sub">When the morning scan finishes, you get one tidy popup: what's due, what's new, and where it came from.</p>
-      <p>Works for any level: grad schemes, junior roles, or experienced positions. Set the level, field and locations you want. Add the company job boards you care about (Greenhouse, Lever or Ashby) and Scout checks them too.</p>
+  <section class="feature">
+    <div class="row flip">
+      <div class="text">
+        <div class="eyebrow">Today</div>
+        <h2>See what's new. And what isn't.</h2>
+        <p>Every role comes with an Apply button that goes straight to the employer's own form. Scout also tells you why each one matched, so you don't have to guess.</p>
+        <ul class="ticks">
+          <li>Two plain reasons each role matched</li>
+          <li>Warnings for real dealbreakers, like "graduating by Summer 2026" or no visa sponsorship</li>
+          <li>Your assessments and deadlines first, with a link to the email</li>
+          <li>Roles it ruled out, with the reason, so you can double-check</li>
+        </ul>
+      </div>
+      <img class="shot" src="assets/today.png" alt="Scout's Today page with deadlines, new roles and roles that were ruled out">
     </div>
-    <img src="assets/summary.png" alt="Summary popup with an urgent assessment and new roles">
-  </div>
-</section>
+  </section>
 
-<section>
-  <div class="wrap two">
-    <img src="assets/settings.png" alt="Settings page">
-    <div>
-      <h2>Private by default</h2>
-      <p class="sub">No Scout account or analytics. Optional AI requests go to the provider you choose.</p>
-      <p>Your settings and results stay in a folder on your Mac. Scout only reads public job-posting APIs that are meant to be read, paces its requests and says who it is. It doesn't scrape LinkedIn or Indeed.</p>
-      <p><a href="https://github.com/Joeal64/scout/blob/main/docs/PRIVACY.md">Read the privacy page →</a></p>
+  <section class="feature">
+    <div class="row">
+      <div class="text">
+        <div class="eyebrow">For each role</div>
+        <h2>Know who to message.</h2>
+        <p>Open a role to see what the company actually does, a recruiter you could contact, and two or three small projects that would show you're a good fit.</p>
+        <p>If you've already built something that proves the skill, Scout suggests that first. It writes a short message draft, but you always send it yourself.</p>
+      </div>
+      <img class="shot" src="assets/detail.png" alt="The Contact Recruiter tab with a recruiter marked unconfirmed, project ideas and a message draft">
     </div>
-  </div>
-</section>
+  </section>
 
-<section><div class="wrap">
-<h2>See Scout in action</h2>
-<video controls playsinline preload="none" style="width:100%;border-radius:8px" poster="assets/applications.png" aria-label="Scout preview with daily matches, deadlines and application stages" src="assets/scout-promo.mp4"></video>
-<p class="note">The demo uses fictional roles. Your matches depend on your filters and selected sources.</p>
-</div></section>
-<section id="install">
-  <div class="wrap">
-    <h2>Install Scout</h2>
-    <ol class="steps">
-      <li>Download the <b>.dmg</b> from the <a href="https://github.com/Joeal64/scout/releases/latest">latest release</a>.</li>
-      <li>Open it and drag <b>Scout</b> into <b>Applications</b>.</li>
-      <li>First time only: <b>right-click Scout → Open → Open</b>.</li>
-      <li>Set up or skip AI and browser tools, then choose your search preferences.</li>
-    </ol>
-    <p class="note">This is a preview build. It is signed but not notarized by Apple (that needs a paid developer account), which is why step 3 is needed. The code is open source, so you can read it or <a href="https://github.com/Joeal64/scout/blob/main/CONTRIBUTING.md#build-from-source">build it yourself</a>.</p>
-  </div>
-</section>
+  <section class="feature">
+    <div class="eyebrow">Companies</div>
+    <h2>Pick your companies in one click.</h2>
+    <p class="text" style="color:var(--muted); max-width:680px">Tick a list and Scout checks each company's own job board. Every board in these lists was checked to be live. You can add your own companies too.</p>
+    <div class="chips">
+      <span class="chip">Big tech<b>36</b></span><span class="chip">AI companies<b>23</b></span><span class="chip">Fintech and banking<b>16</b></span>
+      <span class="chip">Trading and quant<b>9</b></span><span class="chip">Ireland<b>10</b></span><span class="chip">UK and Europe startups<b>12</b></span><span class="chip">More companies<b>94</b></span>
+    </div>
+    <p style="color:var(--muted); margin-top:18px">Scout also reads Arbeitnow, and LinkedIn if you turn it on. LinkedIn is slower and often limits how fast it can be read, so it's off by default.</p>
+  </section>
 
-<section>
+  <section class="feature" id="how">
+    <div class="eyebrow">How it works</div>
+    <h2>Set it up once.</h2>
+    <div class="cards">
+      <div class="card"><div class="num">1</div><h3>Tell it what you want</h3><p>The level, the field and where you want to work. You can also import your CV and let Scout suggest roles that fit it.</p></div>
+      <div class="card"><div class="num">2</div><h3>Pick your sources</h3><p>Tick the company lists you care about. Turn on LinkedIn if you don't mind slower scans.</p></div>
+      <div class="card"><div class="num">3</div><h3>Open your Mac</h3><p>Scout runs once a day and shows you only what's new. The Application Kit copies your details into forms when you apply.</p></div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="eyebrow">Private by default</div>
+    <h2>Your job search stays yours.</h2>
+    <div class="cards">
+      <div class="card"><h3>No account</h3><p>There's nothing to sign up for. Your settings, results and history are saved in a folder on your Mac.</p></div>
+      <div class="card"><h3>Open source</h3><p>The code is on GitHub under the MIT licence, so you can read exactly what it does.</p></div>
+      <div class="card"><h3>Your AI, if you want it</h3><p>The optional checks use your own Claude Code or Codex. Scout never sees a password and never applies or messages anyone for you.</p></div>
+    </div>
+  </section>
+
+  <section class="feature why">
+    <div class="eyebrow">Why I built it</div>
+    <h2>I was checking forty career pages a day.</h2>
+    <p>I'm a final-year computer science student in Dublin. During my own graduate job search I kept opening the same career pages every morning to see if anything new had come up. Most days nothing had, and the days something did, I'd sometimes miss it.</p>
+    <p>So I built a scanner for myself, and then turned it into an app anyone can use. If it saves you the same morning routine, that's the point.</p>
+    <p style="color:var(--text)">Joeal</p>
+  </section>
+
+  <section class="feature" id="faq">
+    <div class="eyebrow">Questions</div>
+    <h2>Good to know.</h2>
+    <details><summary>Is it really free?</summary><p>Yes. There's no paid version and no account. If you turn on the AI checks, they use your own Claude Code or Codex account, which may count towards that account's usage.</p></details>
+    <details><summary>Will it apply for jobs for me?</summary><p>No. It finds roles, explains them and fills in your details when you ask. You always review and submit the application yourself.</p></details>
+    <details><summary>Why does macOS warn me when I first open it?</summary><p>Scout isn't notarised by Apple yet, because that needs a paid developer account. Right-click Scout in Applications and choose Open, then Open again. You only need to do this once.</p></details>
+    <details><summary>How does it update?</summary><p>Scout checks for new versions itself. When one is ready you'll see "Update available" in the sidebar. Click it to read what changed and install it. Your settings and history are kept.</p></details>
+    <details><summary>Is it only for graduates?</summary><p>No. I built it for my graduate search, but you can set any level, field and location.</p></details>
+    <details><summary>Something's not working</summary><p>Have a look at the <a href="https://github.com/Joeal64/scout/blob/main/docs/TROUBLESHOOTING.md" style="color:var(--orange)">troubleshooting page</a>, or <a href="https://github.com/Joeal64/scout/issues/new/choose" style="color:var(--orange)">open an issue</a> on GitHub.</p></details>
+  </section>
+</main>
+
+<section class="final">
   <div class="wrap">
-    <h2>Questions</h2>
-    <details><summary>Is it really free?</summary><p>Yes. It's MIT-licensed open source with no paid tier, and it doesn't ask for any account. The optional AI check uses your own Claude Code or Codex account, which may count towards that account's usage.</p></details>
-    <details><summary>Does it apply for jobs for me?</summary><p>No. Scout can fill selected contact fields on supported Greenhouse, Lever and Ashby pages. You review and submit each application. The preview extension needs manual installation in developer mode.</p></details>
-    <details><summary>Which job sites does it check?</summary><p>Arbeitnow and any company boards you add on Greenhouse, Lever and Ashby. Remotive is optional. It doesn't scrape sites whose terms forbid it, such as LinkedIn or Indeed.</p></details>
-    <details><summary>Windows or Linux?</summary><p>Not yet; it's a native Mac app. The job-matching rules are simple and documented, if you'd like to help port it.</p></details>
-    <details><summary>Something isn't working</summary><p>See <a href="https://github.com/Joeal64/scout/blob/main/docs/TROUBLESHOOTING.md">troubleshooting</a> or <a href="https://github.com/Joeal64/scout/issues/new/choose">open an issue</a>.</p></details>
+    <img src="assets/icon.png" alt="" style="width:80px;height:80px;margin:0 auto 20px">
+    <h2>Get your mornings back.</h2>
+    <p style="color:var(--muted); margin:0 0 26px">Free for Mac. Takes a minute to set up.</p>
+    <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download Scout</a>
+    <p class="meta"><a href="updates.html" style="text-decoration:underline">What's new in the latest version</a></p>
   </div>
 </section>
 
 <footer>
-  Made by Joeal Joseph in Dublin · <a href="https://github.com/Joeal64/scout">GitHub</a> · <a href="updates.html">What's new</a> · MIT licence
+  <div class="wrap">
+    <span>Scout · made in Dublin by Joeal Joseph · MIT licence</span>
+    <span><a href="updates.html">What's new</a> · <a href="https://github.com/Joeal64/scout">GitHub</a> · <a href="https://github.com/Joeal64/scout/blob/main/docs/PRIVACY.md">Privacy</a></span>
+  </div>
 </footer>
 </body>
 </html>

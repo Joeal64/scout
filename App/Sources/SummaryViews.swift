@@ -159,11 +159,35 @@ struct ErrorPopup: View {
 
 
 /// Roles that were checked and ruled out today, each with the reason and a link to double-check.
+/// A collapsible section whose whole header row is clickable, not just the small arrow.
+struct WideDisclosure<Label: View, Content: View>: View {
+    @StateObject private var box = OpenBox()
+    let label: Label; let content: Content
+    init(@ViewBuilder content: () -> Content, @ViewBuilder label: () -> Label) { self.content = content(); self.label = label() }
+    final class OpenBox: ObservableObject { @Published var open = false }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.15)) { box.open.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(box.open ? 90 : 0))
+                    label
+                    Spacer(minLength: 0)
+                }.padding(.vertical, 4).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+            }.buttonStyle(.plain)
+            if box.open { content }
+        }
+    }
+}
+extension WideDisclosure where Label == Text {
+    init(_ title: String, @ViewBuilder content: () -> Content) { self.init(content: content) { Text(title) } }
+}
+
 struct RuledOutSection: View {
     let items: [Excluded]
     var body: some View {
         if !items.isEmpty {
-            DisclosureGroup {
+            WideDisclosure {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(items) { e in
                         HStack(alignment: .top, spacing: 10) {

@@ -180,7 +180,7 @@ struct RoleDetailView: View {
                 if let k = c.careers, !k.isEmpty { Button("Careers page ↗") { openURL(k) } }
             }
             if let src = c.sources, !src.isEmpty {
-                DisclosureGroup("Sources (\(src.count))") { ForEach(src, id: \.self) { s in Button(s) { openURL(s) }.buttonStyle(.link).font(.caption) } }
+                WideDisclosure("Sources (\(src.count))") { ForEach(src, id: \.self) { s in Button(s) { openURL(s) }.buttonStyle(.link).font(.caption) } }
             }
             Button("Research again") { m.researchCompany(config) }.disabled(!m.busy.isEmpty)
         } else {

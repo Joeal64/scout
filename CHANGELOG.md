@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.7] - 2026-12-14
+
+- **Company lists.** Tick ready-made lists instead of typing board names: big tech, AI companies, fintech and banking, trading and quant, Ireland, UK and Europe startups, and more. That's 196 company job boards, each checked to be live.
+- **Why it matched.** Every role shows two reasons it fits, plus warnings for real dealbreakers in the posting, like a graduation window or no visa sponsorship.
+- **No more duplicates.** The same job on two sites shows once, with the employer's own link, and says where else it's listed and when Scout last saw it open.
+- **Posted within.** Only show roles from the last 24 hours, 7 days, 30 days, or any time. If a posting says how many people they're hiring, Scout shows that too.
+- **LinkedIn, if you want it.** It's off by default. Turning it on makes scans slower and LinkedIn may limit it, so read the warning first.
+- **Company & recruiter.** Each role has tabs for applying, what the company does, and a recruiter you could contact, with project ideas that start from what you've already built.
+- **Gmail links open the right account.** Add your Gmail address in Settings and invitation links open in that account, even if another one is your browser's default.
+- **Application Kit reads more of your CV.** Your name, address, university, degree and graduation date. There are more fields, you can add your own, and the extension fills them in.
+- **Setup covers more.** Company lists, how recent roles should be, LinkedIn and your Gmail address. You can run it again from Settings.
+- **Easier clicking.** Sidebar rows, History rows and section headers like "Ruled out" react anywhere you click on them, not just on the text or arrow.
+
 ## [0.2.6] - 2026-12-14
 
 ### Fixed

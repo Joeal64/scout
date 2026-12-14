@@ -67,7 +67,7 @@ struct ProblemList: View {
             ForEach(Array(Set(lines.map(problemMessage))).sorted(), id: \.self) { message in
                 Label(message, systemImage: "exclamationmark.triangle").fixedSize(horizontal: false, vertical: true)
             }
-            DisclosureGroup("Technical details") {
+            WideDisclosure("Technical details") {
                 Text(verbatim: lines.joined(separator: "\n")).font(.callout).textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -95,15 +95,20 @@ final class AppModel: ObservableObject {
 
 struct SidebarButton: View {
     let id: String; let title: String; let icon: String; @ObservedObject var m: AppModel
+    @StateObject private var hover = HoverBox()
     var body: some View {
+        let on = m.page == id
         Button { m.page = id; m.selectedRun = nil } label: {
-            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(m.page == id ? Color.accentColor : teal).frame(width: 19); Text(title).fontWeight(m.page == id ? .semibold : .regular); Spacer() }
+            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(on ? Color.accentColor : teal).frame(width: 19); Text(title).fontWeight(on ? .semibold : .regular); Spacer() }
                 .padding(.horizontal, 10).padding(.vertical, 8)
-                .background(m.page == id ? AnyShapeStyle(Color.accentColor.opacity(0.13)) : AnyShapeStyle(Color.clear))
-                .clipShape(RoundedRectangle(cornerRadius: 5))
-        }.buttonStyle(.plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(on ? Color.accentColor.opacity(0.13) : hover.on ? Color.primary.opacity(0.06) : Color.clear)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .contentShape(RoundedRectangle(cornerRadius: 6))   // the whole row is clickable, not only the text
+        }.buttonStyle(.plain).onHover { hover.on = $0 }
     }
 }
+final class HoverBox: ObservableObject { @Published var on = false }
 
 struct DashboardView: View {
     @ObservedObject var tracker = Tracker.shared
@@ -193,7 +198,7 @@ struct TodayPage: View {
                                 Text(warnings.isEmpty ? "Scan complete" : "Some sources were unavailable").font(.headline)
                                 Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
                                 if !warnings.isEmpty {
-                                    DisclosureGroup("What happened?") { ProblemList(lines:warnings).padding(.top,6) }
+                                    WideDisclosure("What happened?") { ProblemList(lines:warnings).padding(.top,6) }
                                 }
                             }
                             Spacer()
@@ -249,7 +254,7 @@ struct HistoryPage: View {
                             HStack { Text(r.date).font(.system(size: 12, weight: .semibold)); Spacer()
                                 if r.errors > 0 { Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange) } }
                             HStack(spacing: 6) { Pill(text: "\(r.roles) roles", color: teal); Pill(text: "\(r.deadlines) deadlines", color: violet) }
-                        }.padding(.vertical, 3).contentShape(Rectangle())
+                        }.padding(.vertical, 3).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                     }.buttonStyle(.plain)
                     .listRowBackground(m.selectedRun == r.date ? Color.accentColor.opacity(0.13) : Color.clear)
                 }.frame(width: 220)

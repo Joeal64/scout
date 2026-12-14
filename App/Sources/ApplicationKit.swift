@@ -161,7 +161,7 @@ struct ApplicationKit: View {
             Header(title:"Application Kit", subtitle:"Review your contact details before filling a form", icon:"person.text.rectangle")
             ScrollView {
                 VStack(alignment:.leading,spacing:14) {
-                    DisclosureGroup("Set up the browser extension") { ExtensionSetup().padding(.vertical,8) }
+                    WideDisclosure("Set up the browser extension") { ExtensionSetup().padding(.vertical,8) }
                     Text("Import your name, contact details, address, education and profile links from your CV, or enter them below. Details stay in memory until you clear them or quit Scout.")
                     HStack {
                         Button("Import CV…") { kit.load() }

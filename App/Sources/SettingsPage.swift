@@ -95,7 +95,7 @@ struct SettingsForm: View {
                 Toggle("Arbeitnow (Europe-wide job board)", isOn: $model.c.sources.arbeitnow)
                 Toggle("Remotive (remote software jobs)", isOn: $model.c.sources.remotive)
                 PackPicker(selected: $model.c.sources.packs)
-                DisclosureGroup("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
+                WideDisclosure("Your own companies (\(model.c.sources.companies.count))") { CompaniesEditor(companies: $model.c.sources.companies) }
                 if !model.c.usesWorkspace {
                     Divider()
                     Toggle("LinkedIn (slower, can be rate-limited)", isOn: $model.c.sources.linkedin)
