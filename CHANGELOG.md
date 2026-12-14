@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.4] - 2026-12-14
+
+- Today shows only jobs. Assessments and deadlines are off Today completely.
+- The Assessments tab is now Deadlines, with two lists side by side that scroll on their own: assessments to do, and applications about to close. When you add a deadline, pick which kind it is.
+- Privacy page now lists every site Scout can contact, local and hosted models, and how API keys are stored.
+
 ## [0.3.3] - 2026-12-14
 
 - Watch live board, posting and match counts. Pause or resume built-in scans from Today or the menu bar. Stop early and keep a partial report.

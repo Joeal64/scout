@@ -124,7 +124,7 @@ struct DashboardView: View {
                 }.padding(.horizontal,8).padding(.bottom,16)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
-                SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
+                SidebarButton(id: "assessments", title: "Deadlines", icon: "calendar", m: m)
                 SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
                 Text("Scans").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,10).padding(.top,14)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
@@ -174,7 +174,6 @@ struct TodayPage: View {
     var body: some View {
         let s = RunStore.summary(for:today(),m.config)
         let warnings = Array(Set(m.errors + (s?.errors ?? []))).sorted()
-        let tasks = tracker.tasks(m.config).filter { !tracker.data.completed.contains($0.id) }
         let matches = s?.roles ?? []
         VStack(spacing:0) {
             HStack(spacing:14) {
@@ -213,19 +212,6 @@ struct TodayPage: View {
                     else {
                         Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
                         Button("Review search preferences") { m.page = "settings" }.buttonStyle(.link)
-                    }
-                    if !tasks.isEmpty {
-                        VStack(alignment:.leading,spacing:12) {
-                            HStack {
-                                Text("To do: assessments and deadlines").font(.title3.bold())
-                                Spacer()
-                                Button("View all (\(tasks.count))") { m.page = "assessments" }.buttonStyle(.link)
-                            }
-                            ForEach(Array(tasks.prefix(6))) { task in
-                                Divider()
-                                DeadlineRow(d:task)
-                            }
-                        }
                     }
                     if !matches.isEmpty {
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)

@@ -13,6 +13,13 @@ struct Role: Codable, Identifiable, Hashable {
 struct Deadline: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (what ?? "") + (due ?? "") }
     var company: String?; var what: String?; var due: String?; var url: String?; var gmail: String?
+    /// "assessment" or "application". Older reports leave it out, so it's guessed from the wording.
+    var kind: String? = nil
+    var isAssessment: Bool {
+        if let kind { return kind == "assessment" }
+        let pattern = #"\b(assessments?|tests?|task|assignment|interviews?|call|hirevue|video|challenge|case study|codility|hackerrank|maptq|aptitude|psychometric|exercise|quiz)\b"#
+        return (what ?? "").range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    }
 }
 /// A role that was looked at and ruled out, with the reason, so the user can double-check it.
 struct Excluded: Codable, Identifiable, Hashable {

@@ -18,6 +18,9 @@ precondition(task.direct?.host == "example.org" && task.invitation.contains("mai
 precondition(Deadline(url:"file:///example").direct == nil)
 let gmail = "https://mail.google.com/mail/u/0/#inbox/example"
 precondition(Deadline(gmail:gmail).invitation == gmail)
+for w in ["Online assessment due at noon","Take-home task assignment","Follow-up call","HireVue video interview"] { precondition(Deadline(what:w).isAssessment, w) }
+for w in ["Graduate Software Engineer, London (1234)","Graduate Software Tester, Dublin","Part Time Sales Assistant, Cork","Graduate Developer, Galway","Junior Engineer, 23:59 CET"] { precondition(!Deadline(what:w).isAssessment, w) }
+precondition(Deadline(what:"Graduate Developer",kind:"assessment").isAssessment)
 tracker.edit { r in r.completed.insert(task.id); r.contacts[role.key] = Outreach(name:"Lee"); r.tasks[task.id] = task }
 let restored = Tracker(folder:dir.path)
 precondition(restored.data.completed.contains(task.id) && restored.data.contacts[role.key]?.name == "Lee")

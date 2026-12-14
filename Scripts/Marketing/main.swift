@@ -46,7 +46,7 @@ struct SidebarMock: View {
         VStack(alignment: .leading, spacing: 4) {
             TrafficLights().padding(.bottom, 18)
             HStack(spacing: 9) { AppIcon(size: 26); Text("Scout").font(.system(size: 16, weight: .bold)) }.padding(.bottom, 14)
-            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("History", "clock.arrow.circlepath"), ("AI", "sparkles")], id: \.0) { n, i in
+            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Deadlines", "calendar"), ("Application Kit", "person.text.rectangle"), ("History", "clock.arrow.circlepath"), ("AI", "sparkles")], id: \.0) { n, i in
                 HStack(spacing: 9) { Image(systemName: i).frame(width: 18); Text(n).font(.system(size: 13.5)) ; Spacer() }
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(n == selected ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 7))

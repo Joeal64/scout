@@ -144,7 +144,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 windows.popup = windows.show(VStack(alignment:.leading) {
                     Text("Due today or tomorrow").font(.headline)
                     ScrollView { ForEach(due) { DeadlineRow(d:$0) } }.frame(height:150)
-                    Button("View assessments") { self.windows.popup?.close(); self.model.page = "assessments"; self.openMain() }
+                    Button("View deadlines") { self.windows.popup?.close(); self.model.page = "assessments"; self.openMain() }
                 }.padding().frame(width:480),title:"Scout reminders")
                 return
             }

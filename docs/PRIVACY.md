@@ -8,11 +8,25 @@ Your settings, the roles it finds, your deadlines and the run history are saved 
 
 ## Who Scout talks to
 
-| Destination | Why | What is sent |
+| Destination | When | What is sent |
 |---|---|---|
-| Arbeitnow, Greenhouse, Lever, Ashby (and Remotive if you turn it on) | to read public job postings | an ordinary web request with the `Scout` User-Agent. No personal data. |
-| api.github.com | to check for a newer version, and as a quick "are we online" check | an ordinary web request. No personal data. |
-| Claude Code or Codex, **only if you turn on AI review** | to double-check today's results | runs your own installed tool, signed in with your own account. It reads today's results and the job postings, under that provider's terms. |
+| Company job boards on Greenhouse, Lever and Ashby (from your company lists) | every scan | an ordinary web request with the `Scout` User-Agent. No personal data. |
+| Arbeitnow, Remotive, RemoteOK, Himalayas, Jobicy, Working Nomads | only the boards you turn on | the same. No personal data. |
+| raw.githubusercontent.com (Simplify new-grad list) | only if you turn it on | the same. No personal data. |
+| LinkedIn's public job search | only if you turn it on | your search keywords and locations, with no sign-in. Scout waits between pages. LinkedIn may still limit or block these requests. |
+| api.github.com and github.com | once a day to check for updates, to download one you accept, and as a quick "are we online" check | an ordinary web request. No personal data. |
+| usescout.pages.dev | when you open Feedback, to find the contact address | an ordinary web request. No message content. |
+| Claude Code or Codex, **only if one runs the scan or the checks** | to check today's roles, search the sites you list under "Web search by your AI", and fill in Company & recruiter | runs your own installed tool, signed in with your own account. It gets your search preferences, today's roles and the sites to search, under that provider's terms. |
+| Ollama or LM Studio, **only if you choose a local model** | to check today's roles | runs on your Mac at 127.0.0.1. Nothing leaves your Mac. |
+| A hosted model you set up (for example Kimi, Qwen, DeepSeek or Mistral), **only if you choose it** | to check today's roles | your goal, locations, experience limit, ruled-out rules and up to 1,800 characters of each posting, sent over HTTPS to the address you entered with your API key. This costs money on your account and that provider's terms apply. |
+
+Scout never signs in to job sites, never applies and never messages anyone for you. Sites like Indeed and IrishJobs block apps, so Scout doesn't read them directly. If you list them, your AI agent searches them on the web instead.
+
+## Keys and stored data
+
+- Hosted model API keys are saved in the macOS Keychain, tied to the HTTPS address you entered. They are never written to `config.json` or the logs. Scout refuses addresses that aren't HTTPS or that contain a username, password, query or fragment, and it doesn't follow redirects, so a key isn't sent to another server.
+- AI agents run with limited permissions. Claude Code can only search and fetch web pages, and Codex runs in a read-only sandbox. Neither keeps a session, and neither can edit your files or run commands.
+- `ai_usage.jsonl` records when each AI call ran, how long it took, the token count, whether it worked and a short note when it failed. It doesn't store prompts or replies. Error output is read only to spot usage limits and is not saved.
 
 ## Optional AI search setup
 
