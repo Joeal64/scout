@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Scout icon: a sunrise inside a progress ring">
+  <img src="docs/assets/icon.png" width="128" alt="Scout icon: a compass">
 </p>
 
 <h1 align="center">Scout</h1>
@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Joeal64/scout/releases/latest"><img src="https://img.shields.io/github/v/release/Joeal64/scout?label=release&color=34d6cc" alt="Latest release"></a>
-  <a href="https://github.com/Joeal64/scout/releases"><img src="https://img.shields.io/github/downloads/Joeal64/scout/total?color=9478ff" alt="Downloads"></a>
+  <a href="https://github.com/Joeal64/scout/releases/latest"><img src="https://img.shields.io/github/v/release/Joeal64/scout?label=release&color=e87942" alt="Latest release"></a>
+  <a href="https://github.com/Joeal64/scout/releases"><img src="https://img.shields.io/github/downloads/Joeal64/scout/total?color=192a3a" alt="Downloads"></a>
   <a href="https://github.com/Joeal64/scout/actions/workflows/ci.yml"><img src="https://github.com/Joeal64/scout/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>

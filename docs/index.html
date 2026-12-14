@@ -11,15 +11,15 @@
 <link rel="icon" href="assets/icon.png">
 <style>
   :root {
-    --ink: #10121f; --dusk: #2a2050; --teal: #34d6cc; --violet: #9478ff; --gold: #ffc85a;
-    --text: #eef0f7; --muted: #a9adc4; --card: rgba(255,255,255,0.05); --line: rgba(255,255,255,0.10);
+    --ink: #111c27; --dusk: #192a3a; --teal: #e87942; --violet: #f2b27a; --gold: #f5c26b;
+    --text: #f5f2eb; --muted: #b3bcc6; --card: rgba(255,255,255,0.05); --line: rgba(255,255,255,0.10);
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; color: var(--text); background: var(--ink); }
   a { color: var(--teal); }
   .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-  header.hero { background: radial-gradient(1200px 500px at 70% -10%, rgba(148,120,255,0.35), transparent), linear-gradient(160deg, var(--ink), var(--dusk)); padding: 64px 0 40px; text-align: center; }
-  .hero img.icon { width: 112px; height: 112px; filter: drop-shadow(0 12px 30px rgba(52,214,204,0.25)); }
+  header.hero { background: radial-gradient(1200px 500px at 70% -10%, rgba(232,121,66,0.18), transparent), linear-gradient(160deg, var(--ink), var(--dusk)); padding: 64px 0 40px; text-align: center; }
+  .hero img.icon { width: 112px; height: 112px; filter: drop-shadow(0 12px 30px rgba(0,0,0,0.35)); }
   h1 { font-size: clamp(36px, 6vw, 58px); margin: 12px 0 4px; letter-spacing: -0.02em; }
   .grad { background: linear-gradient(90deg, var(--teal), var(--violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lead { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 26px; }
@@ -29,7 +29,7 @@
   @keyframes fill { from { width: 8%; } to { width: 100%; } }
   .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
-  .btn.primary { background: linear-gradient(90deg, var(--teal), var(--violet)); color: #0b0c16; }
+  .btn.primary { background: linear-gradient(90deg, var(--teal), var(--violet)); color: #111c27; }
   .btn.ghost { border: 1px solid var(--line); color: var(--text); background: var(--card); }
   .small { font-size: 13px; color: var(--muted); margin-top: 12px; }
   .shot { margin: 40px auto 0; max-width: 860px; }
