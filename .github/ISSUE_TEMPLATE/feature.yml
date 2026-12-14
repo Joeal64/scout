@@ -1,0 +1,7 @@
+name: Feature idea
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes: { label: What would you like?, description: "And what problem does it solve for your job search?" }
+    validations: { required: true }

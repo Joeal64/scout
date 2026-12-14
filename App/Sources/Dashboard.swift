@@ -1,0 +1,224 @@
+// Main window: Today (live run), History (past runs), Settings and About.
+import SwiftUI
+import ServiceManagement
+
+final class AppModel: ObservableObject {
+    let store = ConfigStore()
+    @Published var live = LiveState()
+    @Published var history: [RunInfo] = []
+    @Published var page = "today"
+    @Published var selectedRun: String? = nil
+    @Published var errors: [String] = []
+    @Published var update: String? = nil   // newer version tag, if any
+    var config: Config { store.config }
+
+    func refresh() {
+        let c = config
+        DispatchQueue.global().async {
+            let l = RunStore.live(c), h = RunStore.history(c), e = RunStore.errors(c)
+            DispatchQueue.main.async { self.live = l; self.history = h; self.errors = e }
+        }
+    }
+
+    /// Starts today's run once (the run scripts refuse a second start for the same day).
+    func startRun() {
+        let c = config, day = today()
+        if c.usesWorkspace {
+            shell("nohup ./morning.sh \(day) >/dev/null 2>&1 &", in: c.workspace, wait: false)
+        } else {
+            // Arguments are passed directly (no shell string), so unusual folder names are safe.
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: Bundle.main.resourcePath! + "/Engine/run.sh")
+            p.arguments = [Bundle.main.executablePath!, Paths.support, day]
+            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+            try? p.run()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.refresh() }
+    }
+
+    func reportPath(_ day: String) -> String { RunStore.folder(for: day, config) + "/REPORT.md" }
+}
+
+struct SidebarButton: View {
+    let id: String; let title: String; let icon: String; @ObservedObject var m: AppModel
+    var body: some View {
+        Button { m.page = id; m.selectedRun = nil } label: {
+            HStack(spacing: 8) { Image(systemName: icon).frame(width: 18); Text(title); Spacer() }
+                .padding(.horizontal, 10).padding(.vertical, 7)
+                .background(m.page == id ? AnyShapeStyle(teal.opacity(0.15)) : AnyShapeStyle(Color.clear))
+                .clipShape(RoundedRectangle(cornerRadius: 5))
+        }.buttonStyle(.plain)
+    }
+}
+
+struct DashboardView: View {
+    @ObservedObject var m: AppModel
+    var body: some View {
+        HStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 30, height: 30)
+                    Text("Dawnroles").font(.system(size: 15, weight: .bold))
+                }.padding(.bottom, 12)
+                SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
+                SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
+                SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
+                SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
+                Spacer()
+                if let u = m.update {
+                    Button { openURL("https://github.com/Joeal64/dawnroles/releases/latest") } label: {
+                        Label("Update \(u) available", systemImage: "arrow.down.circle.fill").font(.system(size: 11, weight: .semibold))
+                    }.buttonStyle(.plain).foregroundColor(teal)
+                }
+            }
+            .padding(14).frame(width: 180)
+            .background(Color.primary.opacity(0.025))
+            Divider()
+            Group {
+                switch m.page {
+                case "history": HistoryPage(m: m)
+                case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
+                case "about": AboutPage(m: m)
+                default: TodayPage(m: m)
+                }
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(minWidth: 760, minHeight: 560)
+    }
+}
+
+struct TodayPage: View {
+    @ObservedObject var m: AppModel
+    var body: some View {
+        let s = RunStore.summary(for: today(), m.config)
+        VStack(spacing: 0) {
+            Header(title: "Today", subtitle: phaseText, icon: "sunrise.fill")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if m.live.isDone && m.errors.isEmpty {
+                        // A successful run collapses to one line.
+                        HStack(spacing: 10) {
+                            Image(systemName: "checkmark.circle.fill").foregroundColor(.green).font(.system(size: 18))
+                            Text("Finished · \(s?.roles?.count ?? 0) new role\((s?.roles?.count ?? 0) == 1 ? "" : "s")").font(.system(size: 13, weight: .semibold))
+                            Spacer()
+                            Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(today()))) }
+                                .disabled(!FileManager.default.fileExists(atPath: m.reportPath(today())))
+                        }.padding(12).background(Color.green.opacity(0.08)).clipShape(RoundedRectangle(cornerRadius: 12))
+                    } else {
+                    Card(title: "Current run", icon: "gauge.with.dots.needle.67percent") {
+                        if !m.live.isDone || !m.errors.isEmpty {
+                            BarView(fraction: m.live.isDone ? 1 : Double(m.live.percent) / 100,
+                                label: m.live.isDone ? (m.errors.isEmpty ? "Done" : "Done with problems") : m.live.phase == "idle" ? "Not started" : "\(m.live.percent)%",
+                                done: m.live.isDone, failed: m.live.isDone && !m.errors.isEmpty)
+                        }
+                        if !m.live.detail.isEmpty && m.live.detail != "done" && m.live.detail != m.live.phase { Text(m.live.detail).font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary).lineLimit(2) }
+                        HStack {
+                            if m.live.phase == "idle" { Button("Run today’s scan") { m.startRun() } }
+                            Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(today()))) }
+                                .disabled(!FileManager.default.fileExists(atPath: m.reportPath(today())))
+                            Spacer()
+                            Text(m.config.usesWorkspace ? "Workspace mode" : "Built-in engine").font(.system(size: 10)).foregroundColor(.secondary)
+                        }
+                    }
+                    }
+                    if let s { SummaryBody(s: s, errs: m.errors) }
+                    else if !m.errors.isEmpty { SummaryBody(s: Summary(), errs: m.errors) }
+                    else { Text("Results appear here when today's run finishes.").foregroundColor(.secondary).font(.system(size: 12)) }
+                }.padding(16)
+            }
+        }
+    }
+    var phaseText: String {
+        switch true {
+        case m.live.phase == "idle": return "No scan yet today"
+        case m.live.isDone: return m.errors.isEmpty ? "Finished" : "Finished with problems"
+        case m.live.phase == "scanning": return "Scanning job sources"
+        default: return m.live.phase.prefix(1).uppercased() + m.live.phase.dropFirst()
+        }
+    }
+}
+
+struct HistoryPage: View {
+    @ObservedObject var m: AppModel
+    var body: some View {
+        VStack(spacing: 0) {
+            Header(title: "History", subtitle: "\(m.history.count) saved runs", icon: "clock.arrow.circlepath")
+            HStack(spacing: 0) {
+                List(m.history) { r in
+                    Button { m.selectedRun = r.date } label: {
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack { Text(r.date).font(.system(size: 12, weight: .semibold)); Spacer()
+                                if r.errors > 0 { Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange) } }
+                            HStack(spacing: 6) { Pill(text: "\(r.roles) roles", color: teal); Pill(text: "\(r.deadlines) deadlines", color: violet) }
+                        }.padding(.vertical, 3).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    .listRowBackground(m.selectedRun == r.date ? teal.opacity(0.15) : Color.clear)
+                }.frame(width: 220)
+                Divider()
+                if let d = m.selectedRun, let s = RunStore.summary(for: d, m.config) {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text(s.headline ?? d).font(.system(size: 14, weight: .bold))
+                            HStack {
+                                Button("Open report") { NSWorkspace.shared.open(URL(fileURLWithPath: m.reportPath(d))) }
+                                Button("Show folder") { NSWorkspace.shared.open(URL(fileURLWithPath: RunStore.folder(for: d, m.config))) }
+                            }
+                            SummaryBody(s: s, errs: s.errors ?? [])
+                        }.padding(16)
+                    }
+                } else {
+                    Text(m.selectedRun == nil ? "Pick a run on the left." : "This run has no saved summary.")
+                        .foregroundColor(.secondary).frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+        }
+    }
+}
+
+struct AboutPage: View {
+    @ObservedObject var m: AppModel
+    var version: String { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev" }
+    var body: some View {
+        VStack(spacing: 14) {
+            Spacer()
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
+            Text("Dawnroles").font(.system(size: 24, weight: .bold))
+            Text("Fresh job openings every morning, right in your menu bar.").foregroundColor(.secondary)
+            Text("Version \(version) · preview, not notarized").font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
+            HStack {
+                Button("Check for updates") { Updates.check(m: m, manual: true) }
+                Button("Website") { openURL("https://joeal64.github.io/dawnroles/") }
+                Button("GitHub") { openURL("https://github.com/Joeal64/dawnroles") }
+                Button("Report a problem") { openURL("https://github.com/Joeal64/dawnroles/issues/new/choose") }
+            }
+            Text("No account, no tracking. Your settings and results stay on this Mac.\nMIT licence · © 2026 Joeal Joseph")
+                .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
+            Spacer()
+        }.frame(maxWidth: .infinity)
+    }
+}
+
+enum LoginItem {
+    static var enabled: Bool { SMAppService.mainApp.status == .enabled }
+    static func set(_ on: Bool) { try? on ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister() }
+}
+
+enum Updates {
+    /// Compares this build with the latest GitHub release.
+    static func check(m: AppModel, manual: Bool = false) {
+        guard let url = URL(string: "https://api.github.com/repos/Joeal64/dawnroles/releases/latest") else { return }
+        var req = URLRequest(url: url); req.setValue("Dawnroles", forHTTPHeaderField: "User-Agent")
+        URLSession.shared.dataTask(with: req) { d, _, _ in
+            let tag = (d.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })?["tag_name"] as? String
+            let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+            let latest = tag?.trimmingCharacters(in: CharacterSet(charactersIn: "v"))
+            DispatchQueue.main.async {
+                if let latest, latest.compare(current, options: .numeric) == .orderedDescending { m.update = "v" + latest }
+                else if manual {
+                    let a = NSAlert(); a.messageText = latest == nil ? "Couldn't reach GitHub" : "You're up to date"
+                    a.informativeText = "This is Dawnroles \(current)."; a.runModal()
+                }
+            }
+        }.resume()
+    }
+}

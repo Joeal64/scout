@@ -1,0 +1,133 @@
+// Settings model, file locations and the two scan modes.
+//
+// Built-in mode: the bundled Python engine scans public job APIs and stores runs in
+// ~/Library/Application Support/Dawnroles. Workspace mode: an existing scanner folder
+// with morning.sh / scan_progress.sh (e.g. a Claude Code + Codex setup) does the work.
+import Foundation
+
+struct Company: Codable, Hashable, Identifiable {
+    var id: String { ats + ":" + board }
+    var name = ""; var ats = "greenhouse"; var board = ""
+    enum CodingKeys: String, CodingKey { case name, ats, board = "id" }
+}
+
+struct Config: Codable {
+    struct Profile: Codable { var looking_for = "Entry-level software, data and AI roles"; var level = "graduate"; var graduation = ""; var available_from = "" }
+    struct Sources: Codable {
+        var arbeitnow = true; var remotive = false; var companies: [Company] = Config.starterCompanies
+        var generic_platforms_only = true; var gradireland = true
+        var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
+    }
+    struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20 }
+    struct Schedule: Codable { var enabled = true; var earliest_hour = 7 }
+    struct AI: Codable { var mode = "none"; var quick_review = true }   // none, claude, codex, alternate
+    struct Notify: Codable { var summary_popup = true; var error_popup = true; var sound = true }
+
+    var version = 1
+    var profile = Profile()
+    var locations = ["Ireland", "United Kingdom", "Remote"]
+    var exclude_locations: [String] = []
+    var remote_ok = true
+    var title_include = ["graduate", "junior", "entry", "new grad", "associate", "trainee", "early career"]
+    var field_keywords = ["software", "engineer", "developer", "data", "machine learning", "ai", "platform", "devops", "security", "analyst"]
+    var title_exclude = ["senior", "staff", "principal", "lead", "manager", "director", "head of"]
+    var exclude_rules: [String] = ["roles that need 2+ years experience"]
+    var max_years_experience = 2
+    var big_firm_internships = false
+    var sources = Sources()
+    var local_part_time = Local()
+    var schedule = Schedule()
+    var ai = AI()
+    var notify = Notify()
+    var extra_instructions = ""
+    var role_types: [String] = []        // free-text role list for the AI review prompt
+    var deadlines: [Deadline] = []       // your own assessments and closing dates, shown in the summary
+    var workspace = ""   // empty = built-in engine
+
+    static let starterCompanies = [
+        Company(name: "Stripe", ats: "greenhouse", board: "stripe"),
+        Company(name: "Palantir", ats: "lever", board: "palantir"),
+        Company(name: "Databricks", ats: "greenhouse", board: "databricks"),
+    ]
+
+    // Tolerate older or partial files: every key falls back to its default.
+    init() {}
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: CodingKeys.self); let z = Config()
+        func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
+        version = v(.version, z.version); profile = v(.profile, z.profile); locations = v(.locations, z.locations)
+        exclude_locations = v(.exclude_locations, z.exclude_locations); remote_ok = v(.remote_ok, z.remote_ok)
+        title_include = v(.title_include, z.title_include); field_keywords = v(.field_keywords, z.field_keywords)
+        title_exclude = v(.title_exclude, z.title_exclude); exclude_rules = v(.exclude_rules, z.exclude_rules)
+        max_years_experience = v(.max_years_experience, z.max_years_experience); big_firm_internships = v(.big_firm_internships, z.big_firm_internships)
+        sources = v(.sources, z.sources); local_part_time = v(.local_part_time, z.local_part_time); schedule = v(.schedule, z.schedule)
+        ai = v(.ai, z.ai); notify = v(.notify, z.notify); extra_instructions = v(.extra_instructions, z.extra_instructions); workspace = v(.workspace, z.workspace)
+        role_types = v(.role_types, z.role_types); deadlines = v(.deadlines, z.deadlines)
+    }
+
+    var usesWorkspace: Bool { !workspace.isEmpty && FileManager.default.fileExists(atPath: workspace + "/morning.sh") }
+}
+
+enum Paths {
+    /// Data folder. DAWNROLES_DATA overrides it (used for tests and demo screenshots).
+    static let support = ProcessInfo.processInfo.environment["DAWNROLES_DATA"]
+        ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Dawnroles").path
+    static var config: String { support + "/config.json" }
+    static var runs: String { support + "/runs" }
+    static var engine: String { Bundle.main.resourcePath! + "/Engine/dawnroles.py" }
+    static var review: String { Bundle.main.resourcePath! + "/Engine/review.sh" }
+}
+
+final class ConfigStore: ObservableObject {
+    @Published var config: Config
+    var isFirstRun: Bool
+
+    init() {
+        try? FileManager.default.createDirectory(atPath: Paths.support, withIntermediateDirectories: true)
+        if let d = FileManager.default.contents(atPath: Paths.config), var c = try? JSONDecoder().decode(Config.self, from: d) {
+            // In workspace mode the workspace's scan_prefs.json is the source of truth (agents may edit it too).
+            if c.usesWorkspace, let w = FileManager.default.contents(atPath: c.workspace + "/scan_prefs.json"),
+               var wc = try? JSONDecoder().decode(Config.self, from: w), wc.version == 1 {
+                wc.workspace = c.workspace; c = wc
+            }
+            config = c; isFirstRun = false
+        } else { config = Config(); isFirstRun = true }
+    }
+
+    /// Saves the settings. In workspace mode it also writes them to the workspace's
+    /// scan_prefs.json and runs its apply_prefs.py, which updates the agents' scan prompt.
+    @discardableResult
+    func save() -> String {
+        let e = JSONEncoder(); e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        guard let data = try? e.encode(config) else { return "Could not encode settings" }
+        do { try data.write(to: URL(fileURLWithPath: Paths.config), options: .atomic) } catch { return "Could not save: \(error.localizedDescription)" }
+        isFirstRun = false
+        if config.usesWorkspace {
+            do { try data.write(to: URL(fileURLWithPath: config.workspace + "/scan_prefs.json"), options: .atomic) }
+            catch { return "Saved here, but could not write to the workspace: \(error.localizedDescription)" }
+            if FileManager.default.fileExists(atPath: config.workspace + "/apply_prefs.py") {
+                let out = shell("/usr/bin/python3 apply_prefs.py", in: config.workspace)
+                return out.contains("applied") ? "Saved ✓ scan prompt updated for your agents" : "Saved, but the workspace did not accept it: \(out)"
+            }
+        }
+        return "Saved ✓"
+    }
+}
+
+@discardableResult
+func shell(_ cmd: String, in dir: String? = nil, wait: Bool = true) -> String {
+    let p = Process()
+    p.executableURL = URL(fileURLWithPath: "/bin/bash")
+    p.arguments = ["-lc", cmd]
+    if let dir { p.currentDirectoryURL = URL(fileURLWithPath: dir) }
+    let out = Pipe(); p.standardOutput = out; p.standardError = out
+    do { try p.run() } catch { return "error: \(error)" }
+    guard wait else { return "" }
+    let data = out.fileHandleForReading.readDataToEndOfFile()
+    p.waitUntilExit()
+    return String(data: data, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+}
+
+func today() -> String {
+    let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from: Date())
+}

@@ -1,0 +1,142 @@
+// Dawnroles: menu-bar app entry point. Owns the status item, windows, the daily
+// schedule (first login / wake / unlock each day) and the summary / error popups.
+import AppKit
+import SwiftUI
+
+final class Windows {
+    var main: NSWindow?; var popup: NSWindow?
+    func show<V: View>(_ view: V, title: String, keepMain: Bool = false, size: NSSize? = nil) -> NSWindow {
+        let w = NSWindow(contentRect: NSRect(origin: .zero, size: size ?? .zero),
+                         styleMask: keepMain ? [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView] : [.titled, .closable, .fullSizeContentView],
+                         backing: .buffered, defer: false)
+        w.titlebarAppearsTransparent = true; w.titleVisibility = .hidden; w.title = title
+        w.contentView = NSHostingView(rootView: view)
+        if size == nil { w.setContentSize(w.contentView!.fittingSize) }
+        w.isReleasedWhenClosed = false; w.center()
+        NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil)
+        return w
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    let model = AppModel()
+    let item = NSStatusBar.system.statusItem(withLength: 64)
+    let windows = Windows()
+    let defaults = UserDefaults.standard
+
+    func applicationDidFinishLaunching(_ n: Notification) {
+        let menu = NSMenu()
+        menu.addItem(withTitle: "Open Dawnroles", action: #selector(openMain), keyEquivalent: "o").target = self
+        menu.addItem(withTitle: "Show today's summary", action: #selector(showSummary), keyEquivalent: "p").target = self
+        menu.addItem(withTitle: "Run today's scan", action: #selector(runNow), keyEquivalent: "r").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Settings…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: "Check for updates…", action: #selector(checkUpdates), keyEquivalent: "").target = self
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit Dawnroles", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        item.menu = menu
+
+        model.refresh(); render()
+        Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in self.model.refresh(); self.render() }
+        Updates.check(m: model)
+
+        if model.store.isFirstRun && !CommandLine.arguments.contains("--no-onboarding") { showOnboarding() }
+        if CommandLine.arguments.contains("--settings") { openSettings() }
+        if CommandLine.arguments.contains("--main") { openMain() }
+        if let i = CommandLine.arguments.firstIndex(of: "--page"), i + 1 < CommandLine.arguments.count {
+            model.page = CommandLine.arguments[i + 1]; model.selectedRun = model.page == "history" ? today() : nil; openMain()
+        }
+        if CommandLine.arguments.contains("--summary") { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { self.showSummary() } }
+        if CommandLine.arguments.contains("--onboarding") { showOnboarding() }
+        if CommandLine.arguments.contains("--enable-login-item") { LoginItem.set(true) }
+
+        // Daily run: shortly after launch, every 5 minutes, and on the first wake or unlock.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.autoStart() }
+        Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { _ in self.autoStart() }
+        let later = { DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self.autoStart() } }
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in later() }
+        DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in later() }
+    }
+
+    func autoStart() {
+        let c = model.config
+        guard c.schedule.enabled, !model.store.isFirstRun else { return }   // paused until setup is finished
+        guard !RunStore.alreadyRan(today(), c) else { return }
+        guard Calendar.current.component(.hour, from: Date()) >= c.schedule.earliest_hour else { return }
+        DispatchQueue.global().async {   // network check off the main thread
+            let online = shell("/usr/bin/curl -s -o /dev/null -m 10 -w '%{http_code}' https://api.github.com") != "000"
+            DispatchQueue.main.async { if online && !RunStore.alreadyRan(today(), c) { self.model.startRun() } }
+        }
+    }
+
+    func render() {
+        let dark = item.button?.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let failed = !model.errors.isEmpty
+        item.button?.image = menuBarImage(model.live, failed: failed, dark: dark)
+        item.button?.toolTip = "Dawnroles: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
+        popupsIfNeeded()
+    }
+
+    func popupsIfNeeded() {
+        let c = model.config, day = today()
+        let key = model.errors.joined(separator: "|")
+        // Error popup once per new set of problems, whether or not the run has finished.
+        if c.notify.error_popup && !model.errors.isEmpty && defaults.string(forKey: "errShown-\(day)") != key && defaults.string(forKey: "summaryShown") != day {
+            defaults.set(key, forKey: "errShown-\(day)")
+            if c.notify.sound { NSSound(named: "Basso")?.play() }
+            windows.popup?.close()
+            windows.popup = windows.show(ErrorPopup(lines: model.errors, close: { self.windows.popup?.close() }), title: "Dawnroles problem")
+        }
+        // Summary popup once the run is over, also when it failed without a summary.
+        if c.notify.summary_popup && model.live.isDone && defaults.string(forKey: "summaryShown") != day
+            && (RunStore.summary(for: day, c) != nil || !model.errors.isEmpty) {
+            defaults.set(day, forKey: "summaryShown")
+            if c.notify.sound { NSSound(named: "Glass")?.play() }
+            showSummary()
+        }
+    }
+
+    func showOnboarding() {
+        let om = OnboardingModel(store: model.store)
+        windows.popup = windows.show(OnboardingView(m: om, s: om.settings, finish: { run in
+            self.windows.popup?.close()
+            if run { self.model.startRun(); self.openMain() }
+        }), title: "Welcome to Dawnroles")
+    }
+
+    @objc func openMain() {
+        if let w = windows.main { NSApp.activate(ignoringOtherApps: true); w.makeKeyAndOrderFront(nil); return }
+        windows.main = windows.show(DashboardView(m: model), title: "Dawnroles", keepMain: true, size: NSSize(width: 860, height: 640))
+    }
+    @objc func openSettings() { model.page = "settings"; openMain() }
+    @objc func runNow() {
+        guard !RunStore.alreadyRan(today(), model.config) else {
+            let a = NSAlert(); a.messageText = "Today's scan has already run or is running"; a.informativeText = "Open Dawnroles to follow it or see the results."
+            a.runModal(); return
+        }
+        model.startRun()
+    }
+    @objc func checkUpdates() { Updates.check(m: model, manual: true) }
+    @objc func showSummary() {
+        let c = model.config
+        let s = RunStore.summary(for: today(), c) ?? Summary(date: today(), headline: model.errors.isEmpty ? "No summary yet for today" : "Today's run did not finish properly")
+        windows.popup?.close()
+        windows.popup = windows.show(SummaryPopup(s: s, extraErrors: model.errors,
+            openReport: { NSWorkspace.shared.open(URL(fileURLWithPath: self.model.reportPath(today()))) },
+            openApp: { self.windows.popup?.close(); self.model.page = "today"; self.openMain() },
+            close: { self.windows.popup?.close() }), title: "Dawnroles summary")
+    }
+}
+
+if let i = CommandLine.arguments.firstIndex(of: "--scan") {
+    let args = CommandLine.arguments
+    func arg(_ k: String) -> String? { args.firstIndex(of: k).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil } }
+    _ = i
+    exit(ScanEngine.run(data: arg("--data") ?? Paths.support, date: arg("--date") ?? today()))
+}
+
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+let delegate = AppDelegate()
+app.delegate = delegate
+app.run()

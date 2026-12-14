@@ -1,0 +1,13 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: What happened?, description: "What did you expect, and what happened instead?" }
+    validations: { required: true }
+  - type: input
+    attributes: { label: Dawnroles version, placeholder: "0.1.0 (About page)" }
+  - type: input
+    attributes: { label: macOS version, placeholder: "e.g. macOS 15.2" }
+  - type: textarea
+    attributes: { label: run.log, description: "Optional. Remove anything personal first.", render: text }

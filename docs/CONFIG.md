@@ -1,0 +1,33 @@
+# Configuration file
+
+Settings live in `~/Library/Application Support/Dawnroles/config.json`. The app edits this file for you; this page is for people who prefer to edit it by hand.
+
+```json
+{
+  "version": 1,
+  "profile": { "looking_for": "Graduate software roles", "level": "graduate", "graduation": "May 2027", "available_from": "June 2027" },
+  "locations": ["Dublin", "Ireland", "London"],
+  "exclude_locations": [],
+  "remote_ok": true,
+  "title_include": ["graduate", "junior", "entry", "new grad", "associate"],
+  "field_keywords": ["software", "engineer", "developer", "data", "ai"],
+  "title_exclude": ["senior", "staff", "principal", "lead", "manager"],
+  "max_years_experience": 2,
+  "exclude_rules": ["roles that need a Master's"],
+  "sources": {
+    "arbeitnow": true,
+    "remotive": false,
+    "companies": [
+      { "name": "Stripe", "ats": "greenhouse", "id": "stripe" },
+      { "name": "Palantir", "ats": "lever", "id": "palantir" }
+    ]
+  },
+  "schedule": { "enabled": true, "earliest_hour": 7 },
+  "ai": { "mode": "none", "quick_review": true },
+  "notify": { "summary_popup": true, "error_popup": true, "sound": true },
+  "deadlines": [ { "company": "Example", "what": "Online assessment", "due": "2026-12-20", "url": "" } ]
+}
+```
+
+- **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`.
+- **ai.mode** is one of `none`, `claude`, `codex` or `alternate`.

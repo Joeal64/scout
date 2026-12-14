@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-14
+
+First public preview. The app is ad-hoc signed, not notarized; see the README for how to open it.
+
+### Added
+- Menu-bar progress bar that shows today's scan as a percentage, then a tick or a warning.
+- Daily scan on your first login, wake or unlock each day, from an hour you choose.
+- Built-in engine for public job APIs: Arbeitnow, and company boards on Greenhouse, Lever and Ashby. Remotive is optional.
+- Filters for level words, field words, excluded titles, locations, remote roles and years of experience. Matching is by whole word.
+- Today page with live progress and results. History page with past runs.
+- Summary popup with new roles, links and your deadlines. Error popup when a source or review fails.
+- Optional AI review with your own Claude Code or Codex command-line tool: one agent reviews, or they alternate with a quick second check.
+- Workspace mode, which shows progress and results from your own scanner folder and writes settings back to it.
+- First-run setup, launch at login and an update check against GitHub Releases.

@@ -1,0 +1,9 @@
+HANDOFF.md
+.codex_review_*.txt
+.build/
+build/
+dist/
+*.dmg
+*.zip
+.DS_Store
+__pycache__/
