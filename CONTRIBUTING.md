@@ -9,7 +9,7 @@ You need macOS 14 or later and Xcode or the Command Line Tools (`xcode-select --
 ```bash
 git clone https://github.com/Joeal64/scout.git
 cd scout
-Scripts/build.sh 0.1.0          # builds build/Scout.app, a zip and a DMG
+Scripts/build.sh 0.2.0          # builds build/Scout.app, a zip and a DMG
 open build/Scout.app
 ```
 

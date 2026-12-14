@@ -19,12 +19,16 @@ final class SettingsModel: ObservableObject {
 /// Edits a list as comma-separated text and shows it as chips.
 struct ListField: View {
     let label: String; @Binding var items: [String]; let hint: String
+    @StateObject private var draft = BriefDraft()
     var body: some View {
-        let text = Binding<String>(get: { items.joined(separator: ", ") },
-                                   set: { items = $0.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty } })
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.system(size: 12, weight: .semibold))
-            TextField(hint, text: text).textFieldStyle(.roundedBorder)
+            TextField(hint, text: $draft.titles).textFieldStyle(.roundedBorder)
+                .onAppear { draft.titles = items.joined(separator:", ") }
+                .onChange(of:items) { _,list in
+                    if BriefDraft.terms(draft.titles) != list { draft.titles = list.joined(separator:", ") }
+                }
+                .onChange(of:draft.titles) { _,value in items = BriefDraft.terms(value) }
             let rows = stride(from: 0, to: items.count, by: 4).map { Array(items[$0..<min($0 + 4, items.count)]) }
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(rows.indices, id: \.self) { i in HStack(spacing: 4) { ForEach(rows[i], id: \.self) { Pill(text: $0, color: i % 2 == 0 ? teal : violet) } } }
@@ -63,6 +67,8 @@ struct SettingsForm: View {
                 Picker("Level", selection: $model.c.profile.level) {
                     Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior")
                     Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
+                }.onChange(of:model.c.profile.level) { _,level in
+                    SearchProposal(level:level).apply(to:&model.c)
                 }
                 HStack {
                     VStack(alignment: .leading) { Text("Graduating (optional)").font(.system(size: 11)); TextField("May 2027", text: $model.c.profile.graduation).textFieldStyle(.roundedBorder) }
@@ -118,6 +124,7 @@ struct SettingsForm: View {
                     .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
             }
             Card(title: "Notifications", icon: "bell.badge") {
+                ReminderSettings()
                 Toggle("Summary popup when the run finishes", isOn: $model.c.notify.summary_popup)
                 Toggle("Error popup when something fails", isOn: $model.c.notify.error_popup)
                 Toggle("Play a sound", isOn: $model.c.notify.sound)

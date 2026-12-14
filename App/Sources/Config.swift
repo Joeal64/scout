@@ -1,6 +1,6 @@
 // Settings model, file locations and the two scan modes.
 //
-// Built-in mode: the bundled Python engine scans public job APIs and stores runs in
+// Built-in mode: the bundled Swift engine scans public job APIs and stores runs in
 // ~/Library/Application Support/Scout. Workspace mode: an existing scanner folder
 // with morning.sh / scan_progress.sh (e.g. a Claude Code + Codex setup) does the work.
 import Foundation

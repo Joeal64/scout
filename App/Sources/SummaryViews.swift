@@ -14,6 +14,7 @@ struct RoleCard: View {
                 Text(r.company ?? "Unknown company").font(.body)
                 if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
+                RoleActions(r:r)
                 if let link = r.url, !link.isEmpty {
                     Button("Open posting ↗") { openURL(r.url) }.buttonStyle(.link).font(.body)
                 }
@@ -38,7 +39,7 @@ struct DeadlineRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(d.due ?? "").font(.system(size: 11, weight: .medium))
-                if d.url?.isEmpty == false { Button("Open ↗") { openURL(d.url) }.buttonStyle(.plain).font(.system(size: 11)).foregroundColor(teal) }
+                AssessmentActions(task:d)
             }
         }
     }
@@ -56,6 +57,7 @@ struct SectionBlock<Content: View>: View {
 
 /// Body shared by the popup and the Today / History pages.
 struct SummaryBody: View {
+    @ObservedObject var tracker = Tracker.shared
     let s: Summary; let errs: [String]
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -64,14 +66,14 @@ struct SummaryBody: View {
                     ProblemList(lines: errs)
                 }
             }
-            let urgent = (s.deadlines ?? []).filter { (daysUntil($0.due) ?? 99) <= 2 }
+            let urgent = (s.deadlines ?? []).filter { !tracker.data.completed.contains($0.id) }.filter { (daysUntil($0.due) ?? 99) <= 2 }
             if !urgent.isEmpty {
                 SectionBlock(title: "Due now", icon: "alarm.fill") { ForEach(urgent.sorted { (daysUntil($0.due) ?? 0) < (daysUntil($1.due) ?? 0) }) { DeadlineRow(d: $0) } }
             }
             RoleResults(roles: s.roles ?? [], incomplete: !errs.isEmpty || s.roles == nil)
                 .id(s.date)
             SectionBlock(title: "Assessments & deadlines", icon: "calendar.badge.clock") {
-                let ds = (s.deadlines ?? []).filter { (daysUntil($0.due) ?? 99) > 2 }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
+                let ds = (s.deadlines ?? []).filter { !tracker.data.completed.contains($0.id) }.filter { (daysUntil($0.due) ?? 99) > 2 }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
                 if ds.isEmpty { Text("Nothing upcoming.").font(.system(size: 12)).foregroundColor(.secondary) }
                 else { ForEach(ds) { DeadlineRow(d: $0) } }
             }

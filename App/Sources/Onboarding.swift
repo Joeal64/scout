@@ -1,4 +1,4 @@
-// First-run setup: three short steps, then the first scan.
+// First-run setup: optional integrations, then the first scan.
 import SwiftUI
 
 final class OnboardingModel: ObservableObject {
@@ -20,12 +20,13 @@ struct OnboardingView: View {
                 Color(nsColor: .windowBackgroundColor)
                 VStack(spacing: 8) {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
-                    Text(["Welcome to Scout", "What are you looking for?", "Where?", "AI review (optional)", "You're set"][m.step])
+                    Text(["Welcome to Scout", "AI setup (optional)", "Browser extension (optional)", "What are you looking for?", "Where?", "You're set"][m.step])
                         .font(.system(size: 20, weight: .bold)).foregroundColor(.primary)
-                    HStack(spacing: 6) { ForEach(0..<5) { i in Capsule().fill(i <= m.step ? teal : Color.secondary.opacity(0.25)).frame(width: 26, height: 4) } }
+                    HStack(spacing: 6) { ForEach(0..<6) { i in Capsule().fill(i <= m.step ? teal : Color.secondary.opacity(0.25)).frame(width: 26, height: 4) } }
                 }
-            }.frame(height: 150)
+            }.frame(height: 118)
             VStack(alignment: .leading, spacing: 14) {
+                ScrollView { VStack(alignment: .leading, spacing: 12) {
                 switch m.step {
                 case 0:
                     Text("Every morning Scout checks job boards for roles that fit you and shows only what's new, with links and upcoming deadlines, in your menu bar.")
@@ -33,34 +34,41 @@ struct OnboardingView: View {
                     Label("Uses public job board APIs, politely paced.", systemImage: "network")
                     Label("Optional: let Claude Code or Codex double-check the results.", systemImage: "sparkles")
                 case 1:
+                    Text("Choose a reviewer or continue without AI. To sign in, launch the installed tool once in Terminal and follow its prompts.")
+                    SetupSearchButton(model: s)
+                    AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review)
+                case 2:
+                    ExtensionSetup()
+                case 3:
                     SearchBrief(model: s)
                     Picker("Level", selection: $s.c.profile.level) {
                         Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior"); Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
+                    }.onChange(of:s.c.profile.level) { _,level in
+                        SearchProposal(level:level).apply(to:&s.c)
                     }
 
-                case 2:
+                case 4:
                     ListField(label: "Locations", items: $s.c.locations, hint: "Dublin, Ireland, London")
                     Toggle("Include remote roles", isOn: $s.c.remote_ok)
                     Toggle("Scan automatically once a day", isOn: $s.c.schedule.enabled)
                     Toggle("Open Scout when you log in", isOn: $s.launchAtLogin)
-                case 3:
-                    SetupSearchButton(model: s)
-                    AgentSetup(agents: s.agents, mode: $s.c.ai.mode, quick: $s.c.ai.quick_review)
                 default:
                     Text("You can change anything later in Settings, including which company job boards to watch and an optional AI reviewer.")
                     Text("Run your first scan now? It takes about a minute.").foregroundColor(.secondary)
                 }
-                Spacer()
+                }.frame(maxWidth: .infinity, alignment: .leading).padding(4) }.id(m.step)
+                if !s.status.isEmpty { Text(s.status).foregroundStyle(.secondary) }
                 HStack {
-                    if m.step > 0 && m.step < 4 { Button("Back") { m.step -= 1 } }
+                    if m.step > 0 { Button("Back") { m.step -= 1 } }
                     Spacer()
-                    if m.step < 4 { Button(m.step == 0 ? "Get started" : "Continue") { m.step += 1 }.keyboardShortcut(.defaultAction) }
+                    if (1...2).contains(m.step) { Button("Skip for now") { if m.step == 1 { s.c.ai.mode = "none" }; m.step += 1 } }
+                    if m.step < 5 { Button(m.step == 0 ? "Get started" : "Continue") { m.step += 1 }.keyboardShortcut(.defaultAction) }
                     else {
-                        Button("Later") { _ = s.save(); finish(false) }
-                        Button("Run first scan") { _ = s.save(); finish(true) }.keyboardShortcut(.defaultAction)
+                        Button("Later") { if s.save() { finish(false) } }
+                        Button("Run first scan") { if s.save() { finish(true) } }.keyboardShortcut(.defaultAction)
                     }
                 }
             }.padding(22).font(.system(size: 13))
-        }.frame(width: 520, height: 540)
+        }.frame(width: 550, height: 590)
     }
 }

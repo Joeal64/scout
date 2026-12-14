@@ -4,6 +4,8 @@ import ServiceManagement
 
 final class AppModel: ObservableObject {
     let store = ConfigStore()
+    let kit = KitModel()
+    let feedback = FeedbackModel()
     @Published var live = LiveState()
     @Published var history: [RunInfo] = []
     @Published var page = "today"
@@ -57,6 +59,7 @@ struct SidebarButton: View {
 }
 
 struct DashboardView: View {
+    @ObservedObject var tracker = Tracker.shared
     @ObservedObject var m: AppModel
     var body: some View {
         HStack(spacing: 0) {
@@ -66,9 +69,13 @@ struct DashboardView: View {
                     Text("Scout").font(.system(size: 15, weight: .bold))
                 }.padding(.bottom, 12)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
+                SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
+                SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
+                SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
+                SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
                 Spacer()
                 if let u = m.update {
@@ -80,11 +87,16 @@ struct DashboardView: View {
             .padding(14).frame(width: 180)
             .background(Color.primary.opacity(0.025))
             Divider()
-            Group {
+            VStack(spacing:0) {
+                if !tracker.warning.isEmpty { Text(tracker.warning).foregroundStyle(.red).padding(8) }
                 switch m.page {
+                case "applications": ApplicationsPage()
+                case "assessments": AssessmentsPage(config:m.config)
                 case "report": ReportPage(m: m)
                 case "history": HistoryPage(m: m)
+                case "kit": ApplicationKit(kit: m.kit)
                 case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
+                case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
                 default: TodayPage(m: m)
                 }
@@ -196,7 +208,7 @@ struct AboutPage: View {
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
-            Text("No account, no tracking. Your settings and results stay on this Mac.\nMIT licence · © 2026 Joeal Joseph")
+            Text("No Scout account or analytics. Optional AI services receive shared data.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
             Spacer()
         }.frame(maxWidth: .infinity)

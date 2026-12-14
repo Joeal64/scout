@@ -82,6 +82,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func popupsIfNeeded() {
         let c = model.config, day = today()
+        guard !model.store.isFirstRun else { return }
+        let tracker = Tracker.shared
+        if model.live.isDone { tracker.collect(c) }
+        if tracker.data.reminders && windows.popup?.isVisible != true && windows.main?.attachedSheet == nil {
+            let due = tracker.tasks(c).filter { task in
+                guard let days = daysUntil(task.due), (0...1).contains(days) else { return false }
+                return !tracker.data.completed.contains(task.id) && !tracker.data.reminded.contains(day + task.id)
+            }
+            if !due.isEmpty && tracker.edit({ records in
+                records.reminded = records.reminded.filter { $0.hasPrefix(day) }
+                for d in due { records.reminded.insert(day + d.id) }
+            }) {
+                if c.notify.sound { NSSound(named:"Glass")?.play() }
+                windows.popup = windows.show(VStack(alignment:.leading) {
+                    Text("Due today or tomorrow").font(.headline)
+                    ScrollView { ForEach(due) { DeadlineRow(d:$0) } }.frame(height:150)
+                    Button("View assessments") { self.windows.popup?.close(); self.model.page = "assessments"; self.openMain() }
+                }.padding().frame(width:480),title:"Scout reminders")
+                return
+            }
+        }
+        guard windows.popup?.isVisible != true else { return }
         let key = model.errors.joined(separator: "|")
         // Error popup once per new set of problems, whether or not the run has finished.
         if c.notify.error_popup && !model.errors.isEmpty && defaults.string(forKey: "errShown-\(day)") != key && defaults.string(forKey: "summaryShown") != day {
@@ -94,6 +116,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if c.notify.summary_popup && model.live.isDone && defaults.string(forKey: "summaryShown") != day
             && (RunStore.summary(for: day, c) != nil || !model.errors.isEmpty) {
             defaults.set(day, forKey: "summaryShown")
+            if tracker.data.muteEmpty, let summary = RunStore.summary(for:day,c),
+               (summary.roles ?? []).isEmpty, (summary.deadlines ?? []).isEmpty,
+               (summary.errors ?? []).isEmpty, model.errors.isEmpty { return }
             if c.notify.sound { NSSound(named: "Glass")?.play() }
             showSummary()
         }

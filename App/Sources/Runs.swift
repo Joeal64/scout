@@ -7,7 +7,7 @@ struct Role: Codable, Identifiable, Hashable {
 }
 struct Deadline: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (what ?? "") + (due ?? "") }
-    var company: String?; var what: String?; var due: String?; var url: String?
+    var company: String?; var what: String?; var due: String?; var url: String?; var gmail: String?
 }
 struct Summary: Codable {
     var date: String?; var lead: String?; var reviewer: String?; var headline: String?

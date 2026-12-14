@@ -1,0 +1,105 @@
+import SwiftUI
+
+extension Deadline {
+    var invitation: String {
+        if let gmail, URL(string:gmail)?.host == "mail.google.com", gmail.hasPrefix("https://") { return gmail }
+        var link = URLComponents(string:"https://mail.google.com/mail/u/0/")!
+        link.fragment = "search/" + [company,what].compactMap{$0}.joined(separator:" ")
+        return link.url!.absoluteString
+    }
+    var direct: URL? {
+        guard let url, let link = URL(string:url), link.scheme == "https", link.host != nil, link.user == nil else { return nil }
+        return link
+    }
+}
+final class AssessmentDraft: ObservableObject {
+    @Published var adding = false
+    @Published var company = ""; @Published var title = ""; @Published var link = ""; @Published var email = ""; @Published var status = ""
+    @Published var date = Date()
+    @Published var finished = false
+    func save() {
+        let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm z"
+        let task = Deadline(company:company,what:title,due:f.string(from:date),url:link,gmail:email)
+        if !link.isEmpty && task.direct == nil { status = "Use an HTTPS invitation link."; return }
+        if !email.isEmpty && task.invitation != email { status = "Paste the full Gmail conversation link."; return }
+        if Tracker.shared.edit({ $0.tasks[task.id] = task }) {
+            adding = false; company = ""; title = ""; link = ""; email = ""; status = ""; date = Date()
+        }
+    }
+}
+struct AssessmentActions: View {
+    let task: Deadline
+    var body: some View {
+        HStack {
+            if let link = task.direct {
+                Button("Open link ↗") {
+                    let alert = NSAlert()
+                    alert.messageText = "Open \(link.host ?? "this website")?"
+                    alert.informativeText = "An assessment may start when you open the link. Check the invitation and time limit first."
+                    alert.addButton(withTitle:"Cancel")
+                    alert.addButton(withTitle:"Open website")
+                    if alert.runModal() == .alertSecondButtonReturn { openURL(link.absoluteString) }
+                }
+            }
+            Button(task.gmail?.isEmpty == false ? "View invitation ↗" : "Search Gmail ↗") { openURL(task.invitation) }
+        }.buttonStyle(.link).font(.callout)
+    }
+}
+struct AssessmentsPage: View {
+    let config: Config
+    @ObservedObject var tracker = Tracker.shared
+    @StateObject private var draft = AssessmentDraft()
+    var body: some View {
+        let list = tracker.tasks(config).filter { tracker.data.completed.contains($0.id) == draft.finished }
+        VStack(spacing:0) {
+            Header(title:"Assessments",subtitle:"Tests, interviews and deadlines",icon:"calendar")
+            HStack {
+                Picker("Show",selection:$draft.finished) {
+                    Text("To do").tag(false); Text("Completed").tag(true)
+                }.pickerStyle(.segmented).labelsHidden().frame(width:200)
+                Spacer()
+                Button(draft.adding ? "Cancel" : "Add deadline…") { draft.adding.toggle() }
+            }.padding(.horizontal)
+            ScrollView {
+                VStack(alignment:.leading,spacing:12) {
+                    if draft.adding {
+                        TextField("Company",text:$draft.company)
+                        TextField("Assessment, interview or next action",text:$draft.title)
+                        DatePicker("Due",selection:$draft.date)
+                        TextField("Assessment link (optional)",text:$draft.link)
+                        TextField("Gmail conversation link (optional)",text:$draft.email)
+                        if !draft.status.isEmpty { Text(draft.status) }
+                        Button("Save deadline") { draft.save(); draft.finished = false }
+                            .disabled(draft.company.isEmpty || draft.title.isEmpty)
+                        Divider()
+                    }
+                    if list.isEmpty && !draft.adding {
+                        ContentUnavailableView(draft.finished ? "No completed tasks" : "No deadlines yet",systemImage:"calendar",description:Text("Add a date or check back after a scan."))
+                    }
+                    ForEach(list) { d in
+                        DeadlineRow(d:d)
+                        HStack {
+                            Button(draft.finished ? "Reopen" : "Mark complete") {
+                                tracker.edit { r in
+                                    if draft.finished { r.completed.remove(d.id) } else { r.completed.insert(d.id) }
+                                }
+                            }
+                            if tracker.data.tasks[d.id] != nil && !(RunStore.summary(for:today(),config)?.deadlines ?? []).contains(where: { $0.id == d.id }) {
+                                Button("Remove") { tracker.edit { $0.tasks[d.id] = nil; $0.completed.remove(d.id) } }
+                            }
+                        }.controlSize(.small)
+                        Divider()
+                    }
+                }.textFieldStyle(.roundedBorder).padding(18)
+            }
+        }
+    }
+}
+struct ReminderSettings: View {
+    @ObservedObject var t = Tracker.shared
+    var body: some View {
+        Toggle("Remind me the day before and on the due date while Scout is running",isOn:Binding(get:{t.data.reminders},set:{ value in t.edit { $0.reminders = value } }))
+        Toggle("Skip summaries with no new roles, deadlines or errors",isOn:Binding(get:{t.data.muteEmpty},set:{ value in t.edit { $0.muteEmpty = value } }))
+        Text("These two switches save immediately.").font(.caption).foregroundStyle(.secondary)
+    }
+}

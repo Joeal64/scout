@@ -4,9 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-14
+
+First public Mac preview. Requires macOS 14 or later. Ad-hoc signed and not notarized by Apple.
+
+- Applications with five stages, Hide and Undo, plus editable recruiter drafts.
+- Assessment links, Gmail shortcuts and reminders while Scout is running.
+- Optional CV-based search setup with Claude Code or Codex.
+- Local Application Kit and an optional unpacked Chrome or Edge extension for selected contact fields.
+- In-app reports, first-launch setup, a Feedback page and light and dark appearances.
+
 ## [0.1.0] - 2026-12-14
 
-First public preview. The app is ad-hoc signed, not notarized; see the README for how to open it.
+Development preview. The app is ad-hoc signed, not notarized; see the README for how to open it.
 
 ### Added
 - Menu-bar progress bar that shows today's scan as a percentage, then a tick or a warning.

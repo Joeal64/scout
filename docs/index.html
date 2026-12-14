@@ -60,11 +60,11 @@
     <p class="lead">Fresh job openings every morning, right in your Mac's menu bar. It checks the job boards for you and shows only what's new.</p>
     <div class="bar" aria-hidden="true"><span></span><b>scanning…</b></div>
     <div class="btns">
-      <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">⬇︎ Download for Mac</a>
+      <a class="btn primary" href="https://github.com/Joeal64/scout/releases/download/v0.2.0/Scout-0.2.0.dmg">⬇︎ Download for Mac</a>
       <a class="btn ghost" href="https://github.com/Joeal64/scout">★ View on GitHub</a>
     </div>
     <p class="small">Free and open source · macOS 14 or later · Apple silicon and Intel · Preview build (not yet notarized)</p>
-    <div class="shot"><img src="assets/today.png" alt="Scout Today page showing a finished scan, an assessment due in 2 days and new roles"></div>
+    <div class="shot"><img src="assets/today.png" alt="Scout Today page showing a finished scan, an assessment due today and new roles"></div>
   </div>
 </header>
 
@@ -73,12 +73,12 @@
     <h2>Stop refreshing job boards</h2>
     <p class="sub">Scout does the morning check for you, then gets out of the way.</p>
     <div class="grid">
-      <div class="card"><div class="emoji">🌅</div><h3>Runs itself</h3><p>Once a day, on your first login, wake or unlock, from an hour you choose.</p></div>
-      <div class="card"><div class="emoji">✨</div><h3>Only what's new</h3><p>Roles you've already seen don't come back. Every role links to the original posting.</p></div>
-      <div class="card"><div class="emoji">🎯</div><h3>Your filters</h3><p>Level, field, locations, remote, titles to skip, and maximum years of experience.</p></div>
-      <div class="card"><div class="emoji">⏰</div><h3>Deadlines first</h3><p>Online assessments and closing dates due within two days are shown at the top in red.</p></div>
-      <div class="card"><div class="emoji">🔔</div><h3>Popups that matter</h3><p>A summary when the run finishes, an alert if something breaks. A progress bar in your menu bar.</p></div>
-      <div class="card"><div class="emoji">🤖</div><h3>Optional AI check</h3><p>Use your own Claude Code or Codex to open each posting and drop roles that don't really fit.</p></div>
+      <div class="card"><h3>Morning scan</h3><p>Choose your sources and earliest start time. See new listings and scan coverage in one place.</p></div>
+      <div class="card"><h3>Search by experience</h3><p>Set filters yourself or share selected CV text with Claude Code or Codex to get role ideas.</p></div>
+      <div class="card"><h3>Application Kit</h3><p>Copy details locally or preview selected fields with the optional Chrome and Edge extension.</p></div>
+      <div class="card"><h3>Applications</h3><p>Save a job, mark it applied and track interviews, offers and rejections across scans.</p></div>
+      <div class="card"><h3>Assessments</h3><p>Keep due dates, invitation links and Gmail shortcuts together. Get reminders while Scout is running.</p></div>
+      <div class="card"><h3>Recruiter drafts</h3><p>Prepare a connection note or email for a specific role. Review and send it yourself.</p></div>
     </div>
   </div>
 </section>
@@ -86,7 +86,7 @@
 <section>
   <div class="wrap two">
     <div>
-      <h2>A summary, not a feed</h2>
+      <h2>Your morning summary</h2>
       <p class="sub">When the morning scan finishes, you get one tidy popup: what's due, what's new, and where it came from.</p>
       <p>Works for any level: grad schemes, junior roles, or experienced positions. Set the level, field and locations you want. Add the company job boards you care about (Greenhouse, Lever or Ashby) and Scout checks them too.</p>
     </div>
@@ -99,21 +99,26 @@
     <img src="assets/settings.png" alt="Settings page">
     <div>
       <h2>Private by default</h2>
-      <p class="sub">No account. No analytics. No server.</p>
+      <p class="sub">No Scout account or analytics. Optional AI requests go to the provider you choose.</p>
       <p>Your settings and results stay in a folder on your Mac. Scout only reads public job-posting APIs that are meant to be read, paces its requests and says who it is. It doesn't scrape LinkedIn or Indeed.</p>
       <p><a href="https://github.com/Joeal64/scout/blob/main/docs/PRIVACY.md">Read the privacy page →</a></p>
     </div>
   </div>
 </section>
 
+<section><div class="wrap">
+<h2>See Scout in action</h2>
+<video controls playsinline preload="none" style="width:100%;border-radius:8px" poster="assets/applications.png" aria-label="Scout preview with daily matches, deadlines and application stages" src="assets/scout-promo.mp4"></video>
+<p class="note">The demo uses fictional roles. Your matches depend on your filters and selected sources.</p>
+</div></section>
 <section id="install">
   <div class="wrap">
-    <h2>Install in a minute</h2>
+    <h2>Install Scout</h2>
     <ol class="steps">
       <li>Download the <b>.dmg</b> from the <a href="https://github.com/Joeal64/scout/releases/latest">latest release</a>.</li>
       <li>Open it and drag <b>Scout</b> into <b>Applications</b>.</li>
       <li>First time only: <b>right-click Scout → Open → Open</b>.</li>
-      <li>Answer three quick questions. Your first scan takes about a minute.</li>
+      <li>Set up or skip AI and browser tools, then choose your search preferences.</li>
     </ol>
     <p class="note">This is a preview build. It is signed but not notarized by Apple (that needs a paid developer account), which is why step 3 is needed. The code is open source, so you can read it or <a href="https://github.com/Joeal64/scout/blob/main/CONTRIBUTING.md#build-from-source">build it yourself</a>.</p>
   </div>
@@ -123,7 +128,7 @@
   <div class="wrap">
     <h2>Questions</h2>
     <details><summary>Is it really free?</summary><p>Yes. It's MIT-licensed open source with no paid tier, and it doesn't ask for any account. The optional AI check uses your own Claude Code or Codex account, which may count towards that account's usage.</p></details>
-    <details><summary>Does it apply for jobs for me?</summary><p>No. It finds and tracks roles; you decide and apply. An application kit (your CV details as one-click copy fields) and a form-filling browser extension are on the roadmap, and they will always leave the final submit to you.</p></details>
+    <details><summary>Does it apply for jobs for me?</summary><p>No. Scout can fill selected contact fields on supported Greenhouse, Lever and Ashby pages. You review and submit each application. The preview extension needs manual installation in developer mode.</p></details>
     <details><summary>Which job sites does it check?</summary><p>Arbeitnow and any company boards you add on Greenhouse, Lever and Ashby. Remotive is optional. It doesn't scrape sites whose terms forbid it, such as LinkedIn or Indeed.</p></details>
     <details><summary>Windows or Linux?</summary><p>Not yet; it's a native Mac app. The job-matching rules are simple and documented, if you'd like to help port it.</p></details>
     <details><summary>Something isn't working</summary><p>See <a href="https://github.com/Joeal64/scout/blob/main/docs/TROUBLESHOOTING.md">troubleshooting</a> or <a href="https://github.com/Joeal64/scout/issues/new/choose">open an issue</a>.</p></details>

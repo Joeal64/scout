@@ -6,7 +6,7 @@ body:
     attributes: { label: What happened?, description: "What did you expect, and what happened instead?" }
     validations: { required: true }
   - type: input
-    attributes: { label: Scout version, placeholder: "0.1.0 (About page)" }
+    attributes: { label: Scout version, placeholder: "0.2.0 (About page)" }
   - type: input
     attributes: { label: macOS version, placeholder: "e.g. macOS 15.2" }
   - type: textarea

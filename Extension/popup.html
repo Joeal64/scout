@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Scout Application Kit</title>
+<style>
+:root{color-scheme:light dark}body{width:320px;margin:18px;font:14px/1.45 system-ui}h1{font-size:18px;margin:0}textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px}button{padding:7px 12px;margin:8px 0}label{display:block;overflow-wrap:anywhere;padding:5px 0}input{margin-right:8px}small{display:block;opacity:.8}
+</style>
+<h1>Scout Application Kit</h1>
+<p>Paste your reviewed profile from Scout. Check the fields before sharing them with this site.</p>
+<textarea id="profile" aria-label="Scout profile" rows="3" placeholder="Paste profile here"></textarea>
+<button id="preview">Preview fields</button>
+<div role="status" id="status"></div><div id="fields"></div>
+<button hidden id="fill">Fill selected fields</button>
+<small>Only empty contact fields. Review the application and submit it yourself.</small>
+<script src="fields.js"></script><script src="popup.js"></script></html>

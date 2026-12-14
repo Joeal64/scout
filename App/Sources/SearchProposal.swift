@@ -1,6 +1,11 @@
 import Foundation
 
 struct SearchProposal: Decodable {
+    struct Suggestion: Decodable {
+        let title: String
+        let reason: String
+    }
+    var suggestions: [Suggestion]?
     var summary: String?
     var keywords, locations, excludedLocations, excludedTitles: [String]?
     var level, graduation, availableFrom: String?
@@ -23,6 +28,11 @@ struct SearchProposal: Decodable {
               x.maxYears.map({ (0...15).contains($0) }) ?? true else { return nil }
         for list in [x.keywords,x.locations,x.excludedLocations,x.excludedTitles].compactMap({$0}) {
             guard (1...20).contains(list.count), list.allSatisfy({ !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && $0.count <= 100 }) else { return nil }
+        }
+        if let suggestions = x.suggestions {
+            guard suggestions.count <= 5, suggestions.allSatisfy({
+                !$0.title.isEmpty && $0.title.count <= 80 && !$0.reason.isEmpty && $0.reason.count <= 320
+            }) else { return nil }
         }
         return x
     }

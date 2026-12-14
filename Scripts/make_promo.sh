@@ -9,10 +9,10 @@ A=docs/assets
 "$t/card" $A/icon.png "Scout" "Fresh job openings every morning" "$t/01.png"
 "$t/card" - "Stop refreshing job boards" "Scout checks them for you, once a day" "$t/02.png"
 "$t/card" - "Only what's new" "with links, sources and your deadlines" "$t/04.png"
-"$t/card" - "Private by default" "no account · no tracking · open source" "$t/06.png"
+"$t/card" - "Private by default" "local tracking · optional AI · open source" "$t/06.png"
 "$t/card" $A/icon.png "Download Scout, free" "joeal64.github.io/scout" "$t/08.png"
 # Screenshots centred on the navy background
-for pair in "today:03" "summary:05" "settings:07"; do
+for pair in "today:03" "summary:05" "applications:07"; do
   ffmpeg -v error -y -f lavfi -i "color=c=0x16222f:s=1920x1080" -i "$A/${pair%%:*}.png" \
     -filter_complex "[1]scale=-1:900[s];[0][s]overlay=(W-w)/2:(H-h)/2" -frames:v 1 "$t/${pair##*:}.png"
 done

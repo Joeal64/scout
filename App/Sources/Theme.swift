@@ -100,4 +100,4 @@ func daysUntil(_ due: String?) -> Int? {
     return Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: date).day
 }
 
-func openURL(_ s: String?) { if let s, let u = URL(string: s) { NSWorkspace.shared.open(u) } }
+func openURL(_ s: String?) { if let s, let u = URL(string: s), ["http","https"].contains(u.scheme?.lowercased() ?? ""), u.host != nil { NSWorkspace.shared.open(u) } }

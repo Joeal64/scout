@@ -5,6 +5,7 @@ private final class ResultFilter: ObservableObject {
 }
 
 struct RoleResults: View {
+    @ObservedObject var tracker = Tracker.shared
     let roles: [Role]
     let incomplete: Bool
     @StateObject private var filter = ResultFilter()
@@ -12,11 +13,15 @@ struct RoleResults: View {
     var body: some View {
         let terms = filter.query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         let visible = roles.filter { role in
+            guard !tracker.data.hidden.contains(role.key) else { return false }
             let fields = [role.title, role.company, role.location].compactMap { $0 }
             return terms.allSatisfy { term in fields.contains { $0.localizedStandardContains(term) } }
         }
-        let count = terms.isEmpty ? String(roles.count) : "\(visible.count) of \(roles.count)"
+        let count = visible.count == roles.count ? String(roles.count) : "\(visible.count) of \(roles.count)"
         SectionBlock(title: "New roles (\(count))", icon: "briefcase.fill") {
+            if let hidden = tracker.lastHidden {
+                HStack { Text("Hidden: " + (hidden.title ?? "role")).lineLimit(1); Button("Undo") { tracker.undo() } }
+            }
             if roles.isEmpty {
                 Text(incomplete ? "Results incomplete. Check the scan details before ruling out matches." : "No new matching roles.")
                     .foregroundColor(.secondary)
@@ -30,7 +35,7 @@ struct RoleResults: View {
                     }
                 }
                 if visible.isEmpty {
-                    Text("No roles match this filter. Clear it to see all results.").foregroundColor(.secondary)
+                    Text(terms.isEmpty ? "All roles are hidden. Restore them in Applications." : "No roles match this filter. Clear it to see all results.").foregroundColor(.secondary)
                 }
                 ForEach(visible) { RoleCard(r: $0) }
             }

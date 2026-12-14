@@ -4,9 +4,9 @@ Ready to copy. Joeal posts these himself. Replace `<link>` with `https://joeal64
 
 ---
 
-## GitHub release notes (v0.1.0)
+## GitHub release notes (v0.2.0)
 
-**Scout 0.1.0: first public preview**
+**Scout 0.2.0: first public preview**
 
 Scout is a small, free, open-source Mac menu-bar app that checks job boards every morning and shows you only the new roles that fit you, plus your upcoming assessments and deadlines.
 
@@ -15,7 +15,7 @@ Scout is a small, free, open-source Mac menu-bar app that checks job boards ever
 - Filters for level, field, location, remote and years of experience
 - Summary popup when the run finishes, and an error popup if something breaks
 - Optional AI double-check with your own Claude Code or Codex
-- No account, no tracking: everything stays on your Mac
+- No account, no tracking: applications are stored locally and optional AI uses your chosen provider
 
 **Install:** download the DMG, drag Scout to Applications, then right-click → Open the first time. This preview isn't notarized by Apple yet; see the README.
 

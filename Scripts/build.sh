@@ -3,23 +3,21 @@
 # Usage: Scripts/build.sh [version]     (needs Xcode or the Command Line Tools)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="${1:-0.1.0}"
-app="build/Scout.app"
-rm -rf build && mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Engine"
+version="${1:-0.2.0}"
+mkdir -p build
+work=$(mktemp -d "$PWD/build/scout-build.XXXXXX")
+app="$work/Scout.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Engine"
 
+cp -R Extension "$app/Contents/Resources/ScoutExtension"
 echo "Compiling…"
 for arch in arm64 x86_64; do
-  swiftc -O -target "$arch-apple-macos14.0" App/Sources/*.swift -o "build/Scout-$arch"
+  swiftc -O -target "$arch-apple-macos14.0" App/Sources/*.swift -o "$work/Scout-$arch"
 done
-lipo -create build/Scout-arm64 build/Scout-x86_64 -output "$app/Contents/MacOS/Scout"
-rm build/Scout-arm64 build/Scout-x86_64
+lipo -create "$work/Scout-arm64" "$work/Scout-x86_64" -output "$app/Contents/MacOS/Scout"
+rm "$work/Scout-arm64" "$work/Scout-x86_64"
 
-echo "Icon…"
-swiftc -O Scripts/make_icon.swift -o build/make_icon
-build/make_icon build/AppIcon.iconset
-iconutil -c icns build/AppIcon.iconset -o "$app/Contents/Resources/AppIcon.icns"
-cp build/AppIcon.iconset/icon_512x512.png docs/assets/icon.png 2>/dev/null || true
-rm -rf build/make_icon build/AppIcon.iconset
+cp App/Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 
 cp Engine/run.sh "$app/Contents/Resources/Engine/run.sh"
 chmod +x "$app/Contents/Resources/Engine/run.sh"
@@ -46,9 +44,10 @@ echo "Signing (ad-hoc; this build is not notarized)…"
 codesign --force --deep --options runtime -s - "$app"
 
 echo "Packaging…"
-(cd build && ditto -c -k --keepParent Scout.app "Scout-$version.zip")
-mkdir -p build/dmg && cp -R "$app" build/dmg/ && ln -s /Applications build/dmg/Applications
-hdiutil create -quiet -volname "Scout $version" -srcfolder build/dmg -ov -format UDZO "build/Scout-$version.dmg"
-rm -rf build/dmg
+codesign --verify --strict --deep "$app"
+ditto -c -k --keepParent "$app" "$work/Scout-$version.zip"
+mkdir -p "$work/dmg" && cp -R "$app" "$work/dmg/" && ln -s /Applications "$work/dmg/Applications"
+hdiutil create -quiet -volname "Scout $version" -srcfolder "$work/dmg" -ov -format UDZO "$work/Scout-$version.dmg"
+if [ -d build/Scout.app ]; then mv build/Scout.app "$work/previous.app"; fi
+mv "$app" "$work/Scout-$version.zip" "$work/Scout-$version.dmg" build/
 shasum -a 256 build/Scout-$version.zip build/Scout-$version.dmg
-echo "Done: build/Scout.app, build/Scout-$version.zip, build/Scout-$version.dmg"

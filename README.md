@@ -36,7 +36,7 @@ It was built for a graduate job search, but it works for any level: set the leve
 
 ## What it does
 
-- **A menu-bar progress bar.** A small gradient bar shows today's scan as a percentage, then a ✓ when it's done or a red ! if something went wrong.
+- **A menu-bar progress bar.** A compass indicator shows today's scan as a percentage, then a ✓ when it's done or a red ! if something went wrong.
 - **Runs itself.** It scans once a day on your first login, wake or unlock after an hour you pick. It never runs twice in one day unless you ask.
 - **Only what's new.** Roles you have already seen don't come back. Each role shows where it came from ("via Greenhouse") with a link to the original posting.
 - **Your filters.** Level words (graduate, junior, new grad), field words (software, data, AI), titles to skip, locations, remote roles, and a maximum years of experience. Matching is by whole word, so "AI" doesn't match "paid".
@@ -68,37 +68,44 @@ It does **not** scrape LinkedIn, Indeed or other sites whose terms forbid it. Re
 
 > **Preview build:** Scout is not yet notarized by Apple, because that needs a paid developer account. The app is open source, so you can read the code or [build it yourself](CONTRIBUTING.md#build-from-source).
 
-1. Download **Scout-0.1.0.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
+1. Download **Scout-0.2.0.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
 2. Open it and drag **Scout** into **Applications**.
 3. The first time, **right-click Scout → Open → Open**. Or open it normally, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
-4. Follow the short setup. Your first scan takes about a minute.
+4. Choose whether to set up AI and browser integration, then review your filters and start a scan.
 
 **You need:** macOS 14 Sonoma or later, on Apple silicon or Intel.
 
 ## Private by default
 
-Everything stays on your Mac in `~/Library/Application Support/Scout`. There's no account, no analytics and no server. See [PRIVACY.md](docs/PRIVACY.md) and [PERMISSIONS.md](docs/PERMISSIONS.md).
+Scout stores your settings and results in `~/Library/Application Support/Scout`. Optional AI requests go to the provider you select. Scout does not run an analytics service. See [PRIVACY.md](docs/PRIVACY.md) and [PERMISSIONS.md](docs/PERMISSIONS.md).
 
-## How it compares
+## From a match to an interview
 
-Most job-search tools are browser extensions or web dashboards that need an account. Scout is a small Mac app that does one thing: tells you each morning what's new.
+Save a match or mark it applied from Today or History. Applications lets you filter by Saved, Applied, Interview, Offer and Rejected. Hide a match with Undo or restore all hidden roles in Applications.
 
-| | Scout | Autofill extensions (e.g. Simplify) | Trackers (e.g. Teal, Huntr) | Aggregators (e.g. Hiring Cafe) |
-|---|---|---|---|---|
-| Finds new roles for you daily | ✓ menu bar + popup | – | some | ✓ website |
-| Works without an account | ✓ | – | – | ✓ |
-| Data stays on your device | ✓ | – | – | n/a |
-| Open source | ✓ | – | – | – |
-| Autofills application forms | planned | ✓ | some | – |
-| Application tracker | planned | ✓ | ✓ | – |
+Use Recruiter draft on a role to prepare a connection note and an email. Add a recruiter and a relevant project, then review the wording. Scout can copy a draft, open a LinkedIn profile or open your email composer. You send it yourself.
 
-Based on the products' public descriptions at the time of writing; features change, so check them yourself.
+In Assessments, add an invitation, its due time and an optional Gmail conversation URL. When no conversation is provided, Scout offers a Gmail search. It does not read your inbox. Reminders run while Scout is open, including in the menu bar, on the day before and the date of the deadline. Mark a task complete to stop reminders.
+
+![Application stages with example data](docs/assets/applications.png)
+
+## Search setup with a CV
+
+Paste a description or import a text-based PDF, DOCX or TXT. Review the extracted text and remove identifiers before sending to Claude Code or Codex. Choose suggested titles, fill in missing preferences and review the proposed filters before saving. Without AI you can enter all filters manually.
+
+## First launch and Application Kit preview
+
+After Welcome, Scout offers optional AI setup and a Chrome or Edge extension before asking for job preferences. Skip either to scan without them. Existing users can open Settings for AI or Application Kit for the extension.
+
+In Application Kit, expand the setup instructions and choose Show extension folder. Open your browser’s extensions manager, enable Developer mode and load the ScoutExtension folder as an unpacked extension. This preview is not distributed through a browser store. To update, reveal the folder again and reload the extension in your browser.
+
+Import a CV locally or enter contact details. Review them and choose Copy profile for extension. On a supported hosted application, open Scout’s extension, paste, preview, select fields and fill. Only visible, empty, unambiguous contact inputs on supported Greenhouse, Ashby and Lever domains are eligible. Embedded forms, dropdowns, screening questions and document uploads require manual entry. Confirm each value before submitting yourself.
 
 ## Roadmap
 
-- **0.2: Save, hide, applied.** Save a role, hide it with undo, mark it as applied, and a Saved view with next steps and deadlines.
-- **0.2: Application kit.** Upload your CV and Scout pulls out your details (name, contact, links, education, experience) as one-click copy fields, to speed up forms. Stored only on your Mac.
-- **0.3: Autofill extension.** A browser extension that fills Greenhouse, Lever and Ashby application forms from your application kit. It always leaves the final submit to you.
+- Add custom follow-up dates and saved searches.
+- Expand the Application Kit to support education and experience.
+- Test more hosted application layouts and prepare a browser store release.
 - Saved filters, more public job sources, Homebrew install, notarized builds.
 
 Ideas welcome in [issues](https://github.com/Joeal64/scout/issues/new/choose).

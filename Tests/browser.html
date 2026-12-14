@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Scout form checks</title>
+<h1>Scout browser checks</h1>
+<p id="result">Checking fields…</p>
+<form>
+<label>First Name *<input name="first_name"></label>
+<label>Email<input type="email" value="existing@example.org"></label>
+<label>Phone<input type="tel"></label>
+<label>Last Name<input hidden></label>
+<label>LinkedIn<input readonly></label>
+<label>GitHub<input></label>
+<label>GitHub<input></label>
+<label>Why this role?<textarea></textarea></label>
+<button>Submit</button>
+</form>
+<script src="fields.js"></script>
+<script>
+const result = document.getElementById('result');
+const form = document.forms[0];
+let submitted = false;
+form.onsubmit = e => {e.preventDefault();submitted=true};
+try {
+ const keys = ['first','last','email','phone','linkedin','github'];
+ if (scoutFields({keys}) !== null) throw Error('Unsupported site accepted');
+ // Bind an example origin for this isolated test only.
+ const check = new Function('location','return (' + scoutFields.toString() + ')')({protocol:'https:',hostname:'jobs.lever.co',href:'https://jobs.lever.co/demo/apply'});
+ const preview = check({keys});
+ if(preview.keys.join(',') !== 'first,phone' || form.elements[0].value) throw Error('Preview changed a field or included an unsafe field');
+ const filled = check({keys:['first'],values:{first:'Alex'},url:preview.url});
+ if (filled.keys.length !== 1 || submitted || form.elements[0].value !== 'Alex' || form.elements[1].value !== 'existing@example.org' || form.elements[2].value) throw Error('Unexpected change');
+ result.textContent='PASS · Preview, field selection, exclusions, no overwrite and no submission';
+} catch(error){ result.textContent='FAIL · '+error.message }
+</script>

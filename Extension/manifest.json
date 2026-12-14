@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Scout Application Kit",
+  "description": "Review and fill empty contact fields on supported job applications.",
+  "version": "0.1.0",
+  "permissions": ["activeTab", "scripting"],
+  "action": {"default_popup": "popup.html", "default_title": "Fill with Scout"}
+}
