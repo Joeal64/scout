@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.5.0] - 2026-12-15
+## [0.4.2] - 2026-12-15
 
 - Places work however they're written. "United Kingdom" now also finds "Sheffield, UK", and "Western Europe" covers its countries. "Dublin" no longer finds Dublin, California.
 - GradIreland is built in, with closing dates and the employer's own link. It's on when you search in Ireland.
