@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-15
+
+- Places work however they're written. "United Kingdom" now also finds "Sheffield, UK", and "Western Europe" covers its countries. "Dublin" no longer finds Dublin, California.
+- GradIreland is built in, with closing dates and the employer's own link. It's on when you search in Ireland.
+- Closing dates show on Today and stay there until they pass. Your AI adds them too when a posting gives one.
+- A second AI check, if you want it. The other AI looks for mistakes and for roles the first one missed.
+- Claude Code and Codex can take turns, one each day.
+- Software searches skip civil, mechanical and other engineering jobs, and find programmes just called "Technology Graduate".
+- If you use your own scanner, Scout's company lists and job boards now work with it, and you can pause, resume or stop it.
+
 ## [0.4.1] - 2026-12-15
 
 - New icon: a trail in the shape of an S.

@@ -1,23 +1,30 @@
-# X / Twitter
+# X
 
-Launch afternoon.
+## Profile
+- Name: **Scout**
+- Handle, **@ScoutJobsApp** (made 15 Dec 2026)
+- Email: scoutmacfeedback@gmail.com
+- Bio: **Stop refreshing job boards. Scout checks them every morning and shows you what's new. Free Mac app, open source.**
+- Website: https://usescout.pages.dev
+- Location: Dublin
+- Picture: `profile/avatar.png`. Header: `profile/header.png`.
 
-Attach ../assets/today.png to the first post. Put the link and disclosure in the last post.
+## First post (published 15 Dec 2026). Attach `../assets/scout-promo.mp4`
+I was opening the same career pages every morning to see if anything new had come up. Most days nothing had.
 
-## Draft
+So I built Scout. It checks them for me and shows only the new jobs, in my Mac's menu bar.
 
-1/ I built Scout because I kept opening the same careers pages every morning. It runs on my Mac and shows new matches in one place.
+It's free: https://usescout.pages.dev
 
-2/ Pick company lists, add the Simplify new-grad list if you want it, and press Run Scan. Pause or stop without losing the matches so far.
+## Next posts, one a day
+**1.** Attach `../assets/today.png`
+Scout doesn't just give you a list of jobs. It tells you why each one matched, and warns you if the posting says something like "graduating by Summer 2026".
 
-3/ You can stick with filters. If you use Claude Code or Codex, you can also ask it to check roles and search sites like Indeed.
+**2.** Attach `../assets/companies.png`
+You can tick a list and Scout checks those companies' own job boards. There are 260 so far. Which ones should I add?
 
-4/
+**3.** Attach `../assets/detail.png`
+Found a job you like? Scout looks up the company, suggests a recruiter and drafts a message. You send it yourself. It never applies or messages anyone for you.
 
-https://usescout.pages.dev
-
-Scout is free and open source for Mac. It isn’t notarised. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
-
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+**4.** No picture
+If you're looking for graduate jobs in Ireland: the best sources I found were GradIreland, Simplify's new-grad list and companies' own boards. Scout reads all three every morning.

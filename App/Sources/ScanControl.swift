@@ -26,7 +26,7 @@ enum ManualScan {
         try fm.createDirectory(at:folder,withIntermediateDirectories:true)
         var moved:[(URL,URL)] = []
         do {
-            for name in ["\(day)_full_rescan","\(day)_morning.status","\(day)_morning.errors","\(day)_morning.log","\(day)_morning.skip",".morning_\(day)"] {
+            for name in ["\(day)_full_rescan","\(day)_morning.status","\(day)_morning.errors","\(day)_morning.log","\(day)_morning.skip","\(day)_morning.control",".morning_\(day)"] {
                 let from = root.appendingPathComponent(name), to = folder.appendingPathComponent(name)
                 if fm.fileExists(atPath:from.path) {
                     try fm.moveItem(at:from,to:to)

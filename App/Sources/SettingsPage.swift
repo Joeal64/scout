@@ -124,6 +124,7 @@ struct SettingsForm: View {
             } header: { Text("Roles") }
             Section {
                 SubToggle("Simplify new-grad list", "Graduate tech roles worldwide", isOn: $model.c.sources.simplify)
+                SubToggle("GradIreland", "Graduate jobs in Ireland, with closing dates", isOn: $model.c.sources.gradireland)
                 SubToggle("Arbeitnow", "Jobs across Europe", isOn: $model.c.sources.arbeitnow)
                 SubToggle("Remotive", "Remote software jobs", isOn: $model.c.sources.remotive)
                 SubToggle("RemoteOK", "Remote jobs", isOn: $model.c.sources.remoteok)
@@ -162,7 +163,6 @@ struct SettingsForm: View {
             if model.c.usesWorkspace {
                 Section {
                     Toggle("Job platforms only", isOn: $model.c.sources.generic_platforms_only)
-                    Toggle("GradIreland", isOn: $model.c.sources.gradireland)
                     if model.c.sources.linkedin {
                         TextField("LinkedIn location", text: $model.c.sources.linkedin_location)
                         Stepper("LinkedIn: last \(model.c.sources.linkedin_days) days", value: $model.c.sources.linkedin_days, in: 1...14)
@@ -215,13 +215,14 @@ struct SettingsForm: View {
 /// Job boards, company lists and web search, with what each one means. Used in Settings and setup.
 struct SourcesPicker: View {
     @Binding var c: Config
-    static let webSites = [("ie.indeed.com", "Indeed"), ("irishjobs.ie", "IrishJobs"), ("gradireland.com", "GradIreland"),
+    static let webSites = [("ie.indeed.com", "Indeed"), ("irishjobs.ie", "IrishJobs"),
                            ("jobs.ie", "Jobs.ie"), ("glassdoor.ie", "Glassdoor"), ("uk.indeed.com", "Indeed UK")]
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Job boards Scout reads").font(.system(size: 12, weight: .semibold))
             Toggle("Simplify's new-grad list (graduate roles, worldwide)", isOn: $c.sources.simplify)
             if c.sources.simplify { Explain("A free list of graduate tech roles, kept up to date by volunteers.") }
+            Toggle("GradIreland (graduate jobs in Ireland)", isOn: $c.sources.gradireland)
             Toggle("Arbeitnow (jobs across Europe)", isOn: $c.sources.arbeitnow)
             Toggle("Remotive (remote software jobs)", isOn: $c.sources.remotive)
             Toggle("RemoteOK (remote jobs)", isOn: $c.sources.remoteok)

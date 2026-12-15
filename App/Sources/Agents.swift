@@ -97,6 +97,8 @@ enum Agents {
     static func selected(_ c: Config) -> String? {
         if keys.contains(c.ai.mode) { return c.ai.mode }
         guard c.ai.mode == "alternate" else { return nil }
+        // Without a workspace, take turns by date, so the scan, research and Ask agent all agree on whose day it is.
+        if !c.usesWorkspace { return keys[(Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 0) % 2] }
         let lead = (try? String(contentsOfFile: c.workspace + "/runs/morning_last_lead.txt", encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
         return lead.flatMap { keys.contains($0) ? $0 : nil }
     }
@@ -191,7 +193,7 @@ struct AgentSetup: View {
                     Text("LM Studio · local").tag("lmstudio")
                     Text("Hosted model · paid").tag("hosted")
                 }
-                if workspace { Text("Alternate each day").tag("alternate") }
+                Text("Alternate each day").tag("alternate")
             }
             .onChange(of:mode) { ai.model = "" }
             if ModelClient.names[mode] != nil {
@@ -207,7 +209,7 @@ struct AgentSetup: View {
                         .font(.caption).foregroundStyle(.orange)
                 }
             }
-            if workspace && ready.count == 2 && mode != "none" { Toggle("Ask the other agent for a quick second check", isOn: $quick) }
+            if ready.count == 2 && mode != "none" { Toggle("Have the other AI do a second check", isOn: workspace ? $quick : $ai.second_check) }
             }
         }
         .onAppear { if agents.list.isEmpty { agents.check() } }

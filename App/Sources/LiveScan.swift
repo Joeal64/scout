@@ -57,13 +57,22 @@ final class ScanSession {
 }
 extension AppModel {
     func control(_ action:String) {
-        guard !config.usesWorkspace, busy else { return }
+        guard busy, canControl else { return }
+        if config.usesWorkspace {
+            do { try action.write(toFile:config.workspace + "/runs/\(today())_morning.control",atomically:true,encoding:.utf8); refresh() }
+            catch { launchError = "Couldn’t update the scan. Check that the workspace folder is available." }
+            return
+        }
         let url = URL(fileURLWithPath:RunStore.folder(for:today(),config)+"/control.json")
         do { try JSONEncoder().encode(["action":action]).write(to:url,options:.atomic); refresh() }
         catch { launchError = "Couldn’t update the scan. Check that the run folder is available." }
     }
 }
 extension AppModel {
+    /// Your own scanner can only be paused if its script knows how.
+    var canControl:Bool {
+        !config.usesWorkspace || (!live.isReview && (try? String(contentsOfFile:config.workspace+"/morning.sh",encoding:.utf8))?.contains("_morning.control") == true)
+    }
     var reviewing:Bool { config.usesWorkspace ? live.isReview : live.stats.reviewing == true }
     private var skipFile:String { config.workspace + "/runs/\(today())_morning.skip" }
     /// Your own scanner has to support it too. Scout checks before offering the button.
@@ -88,7 +97,7 @@ struct LiveScan: View {
                 Spacer()
                 if model.canSkip { Button("Skip review") { model.skipReview() }.help("Keep the matches now without waiting for the AI") }
                 Button("Scan log") { model.console.open(model,terminal:true) }
-                if !model.config.usesWorkspace {
+                if model.canControl {
                     Button(paused ? "Resume" : "Pause") { model.control(paused ? "resume" : "pause") }
                     Button("Stop",role:.destructive) { model.control("stop") }
                 }

@@ -90,5 +90,16 @@ print(json.dumps({"result":json.dumps({"checked":[dict(url=u,keep=not u.endswith
     s=json.loads(summary.read_text())
     assert calls.read_text().split()==["25"]*5+["5"] and not any(r.get("unchecked") for r in s["roles"]) and "agentProblem" not in s
     assert len(s["roles"])==117 and len(s["excluded"])==13,(len(s["roles"]),len(s["excluded"]))
+    # Second check: the other AI adds a role and leaves a doubt as a warning. If it's signed out, the first check still stands.
+    (root/"config.json").write_text(json.dumps({"sources":{"arbeitnow":False,"gradireland":False,"packs":[],"companies":[]},"ai":{"mode":"claude","second_check":True}}))
+    summary.write_text(json.dumps(fresh))
+    agent("claude","echo '"+payload+"'")
+    extra=json.dumps({"wrong":[{"url":"https://example.org","reason":"Closed last week"}],"added":[{"company":"New","title":"Graduate Dev","location":"Dublin","url":"https://example.org/new","closes":"2030-01-01"}]})
+    agent("codex","cat >/dev/null; echo '"+json.dumps({"type":"item.completed","item":{"type":"agent_message","text":extra}})+"'")
+    full=lambda: subprocess.run(["bash","Engine/run.sh",Path(sys.argv[1]).resolve(),root,day,"manual"],env={k:v for k,v in {**os.environ,"SCOUT_DATA":folder}.items() if k!="SCOUT_REVIEW_ONLY"},timeout=60)
+    full(); s=json.loads(summary.read_text())
+    assert s["reviewer"]=="Codex" and len(s["roles"])==2 and "Closed last week" in str(s["roles"][0]["flags"]) and s["deadlines"][0]["due"]=="2030-01-01",s
+    agent("codex","exit 1",signed=False); summary.write_text(json.dumps(fresh)); full(); s=json.loads(summary.read_text())
+    assert len(s["roles"])==1 and any("no second check" in e for e in s["errors"]),s
     print("Signed-out, missing agent, no silent switch and batched review passed")
     print("Agent limit, privacy, switch, AI-only retry, pause and termination passed")

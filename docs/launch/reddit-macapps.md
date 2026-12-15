@@ -1,23 +1,18 @@
 # Reddit · r/macapps
 
-Hold. Check account eligibility, promotion frequency and flair against the [moderator update](https://www.reddit.com/r/macapps/comments/1xo5ky1/rmacapps_moderation_update_phase_4_clearer_rules/). [Community rules](https://www.reddit.com/r/macapps/about/rules/) — Only after clearance, on a weekday at lunchtime.
+Read the rules first: https://www.reddit.com/r/macapps/about/rules. Check if you need a flair, a minimum account age, or can only post an app on certain days.
+Post from your own account. Attach `../assets/today.png` or the video.
 
-Use ../assets/scanning.png.
+**Title:** I made a free menu bar app that checks job boards every morning
 
-## Draft
+I'm a final-year CS student in Dublin. During my job search I kept opening the same career pages every day to see if anything new had come up, and most days nothing had. So I made Scout to do it for me.
 
-I made a Mac menu bar app to check company careers pages
+It runs once a day when you open your Mac and shows only the jobs you haven't seen. You tick which companies and job boards to check, and it tells you why each job matched. The progress shows in the menu bar while it runs.
 
-I kept opening the same careers pages to find one new listing. I built Scout so I could pick a list of companies and get the new roles in one window.
-
-You can see which board it’s checking, pause it and pick up again. If you stop early, you keep what it found.
-
-Would you want the menu bar to show the number of matches or just whether it’s finished?
+It's free and open source, with no account. If you have Claude Code or Codex you can let it check the results too, but you don't need either.
 
 https://usescout.pages.dev
 
-Scout is free and open source for Mac. It isn’t notarised. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
+It's early, so I'd like to know what's missing. Is showing a percentage in the menu bar useful, or would you only want to see it when it's done?
 
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+**If someone asks why macOS blocks it:** It isn't notarised, because that needs a paid Apple developer account. You can allow it in System Settings → Privacy & Security, or build it yourself from the source: https://github.com/Joeal64/scout

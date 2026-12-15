@@ -159,3 +159,30 @@ let runText = RunContext.text(workspace,LiveState(),["10:00 reading boards"])
 for part in ["Graduate Developer at Acme","Asks for Python","Senior Dev at Beta","Asks for 5+ years","due 2026-01-05","reading boards","[email link] please read"] { precondition(runText.contains(part),part) }
 precondition(!runText.contains("mail.google.com") && RunContext.text(workspace,LiveState(),[],limit:300).count <= 300)
 print("Ask agent run context passed")
+
+var soft = Config(); soft.locations = ["Ireland"]; soft.field_keywords = ["software","engineer","data"]; soft.title_include = ["graduate"]
+func job(_ t:String,_ provider:String = "GradIreland") -> Posting { Posting(provider:provider,provider_url:"",company:"X",title:t,location:"Cork; Ireland",url:"https://example.org",posted:nil,remote:false,description:"") }
+precondition(!ScanEngine.check(job("Graduate Civil Engineer"),soft).0 && ScanEngine.check(job("Graduate Civil Engineer"),soft).2 != nil)
+precondition(ScanEngine.check(job("Software Engineer"),soft).0 && !ScanEngine.check(job("Software Engineer","Lever"),soft).0)
+precondition(ScanEngine.check(job("Graduate Manufacturing Data Engineer"),soft).0)
+soft.field_keywords = ["mechanical"]; precondition(ScanEngine.check(job("Graduate Mechanical Engineer"),soft).0)
+let store2 = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at:store2.appendingPathComponent("runs/2030-01-01"),withIntermediateDirectories:true)
+try Data(#"{"deadlines":[{"company":"Old","due":"2030-02-01","url":"https://a","kind":"application"},{"company":"Gone","due":"2029-12-01","url":"https://b","kind":"application"}]}"#.utf8).write(to:store2.appendingPathComponent("runs/2030-01-01/SUMMARY.json"))
+let due = ScanEngine.closing(["roles":[["company":"New","title":"Dev","closes":"2030-01-20","url":"https://c"],["company":"None","closes":"","url":"https://d"]]],data:store2.path,date:"2030-01-02")
+precondition(due.compactMap { $0["company"] as? String } == ["New","Old"])
+var turns = Config(); turns.ai.mode = "alternate"
+precondition(Agents.keys.contains(Agents.selected(turns)!))
+print("GradIreland rules, closing dates and taking turns passed")
+
+func at(_ l:String,_ w:String...) -> Bool { ScanEngine.place(l,in:w) != nil }
+precondition(at("Sheffield, UK","United Kingdom") && at("Leeds, England","UK") && at("London, United Kingdom","UK") && at("Cambridge, UK; Boston, MA","United Kingdom"))
+precondition(!at("Dublin, CA","Dublin") && !at("Dublin, OH, United States","Dublin") && !at("London, ON","London") && at("Dublin, CA; Dublin, Ireland","Dublin"))
+precondition(at("Dublin","Dublin") && at("Cork, County Cork, Ireland","Ireland") && at("Munich, Germany","Western Europe") && !at("Warsaw, Poland","Western Europe") && at("Warsaw, Poland","Europe"))
+precondition(at("Austin, TX","Austin, TX") && at("San Francisco, CA, United States","United States") && !at("Kyiv, Ukraine","UK"))
+var out = Config(); out.locations = ["Western Europe"]; out.exclude_locations = ["Poland"]; out.field_keywords = []; out.title_include = []
+precondition(!ScanEngine.check(Posting(provider:"X",provider_url:"",company:"X",title:"Dev",location:"Warsaw, Poland",url:"u",posted:nil,remote:false,description:""),out).0)
+var tech = Config(); tech.locations = ["United Kingdom"]; tech.field_keywords = ["software"]; tech.title_include = ["graduate"]
+func uk(_ t:String) -> Posting { Posting(provider:"X",provider_url:"",company:"X",title:t,location:"Leeds, UK",url:"u",posted:nil,remote:false,description:"") }
+precondition(ScanEngine.check(uk("Technology Graduate"),tech).0 && !ScanEngine.check(uk("Marketing Graduate"),tech).0)
+print("Place names passed")

@@ -25,7 +25,7 @@ Follow a scan from the menu bar to the daily report. The demo uses example roles
 
 https://usescout.pages.dev
 
-Scout is free and open source for Mac. It isn’t notarised. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
+Scout is free and open source for Mac. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
 
 ## Reply if asked about installation
 

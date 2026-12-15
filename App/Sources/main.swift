@@ -115,7 +115,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func stopScan() { model.control("stop") }
     func render() {
         for entry in item.menu?.items ?? [] where entry.action == #selector(pauseScan) || entry.action == #selector(stopScan) {
-            entry.isHidden = !model.busy || model.config.usesWorkspace || model.live.stats.state == "stopping"
+            entry.isHidden = !model.busy || !model.canControl || model.live.stats.state == "stopping"
             if entry.action == #selector(pauseScan) { entry.title = paused ? "Resume scan" : "Pause scan" }
         }
         // A red "!" only when the scan itself failed. Some boards not loading is normal and shows on Today.

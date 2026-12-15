@@ -9,6 +9,7 @@ struct Posting: Codable, Hashable {
     var provider: String; var provider_url: String
     var company: String; var title: String; var location: String; var url: String
     var posted: String?; var remote: Bool; var description: String
+    var closes: String? = nil        // application closing date, when the site gives one
 }
 
 enum ScanEngine {
@@ -142,6 +143,54 @@ enum ScanEngine {
                     title: j["title"] as? String ?? "", location: j["location"] as? String ?? "Remote", url: j["url"] as? String ?? "",
                     posted: (j["pub_date"] as? String).map { String($0.prefix(10)) }, remote: true, description: plain(j["description"] as? String))
         }
+    }
+
+    /// GradIreland: the site's own sitemap, then the details of listings whose link fits your search. Newest first.
+    static func gradireland(_ c: Config) throws -> [Posting] {
+        let map = try getText("https://gradireland.com/sitemap-0.xml")
+        let slugs = Set(map.components(separatedBy: "<loc>https://gradireland.com/jobs/").dropFirst().compactMap { $0.components(separatedBy: "<").first })
+        func number(_ s: String) -> Int { Int(s.components(separatedBy: "-").last ?? "") ?? 0 }
+        let words = c.field_keywords.isEmpty ? c.title_include : c.field_keywords
+        let wanted = slugs.filter { s in number(s) > 0 && (words.isEmpty || hasWord(s.replacingOccurrences(of: "-", with: " "), words)) }.sorted { number($0) > number($1) }.prefix(120)
+        var out: [Posting] = [], failed = 0
+        for slug in wanted {
+            guard ScanSession.active?.checkpoint() != false else { break }
+            guard let safe = slug.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+                  let d = try? getJSON("https://gradireland.com/page-data/jobs/\(safe)/page-data.json", tries: 1) as? [String: Any],
+                  let j = ((d["result"] as? [String: Any])?["data"] as? [String: Any])?["opportunity"] as? [String: Any] else {
+                failed += 1; if failed >= 8 && out.isEmpty { throw NSError(domain: "Scout", code: 5, userInfo: [NSLocalizedDescriptionKey: "GradIreland didn't answer"]) }
+                continue
+            }
+            Thread.sleep(forTimeInterval: 0.25)
+            let r = j["relationships"] as? [String: Any] ?? [:]
+            let closes = (j["field_application_deadline"] as? String).map { String($0.prefix(10)) }
+            if let closes, closes < today() { continue }
+            let types = (r["field_opportunity_type"] as? [[String: Any]] ?? []).compactMap { $0["label"] as? String }
+            if types == ["Internship"], c.profile.level != "student", !c.big_firm_internships { continue }
+            let cities = (r["field_city"] as? [[String: Any]] ?? []).compactMap { $0["label"] as? String }
+                + (r["field_address"] as? [[String: Any]] ?? []).compactMap { $0["field_city_label"] as? String }
+            let org = (r["field_organisation"] as? [String: Any])?["title"] as? String ?? j["field_source_organisation_name"] as? String ?? ""
+            let link = ((j["field_application_url"] as? [String: Any])?["uri"] as? String).flatMap { $0.hasPrefix("https://") ? $0 : nil }
+            let page = "https://gradireland.com/jobs/\(slug)"
+            let title = j["title"] as? String ?? ""
+            // Places abroad are written "City - Country". Anything else on GradIreland is in Ireland, North or South.
+            let named = cities.isEmpty ? [j["field_location"] as? String ?? ""].filter { !$0.isEmpty } : Array(Set(cities)).sorted()
+            let place = (named + (named.contains { $0.contains(" - ") } ? [] : ["Ireland"])).joined(separator: "; ")
+            // Employers' home pages aren't much use as an apply link, so only keep links that go to a page.
+            let deep = link.flatMap { URL(string: $0) }.map { $0.path.count > 1 || $0.query != nil } ?? false
+            out.append(Posting(provider: "GradIreland", provider_url: page, company: org, title: title, location: place, url: deep ? link! : page,
+                               posted: (j["created"] as? String).map { String($0.prefix(10)) }, remote: ((r["field_location_type"] as? [String: Any])?["label"] as? String ?? "").localizedCaseInsensitiveContains("remote"),
+                               description: plain((j["body"] as? [String: Any])?["processed"] as? String), closes: closes))
+        }
+        return out
+    }
+    static func getText(_ link: String) throws -> String {
+        guard let url = URL(string: link) else { throw URLError(.badURL) }
+        var req = URLRequest(url: url, timeoutInterval: 30); req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+        let sem = DispatchSemaphore(value: 0); var text: String?, code = 0
+        URLSession.shared.dataTask(with: req) { d, r, _ in code = (r as? HTTPURLResponse)?.statusCode ?? 0; text = d.map { String(decoding: $0, as: UTF8.self) }; sem.signal() }.resume(); sem.wait()
+        guard code == 200, let text else { throw NSError(domain: "Scout", code: code, userInfo: [NSLocalizedDescriptionKey: "HTTP \(code)"]) }
+        return text
     }
 
     static var workdayBlocks = 0
@@ -344,7 +393,7 @@ enum ScanEngine {
         var out: [String] = []
         let words = (c.title_include + c.field_keywords).filter { hasWord(p.title, [$0]) }
         if !words.isEmpty { out.append("Title mentions " + words.prefix(2).map { "\"\($0)\"" }.joined(separator: " and ")) }
-        if let loc = c.locations.first(where: { hasWord(p.location, [$0]) }) { out.append("In \(loc)") }
+        if let loc = place(p.location, in: c.locations) { out.append("In \(loc)") }
         else if p.remote { out.append("Remote") }
         if let y = requiredYears(p.description) { out.append("Asks for \(y) year\(y == 1 ? "" : "s"), within your limit") }
         return Array(out.prefix(2))
@@ -397,15 +446,52 @@ enum ScanEngine {
     /// Returns (keep, note, reason). A reason is given only for near misses: roles whose title fits
     /// but which fail on location or experience, so they are worth listing as "ruled out".
     static func matches(_ p: Posting, _ c: Config) -> (Bool, String?) { let r = check(p, c); return (r.0, r.1) }
+    // MARK: places
+
+    static let britain = ["United Kingdom", "UK", "U.K.", "GBR", "Great Britain", "England", "Scotland", "Wales", "Northern Ireland"]
+    static let westernEurope = ["Ireland", "Germany", "France", "Netherlands", "Belgium", "Luxembourg", "Spain", "Portugal", "Italy", "Austria", "Switzerland", "Denmark", "Sweden", "Norway", "Finland", "Iceland",
+                                "Berlin", "Munich", "Hamburg", "Frankfurt", "Paris", "Amsterdam", "Rotterdam", "Brussels", "Madrid", "Barcelona", "Lisbon", "Porto", "Milan", "Rome", "Vienna", "Zurich", "Geneva", "Copenhagen", "Stockholm", "Oslo", "Helsinki"]
+    /// The same place is written many ways: someone who types "United Kingdom" also means "Sheffield, UK".
+    static func spellings(_ place: String) -> [String] {
+        switch place.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "united kingdom", "uk", "u.k.", "great britain", "britain": return britain
+        case "ireland", "republic of ireland": return ["Ireland", "IRL"]
+        case "western europe": return westernEurope + britain
+        case "europe", "eu", "european union": return westernEurope + britain + ["Europe", "EU", "EMEA", "Poland", "Czech Republic", "Czechia", "Hungary", "Romania", "Greece", "Estonia", "Latvia", "Lithuania", "Croatia", "Slovenia", "Slovakia", "Bulgaria", "Cyprus", "Malta", "Warsaw", "Krakow", "Prague", "Budapest", "Bucharest", "Athens"]
+        case "united states", "usa", "us", "u.s.", "america": return ["United States", "USA", "US", "U.S."]
+        default: return [place]
+        }
+    }
+    /// The first of your places that the listing is in, or nil. "Dublin, CA" and "London, ON" are not in Europe.
+    static func place(_ location: String, in wanted: [String]) -> String? {
+        let abroad = #",\s*(AL|AK|AZ|AR|CA|CO|CT|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY|ON|BC|QC|AB)\b|\b(United States|USA|California|Ohio|Ontario|Canada|Texas|Georgia|Kentucky|Indiana)\b"#
+        let parts = location.components(separatedBy: CharacterSet(charactersIn: ";|/")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        for w in wanted {
+            let names = spellings(w)
+            let american = names.contains { $0.range(of: #"^(United States|USA|US|U\.S\.|Canada|California|Texas|New York|Ontario|Ohio|Georgia)$"#, options: .regularExpression) != nil } || w.range(of: abroad, options: .regularExpression) != nil
+            if parts.contains(where: { hasWord($0, names) && (american || $0.range(of: abroad, options: .regularExpression) == nil) }) { return w }
+        }
+        return nil
+    }
+
+    static let otherEngineering = ["civil", "mechanical", "electrical", "structural", "chemical", "environmental", "geospatial", "building services", "BIM", "field service", "site engineer", "process engineer", "vacuum", "yield", "welding", "ceramics",
+                                   "instrumentation", "automation engineer", "manufacturing", "maintenance", "optical", "materials", "biomedical", "energy", "quantity surveyor", "hardware", "day shift"]
     static func check(_ p: Posting, _ c: Config) -> (Bool, String?, String?) {
         if hasWord(p.title, c.title_exclude) { return (false, nil, nil) }
-        if !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil, nil) }
-        if !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil, nil) }
+        // Everything on GradIreland is for graduates, and many titles there don't say so.
+        let graduateSite = p.provider == "GradIreland" && ["graduate", "student"].contains(c.profile.level)
+        if !graduateSite && !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil, nil) }
+        // Plenty of software programmes are just called "Technology Graduate".
+        let techScheme = hasWord(c.field_keywords.joined(separator: " "), ["software", "developer", "data"]) && hasWord(p.title, ["technology graduate", "graduate technology", "technology graduates", "IT graduate", "graduate IT", "technology early careers", "digital graduate", "graduate digital", "technology & data", "technology and data"])
+        if !techScheme && !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil, nil) }
         if c.posted_within_days > 0, let d = p.posted, let date = ISO8601DateFormatter.dayOnly.date(from: d),
            date < Calendar.current.date(byAdding: .day, value: -c.posted_within_days, to: Calendar.current.startOfDay(for: Date()))! { return (false, nil, nil) }
-        if hasWord(p.location, c.exclude_locations) { return (false, nil, "Location is on your exclude list (\(p.location))") }
+        // "Engineer" also matches civil and mechanical jobs. If the search is for software or data, leave those out.
+        if hasWord(c.field_keywords.joined(separator: " "), ["software", "developer", "data", "AI", "machine learning"]), !hasWord(p.title, ["software", "data", "AI", "developer", "cloud", "cyber", "IT"]),
+           let other = otherEngineering.first(where: { hasWord(p.title, [$0]) && !hasWord(c.field_keywords.joined(separator: " "), [$0]) }) { return (false, nil, "A different kind of engineering (\(other.lowercased()))") }
+        if place(p.location, in: c.exclude_locations) != nil && place(p.location, in: c.locations) == nil || (!c.exclude_locations.isEmpty && place(p.location.components(separatedBy: ";")[0], in: c.exclude_locations) != nil) { return (false, nil, "Location is on your exclude list (\(p.location))") }
         var note: String?
-        if !c.locations.isEmpty && !hasWord(p.location, c.locations) {
+        if !c.locations.isEmpty && place(p.location, in: c.locations) == nil {
             guard c.remote_ok && p.remote else { return (false, nil, "Not in your locations (\(p.location.isEmpty ? "location not given" : p.location))") }
             // Keep a remote role only if it names no other country or city, or says it is open worldwide.
             let rest = p.location.lowercased().replacingOccurrences(of: "remote", with: "")
@@ -425,13 +511,31 @@ enum ScanEngine {
         try? d.write(to: URL(fileURLWithPath: path), options: .atomic)
     }
 
+    /// Your own deadlines, closing dates from today's roles, and ones from the last scan that haven't passed.
+    static func closing(_ summary: [String: Any], data: String, date: String) -> [[String: Any]] {
+        var out = summary["deadlines"] as? [[String: Any]] ?? [], seen = Set(out.compactMap { $0["url"] as? String })
+        for r in summary["roles"] as? [[String: Any]] ?? [] {
+            guard let due = r["closes"] as? String, due.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil, due >= date, let url = r["url"] as? String, seen.insert(url).inserted else { continue }
+            out.append(["company": r["company"] ?? "", "what": r["title"] ?? "", "due": due, "url": url, "kind": "application"])
+        }
+        let days = ((try? FileManager.default.contentsOfDirectory(atPath: data + "/runs")) ?? []).filter { $0 < date && $0.count == 10 }.sorted()
+        if let last = days.last, let d = FileManager.default.contents(atPath: "\(data)/runs/\(last)/SUMMARY.json"), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
+            for x in j["deadlines"] as? [[String: Any]] ?? [] where x["kind"] as? String == "application" {
+                if let due = x["due"] as? String, due >= date, let url = x["url"] as? String, seen.insert(url).inserted { out.append(x) }
+            }
+        }
+        return out
+    }
+
     static func run(data: String, date: String) -> Int32 {
         let run = "\(data)/runs/\(date)"
         try? FileManager.default.createDirectory(atPath: run, withIntermediateDirectories: true)
         var c = (FileManager.default.contents(atPath: data + "/config.json")).flatMap { try? JSONDecoder().decode(Config.self, from: $0) } ?? Config()
 
+        if c.ai.mode == "alternate" { c.ai.mode = Agents.selected(c) ?? "none" }
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
+        if c.sources.gradireland, c.locations.isEmpty || hasWord(c.locations.joined(separator: " "), ["Ireland", "Dublin", "Cork", "Galway", "Limerick", "Waterford", "Belfast"]) { plan.append(("GradIreland", { try gradireland(c) })) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
         if c.sources.simplify { plan.append(("Simplify new-grad list", simplify)) }
         if c.sources.remoteok { plan.append(("RemoteOK", remoteok)) }
@@ -469,7 +573,8 @@ enum ScanEngine {
         session.checkpoint()
         // Group duplicate listings and keep the employer's own link; remember where else it was listed.
         var groups: [String: [Posting]] = [:]
-        for p in postings where !p.url.isEmpty { groups[dupKey(p), default: []].append(p) }
+        // The same title in two cities is two jobs, so only listings in your places are grouped together.
+        for p in postings where !p.url.isEmpty { groups[dupKey(p) + (c.locations.isEmpty ? "" : place(p.location, in: c.locations) != nil ? "|here" : "|elsewhere"), default: []].append(p) }
         var alsoListed: [String: [String]] = [:]
         postings = groups.values.map { g in
             let best = g.sorted { rank($0) < rank($1) }[0]
@@ -500,10 +605,10 @@ enum ScanEngine {
             "date": date, "lead": "Scout", "reviewer": "", "state": state,
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
-                ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan",
+                ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan", "closes": p.closes ?? "",
                  "jobTerms": CVTailor.tokens(p.description).sorted(), "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
                  "provider": p.provider, "provider_url": p.provider_url,
-                 "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
+                 "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (p.closes.map { ["closes \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
                           + (p.provider == "LinkedIn" ? ["description not checked"] : []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },
             "deadlines": c.deadlines.map { ["company": $0.company ?? "", "what": $0.what ?? "", "due": $0.due ?? "", "url": $0.url ?? ""] },
             "errors": errors,
@@ -541,6 +646,11 @@ enum ScanEngine {
                 summary["failedAgent"] = left == 0 ? nil : c.ai.mode
                 if left > 0 { summary["headline"] = "\(count) matching role\(count == 1 ? "" : "s"). AI check skipped." }
             }
+            if retry == nil, c.ai.second_check, !session.skipping, summary["agentProblem"] == nil, ["claude","codex"].contains(c.ai.mode) {
+                let other = c.ai.mode == "claude" ? "codex" : "claude"
+                session.publish("Second check with " + AgentRun.name(other))
+                summary = AgentPass.second(summary,c,other)
+            }
             session.stats.reviewing = nil
             if session.checkpoint() { session.publish("Review finished") }
         }
@@ -557,6 +667,7 @@ enum ScanEngine {
             summary["state"] = "partial"
             summary["headline"] = "Stopped early. Kept \((summary["roles"] as? [[String:Any]])?.count ?? 0) matching roles."
         }
+        summary["deadlines"] = closing(summary, data: data, date: date)
         errors = summary["errors"] as? [String] ?? []
         guard let data = try? JSONSerialization.data(withJSONObject:summary,options:[.prettyPrinted,.sortedKeys]),
               (try? data.write(to:URL(fileURLWithPath:run+"/SUMMARY.json"),options:.atomic)) != nil else {

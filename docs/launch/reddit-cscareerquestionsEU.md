@@ -14,7 +14,7 @@ Which European graduate lists would be useful to add?
 
 https://usescout.pages.dev
 
-Scout is free and open source for Mac. It isn’t notarised. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
+Scout is free and open source for Mac. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
 
 ## Reply if asked about installation
 

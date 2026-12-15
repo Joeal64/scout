@@ -44,12 +44,12 @@ struct Config: Codable {
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
             enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true; earliest_hour = (try? c.decodeIfPresent(Int.self, forKey: .earliest_hour)) ?? 7 } }
     struct AI: Codable { var model = ""; var endpoint = ""
-         var mode = "none"; var quick_review = true   // who runs the scan: none (rules only), claude, codex; alternate is workspace-only
+         var mode = "none"; var second_check = false; var quick_review = true   // who runs the scan: none (rules only), claude, codex; alternate is workspace-only
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
             model = (try? c.decodeIfPresent(String.self, forKey:.model)) ?? ""
             endpoint = (try? c.decodeIfPresent(String.self, forKey:.endpoint)) ?? ""
-            mode = (try? c.decodeIfPresent(String.self, forKey: .mode)) ?? "none"; quick_review = (try? c.decodeIfPresent(Bool.self, forKey: .quick_review)) ?? true } }
+            mode = (try? c.decodeIfPresent(String.self, forKey: .mode)) ?? "none"; second_check = (try? c.decodeIfPresent(Bool.self, forKey: .second_check)) ?? false; quick_review = (try? c.decodeIfPresent(Bool.self, forKey: .quick_review)) ?? true } }
     struct Notify: Codable { var summary_popup = true; var error_popup = true; var sound = true
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)

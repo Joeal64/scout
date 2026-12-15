@@ -86,6 +86,8 @@ enum RunStore {
         }
         if c.usesWorkspace {
             s.detail = workspaceMessage(s.raw,phase:s.phase)
+            if s.phase == "paused" { s.stats.state = "paused" }
+            if s.phase == "stopping" { s.stats.state = "stopping" }
             if s.isDone || s.isReview { s.percent = 100 }
             else if s.phase == "scanning" { s.percent = min(s.percent,99) }
         }
@@ -94,6 +96,8 @@ enum RunStore {
 
     static func workspaceMessage(_ line:String,phase:String) -> String {
         if phase.hasPrefix("done") { return phase.contains("errors") ? "Scan finished with warnings" : "Scan complete" }
+        if phase == "paused" { return "Scan paused" }
+        if phase == "stopping" { return "Saving results so far" }
         if phase.contains("review") {
             let agent = phase.components(separatedBy:": ").last ?? ""
             return (phase.hasPrefix("quick") ? "Second review with " : "Reviewing matches with ") + agent

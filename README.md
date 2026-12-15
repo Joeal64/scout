@@ -51,6 +51,7 @@ Scout never applies for a job or sends a message. You always do that part.
 | Source | What it covers | Default |
 |---|---|---|
 | Company job boards | 260 companies in lists you tick, like big tech, AI, fintech, trading, Ireland and large European employers. You can add your own too | on, 3 lists |
+| [GradIreland](https://gradireland.com) | Graduate jobs in Ireland, with closing dates | on, if you search in Ireland |
 | [Arbeitnow](https://www.arbeitnow.com) | Jobs across Europe | on |
 | [Simplify's new-grad list](https://github.com/SimplifyJobs/New-Grad-Positions) | Graduate tech roles worldwide, updated by hand | off |
 | [Remotive](https://remotive.com), RemoteOK, Himalayas, Jobicy, Working Nomads | Remote jobs, mostly for experienced people | off |

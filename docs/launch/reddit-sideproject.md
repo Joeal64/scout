@@ -1,21 +1,14 @@
 # Reddit · r/SideProject
 
-Hold. I could not confirm the current promotion limits. Check before sharing. [Community rules](https://www.reddit.com/r/SideProject/about/rules/) — Only after clearance, on a weekday at lunchtime.
+Read the rules first: https://www.reddit.com/r/SideProject/about/rules. Don't post on the same day as r/macapps.
+Attach `../assets/scout-promo.mp4`.
 
-Use ../assets/scout-promo.mp4.
+**Title:** I got tired of checking the same career pages every day, so I built an app to do it
 
-## Draft
+I'm in my final year of computer science and looking for a graduate job. Every morning I'd open the same pages, find nothing new, and sometimes miss the one day something did come up.
 
-The job search tool I built needed a stop button
+Scout checks them once a day and shows only what's new. The part that took the longest was cutting the list down. "Graduate" in a title doesn't mean much when the posting asks for three years of experience, so it reads the description too, and shows you what it ruled out and why.
 
-My first version showed a percentage. On a slow board I couldn’t tell if the scan was working. I added the board name, recent activity and a count of the matches so far.
+It's a free Mac app and the code is open: https://usescout.pages.dev
 
-I’m a final-year CS student in Dublin. I’d like to know which part of your job search takes the most time. Mine was checking the same companies again and again.
-
-https://usescout.pages.dev
-
-Scout is free and open source for Mac. It isn’t notarised. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
-
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+What takes up the most time in your job search? For me it was checking. I'd like to know what to work on next.
