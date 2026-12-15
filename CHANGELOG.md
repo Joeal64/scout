@@ -12,6 +12,7 @@ All notable changes to this project are documented here. The format follows
 - If an agent is out of usage, you see when it resets before you start a scan. The message goes away by itself after that.
 - Added SmartRecruiters and Workable job boards, and a new list of large European employers like Bosch, Experian and Sopra Steria. The lists now cover 221 companies.
 - Stopping during an AI check keeps the roles it already checked.
+- The browser extension setup has buttons that open the right page in Chrome or Edge.
 - Ask agent is simpler. Just type your question, even during a scan.
 
 ## [0.3.7] - 2026-12-15

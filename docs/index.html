@@ -102,7 +102,7 @@
 <nav>
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/icon.png" alt="">Scout</a>
-    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="updates.html">What's new</a><a href="https://github.com/Joeal64/scout">GitHub</a></div>
+    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="updates.html">What's new</a><a href="https://github.com/Joeal64/scout">GitHub</a></div>
     <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
   </div>
 </nav>
@@ -116,7 +116,7 @@
       <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download for Mac</a>
       <a class="btn ghost" href="#how">See how it works</a>
     </div>
-    <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel</p>
+    <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel<br>Your Mac will show a warning the first time. <a href="#install" style="text-decoration:underline">Here's how to open it</a></p>
     <div class="film">
       <video src="assets/scout-promo.mp4" poster="assets/today.png" autoplay muted loop playsinline aria-label="Scout running: the menu bar counts up, new roles appear, then company lists, review options and AI usage"></video>
     </div>
@@ -203,6 +203,29 @@
     </div>
   </section>
 
+  <section class="feature" id="install">
+    <div class="eyebrow">Install</div>
+    <h2>Your Mac will warn you once.</h2>
+    <p style="color:var(--muted); max-width:700px">Scout isn't notarised, which means Apple hasn't checked it. That needs a paid developer account, $99 a year, and Scout is free. So your Mac blocks it the first time you open it. You only have to do this once.</p>
+    <div class="cards">
+      <div class="card"><div class="num">1</div><h3>Open Scout</h3><p>Drag it into Applications and open it. When the warning comes up, click Done.</p></div>
+      <div class="card"><div class="num">2</div><h3>Go to Privacy &amp; Security</h3><p>It's in System Settings. Scroll down until you see the message about Scout.</p></div>
+      <div class="card"><div class="num">3</div><h3>Click Open Anyway</h3><p>Enter your Mac password if it asks. After that, Scout opens like any other app.</p></div>
+    </div>
+    <p style="color:var(--muted); margin-top:18px">If you'd rather check it first, <a href="https://github.com/Joeal64/scout" style="color:var(--orange)">all the code is on GitHub</a>.</p>
+  </section>
+
+  <section class="feature" id="extension">
+    <div class="eyebrow">Browser extension (optional)</div>
+    <h2>Stop typing your name into every form.</h2>
+    <p style="color:var(--muted); max-width:700px">The extension fills in your contact details on Greenhouse, Lever and Ashby forms. You see what it will fill first, and it never submits anything. It works in Chrome and Edge, but it isn't in their stores yet, so you add it yourself.</p>
+    <div class="cards">
+      <div class="card"><div class="num">1</div><h3>Get the folder</h3><p>In Scout, open Application Kit, then "Install the browser extension", and click Show extension folder.</p></div>
+      <div class="card"><div class="num">2</div><h3>Turn on Developer mode</h3><p>Scout has a button that opens the right page. The switch is in the corner. Browsers need it for extensions that aren't from their store.</p></div>
+      <div class="card"><div class="num">3</div><h3>Load it</h3><p>Click Load unpacked and choose the ScoutExtension folder. Your browser may remind you that Developer mode is on.</p></div>
+    </div>
+  </section>
+
   <section class="feature">
     <div class="eyebrow">Private by default</div>
     <h2>Your job search stays yours.</h2>
@@ -226,7 +249,7 @@
     <h2>Good to know.</h2>
     <details><summary>Is it really free?</summary><p>Yes. There's no paid version and no account. Local review is free. Claude Code and Codex use your plan. Hosted API providers charge your account.</p></details>
     <details><summary>Will it apply for jobs for me?</summary><p>No. It finds roles, explains them and fills in your details when you ask. You always review and submit the application yourself.</p></details>
-    <details><summary>Why does macOS warn me when I first open it?</summary><p>Scout isn't notarised by Apple yet, because that needs a paid developer account. Right-click Scout in Applications and choose Open, then Open again. You only need to do this once.</p></details>
+    <details><summary>Why does macOS warn me when I first open it?</summary><p>Scout isn't notarised by Apple yet, because that needs a paid developer account. Go to System Settings → Privacy &amp; Security and click Open Anyway. You only need to do this once. <a href="#install" style="color:var(--orange)">See the steps</a>.</p></details>
     <details><summary>How does it update?</summary><p>Scout checks for new versions itself. When one is ready you'll see "Update available" in the sidebar. Click it to read what changed and install it. Your settings and history are kept.</p></details>
     <details><summary>Do I need Claude or ChatGPT?</summary><p>No. Scout works fine without any AI. Ollama and LM Studio can check saved posting text on your Mac. Web search and recruiter research need Claude Code or Codex.</p></details>
     <details><summary>Is it only for graduates?</summary><p>No. I built it for my graduate search, but you can set any level, field and location.</p></details>

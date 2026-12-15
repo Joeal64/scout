@@ -3,11 +3,21 @@ import UniformTypeIdentifiers
 
 struct ExtensionSetup: View {
     @StateObject private var feedback = KitFeedback()
+    static var browsers: [(id: String, name: String, page: String)] {
+        [("com.google.Chrome", "Chrome", "chrome://extensions"), ("com.microsoft.edgemac", "Edge", "edge://extensions")]
+            .filter { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0.0) != nil }
+    }
+    func open(_ b: (id: String, name: String, page: String)) {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: b.id), let page = URL(string: b.page) else { return }
+        NSWorkspace.shared.open([page], withApplicationAt: app, configuration: .init()) { _, error in
+            if error != nil { DispatchQueue.main.async { feedback.message = "Couldn’t open it. Type \(b.page) in \(b.name)’s address bar." } }
+        }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Scout for Chrome and Edge", systemImage: "safari").font(.headline)
             Text("Fills empty contact fields on Greenhouse, Lever and Ashby forms. You check them and submit it yourself.")
-            Text("1. Move Scout to Applications first. Reveal the bundled extension and leave Finder open.")
+            Text("1. Show the extension folder and leave Finder open.")
             Button("Show extension folder") {
                 guard let folder = Bundle.main.resourceURL?.appendingPathComponent("ScoutExtension"),
                       FileManager.default.fileExists(atPath: folder.appendingPathComponent("manifest.json").path) else {
@@ -24,9 +34,14 @@ struct ExtensionSetup: View {
                 } catch { feedback.message = "Scout couldn’t prepare the extension folder. Check available disk space and try again." }
             }
             if !feedback.message.isEmpty { Text(feedback.message) }
-            Text("2. Open chrome://extensions or edge://extensions in your browser. Turn on Developer mode and choose Load unpacked.").textSelection(.enabled)
-            Text("3. Drag the ScoutExtension folder from Finder into the folder picker, select it and pin Scout from the Extensions menu.")
-            Text("Your browser needs developer mode on for this. You can skip it and copy your details by hand.").foregroundStyle(.secondary)
+            Text("2. Open your browser's extensions page, turn on Developer mode and choose Load unpacked.")
+            HStack {
+                ForEach(Self.browsers, id: \.id) { b in
+                    Button("Open \(b.name) extensions") { open(b) }
+                }
+            }
+            Text("3. Drag the ScoutExtension folder from Finder into the window that opens, choose it, then pin Scout from the Extensions menu.")
+            Text("Scout can’t do this part for you. Browsers only let their own store install extensions, and Scout isn’t there yet. You can also skip it and copy your details by hand.").foregroundStyle(.secondary)
         }.fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -166,7 +181,7 @@ struct ApplicationKit: View {
             Header(title:"Application Kit", subtitle:"Review your contact details before filling a form", icon:"person.text.rectangle")
             ScrollView {
                 VStack(alignment:.leading,spacing:14) {
-                    WideDisclosure("Set up the browser extension") { ExtensionSetup().padding(.vertical,8) }
+                    WideDisclosure("Install the browser extension") { ExtensionSetup().padding(.vertical,8) }
                     Text("Import your details from your CV or type them in. They're cleared when you quit Scout.")
                     HStack {
                         Button("Import CV…") { kit.load() }

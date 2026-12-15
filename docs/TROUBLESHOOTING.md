@@ -1,8 +1,8 @@
 # Troubleshooting
 
 ### "Scout can't be opened because Apple cannot check it for malicious software"
-This preview isn't notarized: that needs a paid Apple Developer ID. To open it:
-1. Right-click Scout in Applications and choose **Open**, then **Open** again; or
+Scout isn't notarised by Apple, because that needs a paid developer account. You only have to do this once:
+1. Open Scout from Applications and click **Done** on the warning.
 2. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 You only need to do this once. You can also build it yourself from source (see CONTRIBUTING.md).
