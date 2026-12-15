@@ -150,3 +150,12 @@ let when = ISO8601DateFormatter().date(from:"2026-12-15T12:00:00Z")!
 precondition(ScanEngine.workdayDate("Posted Today",now:when) == "2026-12-15" && ScanEngine.workdayDate("Posted 4 Days Ago",now:when) == "2026-12-11" && ScanEngine.workdayDate("Posted 30+ Days Ago",now:when) == "2026-11-14" && ScanEngine.workdayDate(nil) == nil)
 precondition((try? ScanEngine.workday("bad id","X",Config())) == nil)
 print("Reset dates and Workday parsing passed")
+
+// Ask agent reads the run, never email links, and has no tools.
+let seen = Summary(date:day,lead:"Claude Code",headline:"One role",roles:[Role(company:"Acme",title:"Graduate Developer",location:"Dublin",url:"https://example.org/7",why:["Asks for Python"])],deadlines:[Deadline(company:"Acme",what:"Test",due:"2026-01-05",gmail:"https://mail.google.com/mail/?authuser=x#all/thread-f:1")],excluded:[Excluded(company:"Beta",title:"Senior Dev",location:"Cork",reason:"Asks for 5+ years")])
+try JSONEncoder().encode(seen).write(to:run.appendingPathComponent("SUMMARY.json"))
+try "Invite: https://mail.google.com/mail/u/0/#all/thread-f:99 please read".write(to:run.appendingPathComponent("REPORT.md"),atomically:true,encoding:.utf8)
+let runText = RunContext.text(workspace,LiveState(),["10:00 reading boards"])
+for part in ["Graduate Developer at Acme","Asks for Python","Senior Dev at Beta","Asks for 5+ years","due 2026-01-05","reading boards","[email link] please read"] { precondition(runText.contains(part),part) }
+precondition(!runText.contains("mail.google.com") && RunContext.text(workspace,LiveState(),[],limit:300).count <= 300)
+print("Ask agent run context passed")

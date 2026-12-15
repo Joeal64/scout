@@ -42,7 +42,7 @@ If you point Scout at your own scanner folder, that scanner decides what it read
 
 **Tailor CV** compares your CV with role terms locally. CV text and editable drafts stay in Scout’s memory until cleared, replaced or the app quits. Files you export are saved in the folder you choose. Clicking a referral link opens Google with the company and school or job function, without your CV.
 
-**Ask agent** sends your question and recent conversation to the selected provider. You can turn off the progress summary before asking. Earlier messages may contain previous summaries. The full log and CV are not attached. Scout keeps the conversation in memory and clears it when you switch providers, clear it or quit. Your provider’s own retention and usage policies apply. The session cannot control the scanner.
+**Ask agent** sends your question, the recent chat and your latest scan (roles, ruled-out roles, deadlines, warnings, the report and your search settings) to the AI you picked. Turn off "Let it read this scan" to send only the chat. Gmail links and your CV are never included. Scout forgets the chat when you clear it, switch AI or quit. The chat can't control the scanner.
 
 ## Application Kit and extension preview
 

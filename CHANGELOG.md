@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.1] - 2026-12-15
+
+- Ask agent can read your latest scan. Ask what to apply to first, why a role was ruled out or what went wrong. It can't change the scan, your results or your settings.
+
 ## [0.4.0] - 2026-12-15
 
 - Scout is black and white now, to match the new icon, in light and dark mode. Red and orange are only used for warnings.
