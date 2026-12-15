@@ -36,7 +36,7 @@ private final class ModelRequest:NSObject,URLSessionTaskDelegate,@unchecked Send
         }
         task.resume()
         while done.wait(timeout:.now()+0.25) == .timedOut {
-            if chat?.cancelled == true || ScanSession.active?.action == "stop" { task.cancel(); done.wait(); return nil }
+            if chat?.cancelled == true || ScanSession.active?.action == "stop" || ScanSession.active?.skipping == true { task.cancel(); done.wait(); return nil }
             if let s = ScanSession.active, s.action == "pause", s.stats.state != "pausing" {
                 s.publish("Will pause after the AI finishes this step",state:"pausing")
             }

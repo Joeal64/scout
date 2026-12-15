@@ -102,6 +102,7 @@ struct DeadlineMock: View {
 
 // ---------- the Today page (animated by t in 0...1 for each part) ----------
 struct TodayMock: View {
+    var idle = false              // before a scan
     var scan: Double = 1          // progress 0…1
     var reveal: Double = 1        // results appearing 0…1
     var ruled: Double = 1         // ruled-out section 0…1
@@ -112,12 +113,12 @@ struct TodayMock: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 4) { Text("Today").font(.system(size: 28, weight: .bold)); Text("Monday, 14 December").foregroundColor(sub) }
                     Spacer()
-                    Label(scan < 1 ? "Scanning…" : "Run Scan Again", systemImage: scan < 1 ? "clock" : "arrow.clockwise").font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white).padding(.horizontal, 14).padding(.vertical, 8).background(Color.accentColor.opacity(scan < 1 ? 0.5 : 1), in: RoundedRectangle(cornerRadius: 8))
+                    Label(idle ? "Run Scan" : scan < 1 ? "Scanning…" : "Run Scan Again", systemImage: idle ? "play.fill" : scan < 1 ? "clock" : "arrow.clockwise").font(.system(size: 14, weight: .semibold))
+                        .foregroundColor(.white).padding(.horizontal, 14).padding(.vertical, 8).background(Color.accentColor.opacity(scan < 1 && !idle ? 0.5 : 1), in: RoundedRectangle(cornerRadius: 8))
                 }.padding(.horizontal, 28).padding(.vertical, 20)
                 Rectangle().fill(line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 18) {
-                    if scan < 1 {
+                    if idle { Text("Run a scan to check your job boards.").foregroundColor(sub) } else if scan < 1 {
                         VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading Stripe listings").bold(); Spacer(); Text("Pause").foregroundColor(.blue); Text("Stop").foregroundColor(.red) }
                             Text("Postings and matches update as each board finishes").foregroundColor(sub)
                              Bar(fraction: scan, label: "\(Int(scan * 100))%") }
@@ -242,7 +243,7 @@ struct FeatureMock: View {
     let index:Int
     let titles = ["Company lists", "Who runs the scan?", "AI"]
     let rows = [
-        [("Ireland", "10 boards"), ("Big tech", "36 boards"), ("AI companies", "23 boards"), ("Simplify new-grad list", "Optional")],
+        [("Ireland", "11 boards"), ("Big tech", "38 boards"), ("AI companies", "24 boards"), ("Simplify new-grad list", "Optional")],
         [("No AI", "Use my filters"), ("Claude Code", "Use my plan"), ("Codex", "Use my plan")],
         [("Claude Code", "Signed in"), ("Codex", "Signed in"), ("Recent requests", "Example scan"), ("Run the scan", "1.2k tokens · 18 s")]
     ]
@@ -335,6 +336,13 @@ MainActor.assumeIsolated {
         png(Backdrop { DetailMock().padding(50) }.frame(width: 660, height: 740), out + "/detail.png", scale: 2)
         png(Backdrop { VStack { MenuBarMock(percent: 64); Spacer() } }.frame(width: 900, height: 120), out + "/menubar.png", scale: 2)
         png(Backdrop { TodayMock(scan: 0.64, reveal: 0, ruled: 0).padding(60) }.frame(width: 1180, height: 1020), out + "/scanning.png", scale: 2)
+    } else if mode == "setup" {
+        // marketing setup <framesdir> <icon> : one folder of frames per clip
+        for c in setupClips {
+            let dir = out + "/" + c.name
+            try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+            for i in 0..<Int(24 * c.seconds) { autoreleasepool { png(setupFrame(c.name, Double(i) / 24), String(format: "%@/f%04d.png", dir, i), scale: 1.5) } }
+        }
     } else {
         let fps = 30.0, seconds = 30.0
         for i in 0..<Int(fps * seconds) {

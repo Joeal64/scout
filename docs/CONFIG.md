@@ -29,5 +29,5 @@ Settings live in `~/Library/Application Support/Scout/config.json`. The app edit
 }
 ```
 
-- **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`, `careers.smartrecruiters.com/<id>`, `apply.workable.com/<id>`.
+- **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`, `careers.smartrecruiters.com/<id>`, `apply.workable.com/<id>`. For Workday it is the start and end of the link, like `stryker.wd1/StrykerCareers`.
 - **ai.mode** is one of `none`, `claude`, `codex` or `alternate`.

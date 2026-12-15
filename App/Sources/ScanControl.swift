@@ -26,7 +26,7 @@ enum ManualScan {
         try fm.createDirectory(at:folder,withIntermediateDirectories:true)
         var moved:[(URL,URL)] = []
         do {
-            for name in ["\(day)_full_rescan","\(day)_morning.status","\(day)_morning.errors","\(day)_morning.log",".morning_\(day)"] {
+            for name in ["\(day)_full_rescan","\(day)_morning.status","\(day)_morning.errors","\(day)_morning.log","\(day)_morning.skip",".morning_\(day)"] {
                 let from = root.appendingPathComponent(name), to = folder.appendingPathComponent(name)
                 if fm.fileExists(atPath:from.path) {
                     try fm.moveItem(at:from,to:to)
@@ -48,7 +48,7 @@ struct ScanControl: View {
         let paused = model.live.stats.state == "paused"
         VStack(alignment:.trailing,spacing:4) {
             Button { model.manualScan() } label: {
-                Label(busy ? (paused ? "Paused" : model.live.isReview ? "Reviewing…" : "Scanning…") : model.live.isDone ? "Run Scan Again" : "Run Scan",
+                Label(busy ? (paused ? "Paused" : model.reviewing ? "Reviewing…" : "Scanning…") : model.live.isDone ? "Run Scan Again" : "Run Scan",
                       systemImage: busy ? (paused ? "pause.fill" : "clock") : model.live.isDone ? "arrow.clockwise" : "play.fill")
                     .font(.headline).frame(minWidth:110)
             }.controlSize(.large).buttonStyle(.borderedProminent).keyboardShortcut("r",modifiers:.command)

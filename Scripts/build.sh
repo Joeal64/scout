@@ -11,6 +11,7 @@ app="$work/Scout.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources/Engine"
 
 cp -R Extension "$app/Contents/Resources/ScoutExtension"
+mkdir -p "$app/Contents/Resources/Setup" && cp docs/assets/setup/*.mp4 "$app/Contents/Resources/Setup/"
 echo "Compiling…"
 for arch in arm64 x86_64; do
   swiftc -O -target "$arch-apple-macos14.0" App/Sources/*.swift -o "$work/Scout-$arch"

@@ -49,6 +49,16 @@ exit 1""")
     assert p.wait(timeout=8)==0
     s=json.loads(summary.read_text())
     assert s["state"]=="partial" and len(s["roles"])==1
+    # Skip: the AI stops, the matches stay and the run counts as finished.
+    summary.write_text(json.dumps(fresh))
+    agent("claude","exec sleep 60")
+    p=start("claude")
+    time.sleep(1)
+    control("skip")
+    assert p.wait(timeout=8)==0
+    s=json.loads(summary.read_text())
+    assert s["state"]=="success" and s["roles"][0]["unchecked"] and s["agentProblem"]=="You skipped the AI check for 1 role.",s
+    assert json.loads((run/"progress.json").read_text())["state"]=="done"
     # Signed out: say so, keep the roles, and never use the other agent instead.
     calls=root/"calls"
     summary.write_text(json.dumps(fresh))

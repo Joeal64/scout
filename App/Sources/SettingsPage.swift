@@ -46,14 +46,14 @@ struct CompaniesEditor: View {
                 HStack {
                     TextField("Name", text: $companies[i].name).textFieldStyle(.roundedBorder).frame(width: 130)
                     Picker("", selection: $companies[i].ats) {
-                        Text("Greenhouse").tag("greenhouse"); Text("Lever").tag("lever"); Text("Ashby").tag("ashby"); Text("SmartRecruiters").tag("smartrecruiters"); Text("Workable").tag("workable")
+                        Text("Greenhouse").tag("greenhouse"); Text("Lever").tag("lever"); Text("Ashby").tag("ashby"); Text("SmartRecruiters").tag("smartrecruiters"); Text("Workable").tag("workable"); Text("Workday").tag("workday")
                     }.labelsHidden().frame(width: 120)
                     TextField("Board id, e.g. stripe", text: $companies[i].board).textFieldStyle(.roundedBorder)
                     Button { companies.remove(at: i) } label: { Image(systemName: "minus.circle.fill").foregroundColor(.red) }.buttonStyle(.plain)
                 }
             }
             Button { companies.append(Company()) } label: { Label("Add company", systemImage: "plus.circle.fill") }.buttonStyle(.plain).foregroundColor(teal)
-            Text("Use the name from the careers link, like boards.greenhouse.io/**stripe**.").font(.system(size: 10)).foregroundColor(.secondary)
+            Text("Use the name from the careers link, like boards.greenhouse.io/**stripe**. For Workday, use the start and end of the link, like **stryker.wd1/StrykerCareers**.").font(.system(size: 10)).foregroundColor(.secondary)
         }
     }
 }
@@ -290,7 +290,7 @@ struct PackPicker: View {
                 }.help(pack.companies.prefix(12).map(\.name).joined(separator: ", ") + (pack.companies.count > 12 ? "…" : ""))
             }
             let total = Set(Packs.all.filter { selected.contains($0.id) }.flatMap { $0.companies.map { $0.ats + $0.board } }).count
-            Text("\(total) companies selected. More companies make the scan take longer (about 1 second each).").font(.caption).foregroundStyle(.secondary)
+            Text("\(total) companies selected. The Workday list adds about 10 minutes. The others take about a second per company.").font(.caption).foregroundStyle(.secondary)
         }
     }
 }

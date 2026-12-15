@@ -139,6 +139,7 @@ struct DashboardView: View {
                 }.buttonStyle(.plain).keyboardShortcut("j",modifiers:.command).help("Ask a question or see the scan log")
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
                 Spacer()
+                SidebarButton(id: "setup", title: "Setup", icon: "checklist", m: m)
                 SidebarButton(id: "ai", title: "AI", icon: "sparkles", m: m)
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
                 SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
@@ -169,6 +170,7 @@ struct DashboardView: View {
                 case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
                 case "ai": AIPage(m: m)
+                case "setup": SetupPage(m: m)
                 default: TodayPage(m: m)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -209,7 +211,7 @@ struct TodayPage: View {
                             Image(systemName:warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                                 .font(.title2).foregroundStyle(warnings.isEmpty ? Color.green : Color.orange)
                             VStack(alignment:.leading,spacing:6) {
-                                Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : "Matches saved without a full review") : "Some sources were unavailable").font(.headline)
+                                Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : s.agentProblem?.hasPrefix("You skipped") == true ? "Matches saved" : "Matches saved without a full review") : "Some sources were unavailable").font(.headline)
                                 Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
                                 if !warnings.isEmpty {
                                     WideDisclosure("What happened?") { ProblemList(lines:warnings).padding(.top,6) }

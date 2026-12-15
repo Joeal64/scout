@@ -10,7 +10,7 @@ Your settings, the roles it finds, your deadlines and the run history are saved 
 
 | Destination | When | What is sent |
 |---|---|---|
-| Company job boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable (from your company lists) | every scan | an ordinary web request with the `Scout` User-Agent. No personal data. |
+| Company job boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Workday (from your company lists) | every scan | an ordinary web request with the `Scout` User-Agent. No personal data. |
 | Arbeitnow, Remotive, RemoteOK, Himalayas, Jobicy, Working Nomads | only the boards you turn on | the same. No personal data. |
 | raw.githubusercontent.com (Simplify new-grad list) | only if you turn it on | the same. No personal data. |
 | LinkedIn's public job search | only if you turn it on | your search keywords and locations, with no sign-in. Scout waits between pages. LinkedIn may still limit or block these requests. |

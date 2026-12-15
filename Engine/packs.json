@@ -705,6 +705,222 @@
    ]
   },
   {
+   "id": "workday-employers",
+   "title": "Big employers on Workday",
+   "companies": [
+    {
+     "name": "Accenture",
+     "ats": "workday",
+     "id": "accenture.wd103/AccentureCareers"
+    },
+    {
+     "name": "Adobe",
+     "ats": "workday",
+     "id": "adobe.wd5/external_experienced"
+    },
+    {
+     "name": "Allstate",
+     "ats": "workday",
+     "id": "allstate.wd5/allstate_careers"
+    },
+    {
+     "name": "Analog Devices",
+     "ats": "workday",
+     "id": "analogdevices.wd1/External"
+    },
+    {
+     "name": "Autodesk",
+     "ats": "workday",
+     "id": "autodesk.wd1/Ext"
+    },
+    {
+     "name": "Barclays",
+     "ats": "workday",
+     "id": "barclays.wd3/External_Career_Site_Barclays"
+    },
+    {
+     "name": "Broadridge",
+     "ats": "workday",
+     "id": "broadridge.wd5/Careers"
+    },
+    {
+     "name": "Cisco",
+     "ats": "workday",
+     "id": "cisco.wd5/Cisco_Careers"
+    },
+    {
+     "name": "Citi",
+     "ats": "workday",
+     "id": "citi.wd5/2"
+    },
+    {
+     "name": "Clearwater Analytics",
+     "ats": "workday",
+     "id": "clearwateranalytics.wd1/Clearwater_Analytics_Careers"
+    },
+    {
+     "name": "CrowdStrike",
+     "ats": "workday",
+     "id": "crowdstrike.wd5/crowdstrikecareers"
+    },
+    {
+     "name": "Deloitte Ireland (early careers)",
+     "ats": "workday",
+     "id": "deloitteie.wd3/Early_Careers"
+    },
+    {
+     "name": "DXC Technology",
+     "ats": "workday",
+     "id": "dxctechnology.wd1/DXCJobs"
+    },
+    {
+     "name": "eBay",
+     "ats": "workday",
+     "id": "ebay.wd5/apply"
+    },
+    {
+     "name": "Euronext",
+     "ats": "workday",
+     "id": "hrhub.wd3/Euronext_Career_Page"
+    },
+    {
+     "name": "Fidelity Investments",
+     "ats": "workday",
+     "id": "fmr.wd1/FidelityCareers"
+    },
+    {
+     "name": "FIS",
+     "ats": "workday",
+     "id": "fis.wd5/SearchJobs"
+    },
+    {
+     "name": "Guidewire",
+     "ats": "workday",
+     "id": "guidewire.wd5/external"
+    },
+    {
+     "name": "Hewlett Packard Enterprise",
+     "ats": "workday",
+     "id": "hpe.wd5/ACJobSite"
+    },
+    {
+     "name": "HP",
+     "ats": "workday",
+     "id": "hp.wd5/ExternalCareerSite"
+    },
+    {
+     "name": "Intel",
+     "ats": "workday",
+     "id": "intel.wd1/External"
+    },
+    {
+     "name": "IQVIA",
+     "ats": "workday",
+     "id": "iqvia.wd1/IQVIA"
+    },
+    {
+     "name": "LSEG",
+     "ats": "workday",
+     "id": "lseg.wd3/Careers"
+    },
+    {
+     "name": "LSEG (graduates)",
+     "ats": "workday",
+     "id": "lseg.wd3/Graduate_Careers"
+    },
+    {
+     "name": "Mastercard",
+     "ats": "workday",
+     "id": "mastercard.wd1/CorporateCareers"
+    },
+    {
+     "name": "Northern Trust",
+     "ats": "workday",
+     "id": "ntrs.wd1/northerntrust"
+    },
+    {
+     "name": "NVIDIA",
+     "ats": "workday",
+     "id": "nvidia.wd5/NVIDIAExternalCareerSite"
+    },
+    {
+     "name": "Palo Alto Networks",
+     "ats": "workday",
+     "id": "paloaltonetworks.wd5/panwexternalcareers"
+    },
+    {
+     "name": "PayPal",
+     "ats": "workday",
+     "id": "paypal.wd1/jobs"
+    },
+    {
+     "name": "Pfizer",
+     "ats": "workday",
+     "id": "pfizer.wd1/PfizerCareers"
+    },
+    {
+     "name": "Proofpoint",
+     "ats": "workday",
+     "id": "proofpoint.wd5/ProofpointCareers"
+    },
+    {
+     "name": "RELX",
+     "ats": "workday",
+     "id": "relx.wd3/relx"
+    },
+    {
+     "name": "S&P Global",
+     "ats": "workday",
+     "id": "spgi.wd5/SPGI_Careers"
+    },
+    {
+     "name": "Salesforce",
+     "ats": "workday",
+     "id": "salesforce.wd12/External_Career_Site"
+    },
+    {
+     "name": "Salesforce (new grads)",
+     "ats": "workday",
+     "id": "salesforce.wd12/Futureforce_NewGradRoles"
+    },
+    {
+     "name": "State Street",
+     "ats": "workday",
+     "id": "statestreet.wd1/Global"
+    },
+    {
+     "name": "Stryker",
+     "ats": "workday",
+     "id": "stryker.wd1/StrykerCareers"
+    },
+    {
+     "name": "Unum",
+     "ats": "workday",
+     "id": "unum.wd1/External"
+    },
+    {
+     "name": "Visa",
+     "ats": "workday",
+     "id": "visa.wd5/Visa"
+    },
+    {
+     "name": "Visa (early careers)",
+     "ats": "workday",
+     "id": "visa.wd5/Visa_Early_Careers"
+    },
+    {
+     "name": "Workday",
+     "ats": "workday",
+     "id": "workday.wd5/Workday"
+    },
+    {
+     "name": "Zendesk",
+     "ats": "workday",
+     "id": "zendesk.wd1/zendesk"
+    }
+   ]
+  },
+  {
    "id": "more-companies",
    "title": "More companies",
    "companies": [

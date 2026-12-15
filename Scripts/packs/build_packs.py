@@ -24,8 +24,61 @@ for f in ['boards.json','boards_west.json']:
     except Exception: pass
 packs["More companies"] = more
 
+WORKDAY = """Accenture|accenture.wd103/AccentureCareers
+Adobe|adobe.wd5/external_experienced
+Allstate|allstate.wd5/allstate_careers
+Analog Devices|analogdevices.wd1/External
+Autodesk|autodesk.wd1/Ext
+Barclays|barclays.wd3/External_Career_Site_Barclays
+Broadridge|broadridge.wd5/Careers
+Cisco|cisco.wd5/Cisco_Careers
+Citi|citi.wd5/2
+Clearwater Analytics|clearwateranalytics.wd1/Clearwater_Analytics_Careers
+CrowdStrike|crowdstrike.wd5/crowdstrikecareers
+Deloitte Ireland (early careers)|deloitteie.wd3/Early_Careers
+DXC Technology|dxctechnology.wd1/DXCJobs
+eBay|ebay.wd5/apply
+Euronext|hrhub.wd3/Euronext_Career_Page
+Fidelity Investments|fmr.wd1/FidelityCareers
+FIS|fis.wd5/SearchJobs
+Guidewire|guidewire.wd5/external
+Hewlett Packard Enterprise|hpe.wd5/ACJobSite
+HP|hp.wd5/ExternalCareerSite
+Intel|intel.wd1/External
+IQVIA|iqvia.wd1/IQVIA
+LSEG|lseg.wd3/Careers
+LSEG (graduates)|lseg.wd3/Graduate_Careers
+Mastercard|mastercard.wd1/CorporateCareers
+Northern Trust|ntrs.wd1/northerntrust
+NVIDIA|nvidia.wd5/NVIDIAExternalCareerSite
+Palo Alto Networks|paloaltonetworks.wd5/panwexternalcareers
+PayPal|paypal.wd1/jobs
+Pfizer|pfizer.wd1/PfizerCareers
+Proofpoint|proofpoint.wd5/ProofpointCareers
+RELX|relx.wd3/relx
+S&P Global|spgi.wd5/SPGI_Careers
+Salesforce|salesforce.wd12/External_Career_Site
+Salesforce (new grads)|salesforce.wd12/Futureforce_NewGradRoles
+State Street|statestreet.wd1/Global
+Stryker|stryker.wd1/StrykerCareers
+Unum|unum.wd1/External
+Visa|visa.wd5/Visa
+Visa (early careers)|visa.wd5/Visa_Early_Careers
+Workday|workday.wd5/Workday
+Zendesk|zendesk.wd1/zendesk"""
+packs["Big employers on Workday"] = ["workday:" + l.split('|')[1] for l in WORKDAY.split('\n')]
+workday_names = {l.split('|')[1]: l.split('|')[0] for l in WORKDAY.split('\n')}
+
 def check(key):
     ats, tok = key.split(':', 1)
+    if ats == 'workday':      # needs a POST, and is read slowly
+        host, site = tok.split('/')
+        try:
+            time.sleep(0.6)
+            r = urllib.request.Request(f"https://{host}.myworkdayjobs.com/wday/cxs/{host.split('.')[0]}/{site}/jobs", headers={**UA, 'Content-Type': 'application/json'},
+                                       data=json.dumps(dict(appliedFacets={}, limit=1, offset=0, searchText='')).encode())
+            return key, json.loads(urllib.request.urlopen(r, timeout=20).read()).get('total', 0), workday_names[tok]
+        except Exception: return key, -1, None
     url = {'greenhouse': f'https://boards-api.greenhouse.io/v1/boards/{tok}/jobs',
            'lever': f'https://api.lever.co/v0/postings/{tok}?mode=json',
            'smartrecruiters': f'https://api.smartrecruiters.com/v1/companies/{tok}/postings?limit=1',

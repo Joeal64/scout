@@ -8,6 +8,7 @@ struct ScanStats: Codable, Equatable {
     var percent = 0
     var phase = "scanning"
     var updated = ""
+    var reviewing: Bool? = nil      // true while an AI is checking the matches
 }
 final class ScanSession {
     static var active: ScanSession?
@@ -22,6 +23,8 @@ final class ScanSession {
         guard let d = FileManager.default.contents(atPath:dir+"/control.json") else { return "" }
         return (try? JSONDecoder().decode([String:String].self,from:d))?["action"] ?? ""
     }
+    /// The user chose to keep the matches without waiting for the AI.
+    var skipping:Bool { stats.reviewing == true && action == "skip" }
     func publish(_ message:String, state:String = "running", event:Bool = true) {
         stats.current = message; stats.state = state
         stats.phase = state == "done" ? "done" : message
@@ -60,6 +63,20 @@ extension AppModel {
         catch { launchError = "Couldn’t update the scan. Check that the run folder is available." }
     }
 }
+extension AppModel {
+    var reviewing:Bool { config.usesWorkspace ? live.isReview : live.stats.reviewing == true }
+    private var skipFile:String { config.workspace + "/runs/\(today())_morning.skip" }
+    /// Your own scanner has to support it too. Scout checks before offering the button.
+    var canSkip:Bool {
+        guard busy, reviewing else { return false }
+        return !config.usesWorkspace || ((try? String(contentsOfFile:config.workspace+"/morning.sh",encoding:.utf8))?.contains("_morning.skip") == true && !FileManager.default.fileExists(atPath:skipFile))
+    }
+    func skipReview() {
+        if !config.usesWorkspace { control("skip") }
+        else if FileManager.default.createFile(atPath:skipFile,contents:nil) { refresh() }
+        else { launchError = "Couldn’t skip the review. Check that the workspace folder is available." }
+    }
+}
 struct LiveScan: View {
     @ObservedObject var model: AppModel
     var body: some View {
@@ -69,6 +86,7 @@ struct LiveScan: View {
             HStack {
                 Text(model.config.usesWorkspace ? model.live.detail : s.current).font(.headline).fixedSize(horizontal:false,vertical:true)
                 Spacer()
+                if model.canSkip { Button("Skip review") { model.skipReview() }.help("Keep the matches now without waiting for the AI") }
                 Button("Scan log") { model.console.open(model,terminal:true) }
                 if !model.config.usesWorkspace {
                     Button(paused ? "Resume" : "Pause") { model.control(paused ? "resume" : "pause") }
@@ -103,7 +121,7 @@ struct ReviewRecovery: View {
         VStack(alignment:.leading,spacing:9) {
             Label(message,systemImage:"exclamationmark.triangle").fixedSize(horizontal:false,vertical:true)
             HStack {
-                Button(message.contains("checking by") ? "Check the rest" : "Retry review") { retry(key) }
+                Button(message.hasPrefix("You skipped") ? "Check them now" : message.contains("checking by") ? "Check the rest" : "Retry review") { retry(key) }
                 if case .some(.some(true)) = usage.login[other] {
                     Button("Try with " + AgentRun.name(other)) { retry(other) }
                 }

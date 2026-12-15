@@ -7,6 +7,7 @@ struct UsageEntry: Codable, Identifiable {
     var id: String { at + purpose }
     var at: String; var agent: String; var purpose: String; var seconds: Double
     var input: Int?; var output: Int?; var cached: Int?; var cost: Double?; var ok: Bool; var note: String?
+    var reset: String? = nil        // when a used-up plan starts again
 }
 
 private final class StreamBuffer: @unchecked Sendable {
@@ -18,29 +19,46 @@ private final class StreamBuffer: @unchecked Sendable {
 
 enum AgentRun {
     static func name(_ key:String) -> String { key == "claude" ? "Claude Code" : "Codex" }
-    static func limit(_ key:String,_ message:String) -> String? {
+    static func limit(_ key:String,_ message:String,now:Date = Date()) -> String? {
         guard message.range(of:#"(?i)usage[ _-]?limit|rate[ _-]?limit|hit your limit|quota|credits?\b|\b429\b|overloaded"#,options:.regularExpression) != nil else { return nil }
-        var result = name(key) + " ran out of usage. Results so far are kept."
-        if let range = message.range(of:#"(?i)(?:resets?|try again)[^\d\n]{0,20}\d{1,2}:\d{2}(?:\s?[ap]m)?(?:\s(?:UTC|GMT))?"#,options:.regularExpression),
-           let time = message[range].firstIndex(where: { $0.isNumber }) {
-            result += " Try again at " + message[time..<range.upperBound] + "."
-        } else { result += " Try again later." }
-        return result
+        let when = resetDate(message, from: now).map { " Try again " + clock($0, now) + "." } ?? " Try again later."
+        return name(key) + " ran out of usage. Results so far are kept." + when
+    }
+    /// Reads "try again at 4:14 PM", "resets 3pm" or "try again at Dec 18th, 2026 12:21 AM".
+    static func resetDate(_ message: String, from now: Date) -> Date? {
+        let pattern = #"(?i)(?:resets?|try again)(?:\s+(?:at|on))?\s+(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+(20\d\d))?,?\s*(?:at\s+)?)?(\d{1,2})(?::(\d{2}))?\s*([ap]m)?(?:\s*(UTC|GMT))?"#
+        let text = message as NSString
+        guard let m = try? NSRegularExpression(pattern: pattern).firstMatch(in: message, range: NSRange(location: 0, length: text.length)) else { return nil }
+        func part(_ i: Int) -> String? { m.range(at: i).location == NSNotFound ? nil : text.substring(with: m.range(at: i)).lowercased() }
+        guard var hour = part(4).flatMap({ Int($0) }), part(5) != nil || part(6) != nil, hour < 24 else { return nil }
+        if let half = part(6) { hour = hour % 12 + (half == "pm" ? 12 : 0) }
+        var cal = Calendar(identifier: .gregorian)
+        if part(7) != nil { cal.timeZone = TimeZone(identifier: "UTC")! }
+        var want = DateComponents(); want.hour = hour; want.minute = part(5).flatMap { Int($0) } ?? 0
+        if let month = part(1) {
+            want.month = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].firstIndex(of: month)! + 1
+            want.day = part(2).flatMap { Int($0) }
+            if let y = part(3).flatMap({ Int($0) }) { want.year = y; return cal.date(from: want) }
+        }
+        return cal.nextDate(after: now, matching: want, matchingPolicy: .nextTime)
+    }
+    /// "at 4:14 PM" today, or "on 18 Dec at 9:00 AM".
+    static func clock(_ d: Date, _ now: Date = Date()) -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "h:mm a"
+        let time = "at " + f.string(from: d)
+        if Calendar.current.isDate(d, inSameDayAs: now) { return time }
+        f.dateFormat = "d MMM"; return "on " + f.string(from: d) + " " + time
     }
     /// Set while an agent is out of usage, e.g. "Out of usage until 4:14 PM". Clears itself once the reset time passes.
     static func limited(_ key: String, _ all: [UsageEntry]? = nil, now: Date = Date()) -> String? {
         guard let last = (all ?? entries()).filter({ $0.agent == key }).max(by: { $0.at < $1.at }), let note = last.note, note.contains("ran out of usage"),
               let hit = ISO8601DateFormatter().date(from: last.at) else { return nil }
-        guard let r = note.range(of: #"\d{1,2}:\d{2}(\s?[APap][Mm])?(?=\.|$)"#, options: .regularExpression) else {
+        guard let reset = last.reset.flatMap({ ISO8601DateFormatter().date(from: $0) }) ?? resetDate(note, from: hit) else {
             return now < hit.addingTimeInterval(5 * 3600) ? "Out of usage. Try again later" : nil
         }
-        let time = String(note[r]), f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = time.range(of: "m", options: .caseInsensitive) == nil ? "H:mm" : time.contains(" ") ? "h:mm a" : "h:mma"
-        guard let t = f.date(from: time.uppercased()) else { return now < hit.addingTimeInterval(5 * 3600) ? "Out of usage. Try again later" : nil }
-        let parts = Calendar.current.dateComponents([.hour, .minute], from: t)
-        guard let reset = Calendar.current.nextDate(after: hit, matching: parts, matchingPolicy: .nextTime) else { return nil }
-        return now < reset ? "Out of usage until \(time)" : nil
+        guard now < reset else { return nil }
+        let when = clock(reset, now)
+        return "Out of usage until " + (when.hasPrefix("at ") ? String(when.dropFirst(3)) : String(when.dropFirst(3)).replacingOccurrences(of: " at ", with: ", "))
     }
     static var log: String { Paths.support + "/ai_usage.jsonl" }
 
@@ -69,7 +87,7 @@ enum AgentRun {
         var cancelled = false
         while p.isRunning {
             let action = session?.action
-            if chat?.cancelled == true || action == "stop" || Date().timeIntervalSince(start) >= timeout {
+            if chat?.cancelled == true || action == "stop" || session?.skipping == true || Date().timeIntervalSince(start) >= timeout {
                 cancelled = true
                 p.terminate()
                 for _ in 0..<20 where p.isRunning { Thread.sleep(forTimeInterval:0.1) }
@@ -114,9 +132,11 @@ enum AgentRun {
             }
             text = reply
         }
-        if cancelled { e.ok = false; e.note = chat?.cancelled == true ? "Chat stopped." : session?.action == "stop" ? "Review stopped." : "Review took too long. Try again." }
+        if cancelled { e.ok = false; e.note = chat?.cancelled == true ? "Chat stopped." : session?.skipping == true ? "Review skipped." : session?.action == "stop" ? "Review stopped." : "Review took too long. Try again." }
         else if !e.ok || text.isEmpty || (chat == nil && !text.contains("{")) {
-            e.note = limit(key,[e.note ?? "",text,stderr.text,raw].joined(separator:"\n")) ?? "Couldn’t complete the request. Check sign-in and try again."
+            let said = [e.note ?? "",text,stderr.text,raw].joined(separator:"\n"), spent = limit(key,said)
+            if spent != nil { e.reset = resetDate(said,from:Date()).map { ISO8601DateFormatter().string(from:$0) } }
+            e.note = spent ?? "Couldn’t complete the request. Check sign-in and try again."
             e.ok = false
         }
         record(e)
@@ -322,7 +342,7 @@ enum AgentPass {
         let batches = queue.isEmpty ? [[]] : stride(from: 0, to: min(queue.count, size * most), by: size).map { Array(queue[$0..<min($0 + size, queue.count)]) }
         for (n, urls) in batches.enumerated() {
             if n > 0 {
-                guard ScanSession.active?.checkpoint() != false else { return result("Review stopped.") }
+                guard ScanSession.active?.checkpoint() != false, ScanSession.active?.skipping != true else { return result("Review stopped.") }
                 ScanSession.active?.publish("Checking roles \(n * size + 1) to \(n * size + urls.count) of \(queue.count) with \(who)")
             }
             let batch = Set(urls)

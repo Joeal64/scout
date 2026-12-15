@@ -6,7 +6,7 @@ Checked on 14 December 2026. "Tested" means I called the source from a script an
 
 | Source | How | Tested | Good for grads? |
 |---|---|---|---|
-| Company boards on Greenhouse, Lever, Ashby, SmartRecruiters and Workable (221 companies in the lists) | Official public job APIs | Yes. 10,983 postings in 68 s from the first 196 companies, all result links live | Yes. This is where most big tech, AI and trading firms post their grad roles |
+| Company boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Workday (260 companies in the lists) | Official public job APIs | Yes. 10,983 postings in 68 s from the first 196 companies, all result links live | Yes. This is where most big tech, AI and trading firms post their grad roles |
 | Simplify's new-grad list on GitHub | Public JSON file, updated daily by hand | Yes. 3,052 active roles, 117 matched Ireland and the UK | Best single source for grad tech roles. It has no licence file, so it's opt-in and credited |
 | Arbeitnow | Public API | Yes | A few, mostly Germany |
 | Remotive, RemoteOK, Himalayas, Jobicy, Working Nomads | Public APIs | Yes. 437 listings, only 3 entry-level and none in software | Hardly ever. They're experienced remote roles |
@@ -24,7 +24,7 @@ So the tools that work well mostly read employers' own systems directly. That's 
 ## What to add next, in order
 
 1. **SmartRecruiters and Workable company boards.** Done on 15 December 2026. This added Bosch, Version 1, Wise, Experian, Sopra Steria and others.
-2. **Workday boards.** Many big Irish employers use Workday. It has a public JSON endpoint per company, but it needs a company-specific URL, so it fits the company lists rather than a toggle.
+2. **Workday boards.** Done on 15 December 2026, as its own list because it's slower. Scout searches each site a few times and stops if Workday refuses. It found graduate roles at Stryker in Cork, Analog Devices in Limerick and LSEG.
 3. **Adzuna as an optional source**, where users paste in their own free key. It's the only aggregator found with a proper free API that covers Ireland.
 4. **Simplify's internship list** for students. It's the same format as the new-grad list.
 

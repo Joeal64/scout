@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.9] - 2026-12-15
+
+- New Setup page, with a short video and steps for each part: opening Scout, connecting Claude Code or Codex, adding the browser extension and running your first scan. It's on the website too.
+- Skip review. If you don't want to wait for the AI, click it and you get your matches straight away. You can have them checked later.
+- Workday job boards, with a new list of 39 big employers like Salesforce, Stryker, Analog Devices, Citi and LSEG. It's off by default because it adds about 10 minutes.
+- If an AI is out of usage for days, Scout shows the date it's back.
+
 ## [0.3.8] - 2026-12-15
 
 - The AI can now check every match. It used to look at the first 25 only, and trying again sent the same 25. It now checks up to 100 in one go and carries on from there when you choose Check the rest.

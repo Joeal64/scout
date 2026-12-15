@@ -16,13 +16,17 @@ enum ScanEngine {
 
     // MARK: networking
 
-    static func getJSON(_ urlString: String, tries: Int = 3) throws -> Any {
+    static func getJSON(_ urlString: String, tries: Int = 3, post: [String: Any]? = nil) throws -> Any {
         guard let url = URL(string: urlString) else { throw NSError(domain: "Scout", code: 1, userInfo: [NSLocalizedDescriptionKey: "bad URL"]) }
         var lastError: Error = NSError(domain: "Scout", code: 2, userInfo: [NSLocalizedDescriptionKey: "no response"])
         for attempt in 0..<tries {
             if ScanSession.active?.checkpoint() == false { throw CancellationError() }
             var req = URLRequest(url: url, timeoutInterval: 25)
             req.setValue(userAgent, forHTTPHeaderField: "User-Agent"); req.setValue("application/json", forHTTPHeaderField: "Accept")
+            if let post {
+                req.httpMethod = "POST"; req.httpBody = try JSONSerialization.data(withJSONObject: post)
+                req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            }
             let sem = DispatchSemaphore(value: 0)
             var data: Data?; var resp: HTTPURLResponse?; var err: Error?
             URLSession.shared.dataTask(with: req) { d, r, e in data = d; resp = r as? HTTPURLResponse; err = e; sem.signal() }.resume()
@@ -140,6 +144,66 @@ enum ScanEngine {
         }
     }
 
+    static var workdayBlocks = 0
+
+    /// Workday career sites, read through the same public feed their own page uses. The board id is "tenant.wd1/Site".
+    /// Goes gently: a few searches per company, no retries, and it skips the rest after three refusals.
+    static func workday(_ board: String, _ name: String, _ c: Config) throws -> [Posting] {
+        func fail(_ m: String) -> NSError { NSError(domain: "Scout", code: 4, userInfo: [NSLocalizedDescriptionKey: m]) }
+        let parts = board.split(separator: "/", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0].range(of: #"^[A-Za-z0-9_-]+\.wd\d+$"#, options: .regularExpression) != nil,
+              parts[1].range(of: #"^[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil else { throw fail("the board id should look like company.wd1/Careers") }
+        guard workdayBlocks < 3 else { throw fail("skipped, because Workday is limiting requests right now") }
+        // "Visa (early careers)" and "Visa" are the same employer, so the same role isn't listed twice.
+        let name = name.replacingOccurrences(of: #" \(.*\)$"#, with: "", options: .regularExpression)
+        let host = "https://\(parts[0]).myworkdayjobs.com", api = "\(host)/wday/cxs/\(parts[0].split(separator: ".")[0])/\(parts[1])"
+        func call(_ path: String, _ body: [String: Any]?) throws -> [String: Any] {
+            do {
+                let d = try getJSON(api + path, tries: 1, post: body) as? [String: Any]
+                Thread.sleep(forTimeInterval: 0.4); workdayBlocks = 0
+                return d ?? [:]
+            } catch { if [403, 429].contains((error as NSError).code) { workdayBlocks += 1 }; throw error }
+        }
+        var rows: [[String: Any]] = [], seen = Set<String>()
+        @discardableResult func page(_ text: String, _ offset: Int) throws -> Int {
+            let d = try call("/jobs", ["appliedFacets": [String: String](), "limit": 20, "offset": offset, "searchText": text])
+            rows += (d["jobPostings"] as? [[String: Any]] ?? []).filter { seen.insert($0["externalPath"] as? String ?? "").inserted }
+            return d["total"] as? Int ?? 0
+        }
+        let total = try page("", 0)
+        do {
+            if total <= 100 { for o in stride(from: 20, to: total, by: 20) { try page("", o) } }
+            else { for w in (c.title_include.isEmpty ? c.field_keywords : c.title_include).prefix(4) { if try page(w, 0) > 20 { try page(w, 20) } } }
+        } catch { if rows.isEmpty { throw error } }
+        var anywhere = c; anywhere.locations = []; anywhere.exclude_locations = []
+        var details = 0, stopped = false
+        return rows.compactMap { j in
+            guard let path = j["externalPath"] as? String, !path.isEmpty else { return nil }
+            var p = Posting(provider: "Workday", provider_url: "\(host)/\(parts[1])", company: name, title: j["title"] as? String ?? "",
+                            location: j["locationsText"] as? String ?? "", url: "\(host)/\(parts[1])\(path)", posted: workdayDate(j["postedOn"] as? String),
+                            remote: (j["remoteType"] as? String ?? "").localizedCaseInsensitiveContains("remote"), description: "")
+            // The list says things like "2 Locations", so read the posting itself when the title fits.
+            if !stopped, details < 15, check(p, anywhere).0 {
+                details += 1
+                do {
+                    let info = try call(path, nil)["jobPostingInfo"] as? [String: Any]
+                    let country = (info?["country"] as? [String: Any])?["descriptor"] as? String
+                    let all = [info?["location"] as? String] + (info?["additionalLocations"] as? [String] ?? []).map { Optional($0) } + [country]
+                    let places = all.compactMap { $0 }.filter { !$0.isEmpty }
+                    if !places.isEmpty { p.location = places.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: "; ") }
+                    p.description = plain(plain(info?["jobDescription"] as? String))
+                } catch { stopped = true }
+            }
+            return p
+        }
+    }
+    /// "Posted Today", "Posted 4 Days Ago" or "Posted 30+ Days Ago" as a date. 30+ counts as older than a month.
+    static func workdayDate(_ text: String?, now: Date = Date()) -> String? {
+        guard let t = text?.lowercased() else { return nil }
+        let days = t.contains("today") ? 0 : t.contains("yesterday") ? 1 : t.contains("30+") ? 31 : t.range(of: #"\d+"#, options: .regularExpression).flatMap { Int(t[$0]) }
+        return days.map { ISO8601DateFormatter.dayOnly.string(from: now.addingTimeInterval(Double(-$0) * 86400)) }
+    }
+
     static func company(_ c: Company, _ prefs: Config = Config()) throws -> [Posting] {
         let name = c.name.isEmpty ? c.board : c.name
         switch c.ats {
@@ -205,6 +269,7 @@ enum ScanEngine {
                 }
                 return p
             }
+        case "workday": return try workday(c.board, name, prefs)
         case "workable":
             let d = try getJSON("https://apply.workable.com/api/v1/widget/accounts/\(c.board)?details=true") as? [String: Any]
             return (d?["jobs"] as? [[String: Any]] ?? []).map { j in
@@ -305,7 +370,7 @@ enum ScanEngine {
         (p.company + "|" + p.title).lowercased().replacingOccurrences(of: "[^a-z0-9|]", with: "", options: .regularExpression)
     }
     /// Prefer the employer's own board over job aggregators.
-    static func rank(_ p: Posting) -> Int { ["Greenhouse", "Lever", "Ashby", "SmartRecruiters", "Workable"].contains(p.provider) ? 0 : p.provider == "LinkedIn" ? 2 : 1 }
+    static func rank(_ p: Posting) -> Int { ["Greenhouse", "Lever", "Ashby", "SmartRecruiters", "Workable", "Workday"].contains(p.provider) ? 0 : p.provider == "LinkedIn" ? 2 : 1 }
 
     // MARK: matching
 
@@ -461,6 +526,7 @@ enum ScanEngine {
         let count = (summary["roles"] as? [[String:Any]])?.count ?? 0
         if session.checkpoint(), c.ai.mode != "none", !c.usesWorkspace {
             session.stats.matches_so_far = count
+            session.stats.reviewing = true
             session.publish("Checking \(count) roles with " + (ModelClient.names[c.ai.mode] ?? AgentRun.name(c.ai.mode)))
             if ModelClient.names[c.ai.mode] != nil {
                 let cache = run+"/review-text.json"
@@ -469,6 +535,13 @@ enum ScanEngine {
                 write(texts,cache)
                 summary = ModelClient(ai:c.ai).review(summary,c,texts)
             } else { summary = AgentPass.apply(summary,c) }
+            if session.skipping {
+                let left = (summary["roles"] as? [[String:Any]] ?? []).filter { $0["unchecked"] as? Bool == true }.count
+                summary["agentProblem"] = left == 0 ? nil : "You skipped the AI check for \(left) role\(left == 1 ? "" : "s")."
+                summary["failedAgent"] = left == 0 ? nil : c.ai.mode
+                if left > 0 { summary["headline"] = "\(count) matching role\(count == 1 ? "" : "s"). AI check skipped." }
+            }
+            session.stats.reviewing = nil
             if session.checkpoint() { session.publish("Review finished") }
         }
         if session.stopped {

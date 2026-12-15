@@ -50,13 +50,13 @@ Scout never applies for a job or sends a message. You always do that part.
 
 | Source | What it covers | Default |
 |---|---|---|
-| Company job boards | 221 companies in lists you tick, like big tech, AI, fintech, trading, Ireland and large European employers. You can add your own too | on, 3 lists |
+| Company job boards | 260 companies in lists you tick, like big tech, AI, fintech, trading, Ireland and large European employers. You can add your own too | on, 3 lists |
 | [Arbeitnow](https://www.arbeitnow.com) | Jobs across Europe | on |
 | [Simplify's new-grad list](https://github.com/SimplifyJobs/New-Grad-Positions) | Graduate tech roles worldwide, updated by hand | off |
 | [Remotive](https://remotive.com), RemoteOK, Himalayas, Jobicy, Working Nomads | Remote jobs, mostly for experienced people | off |
 | LinkedIn | Its public job pages, with no login | off |
 
-Company boards are read from Greenhouse, Lever, Ashby, SmartRecruiters and Workable. These are the systems companies use to post jobs, and they have public feeds for this.
+Company boards are read from Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Workday. These are the systems companies use to post jobs, and they have public feeds for this.
 
 LinkedIn is off because it's slow, it often blocks repeated requests, and its terms don't allow automated access. Scout explains this before you turn it on.
 
@@ -74,6 +74,8 @@ The filters can't catch everything though, like a "graduate" role that really wa
 
 Scout only uses the one you pick. If it's signed out or runs out of usage, your matches are kept and you can try again later. AI can get things wrong, so check the posting before you apply.
 
+You don't have to wait for the AI either. Click **Skip review** and you get the matches straight away.
+
 You can also press ⌘J to ask it a question while a scan is running. Your questions can't change the scan.
 
 ## Install
@@ -84,11 +86,13 @@ You can also press ⌘J to ask it a question while a scan is running. Your quest
 
 Your Mac shows a warning because Scout isn't notarised by Apple, which needs a paid developer account. The code is all here, so you can read it or [build it yourself](CONTRIBUTING.md#build-from-source).
 
+The [setup page](https://usescout.pages.dev/setup) has a short video for each step.
+
 You need macOS 14 or later, on Apple silicon or Intel. Scout updates itself after that.
 
 ## Browser extension
 
-The extension fills in your name, email and other details on Greenhouse, Lever and Ashby forms. It works in Chrome and Edge, but it isn't in their stores yet, so you load it yourself. **Application Kit** in Scout shows the steps.
+The extension fills in your name, email and other details on Greenhouse, Lever and Ashby forms. It works in Chrome and Edge, but it isn't in their stores yet, so you load it yourself. **Setup** in Scout shows the steps.
 
 It shows you what it will fill first, only uses empty boxes, and never submits the form. It skips dropdowns, screening questions and file uploads.
 

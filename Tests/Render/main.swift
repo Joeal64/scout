@@ -38,7 +38,7 @@ for dark in [false,true] {
         model.live.phase = phase
         try render(ScanControl(model:model),"button-" + phase,220,68,dark)
     }
-    for page in ["today","applications","assessments","report","history","kit","settings","feedback","about"] {
+    for page in ["today","applications","assessments","report","history","kit","settings","feedback","about","setup"] {
         model.page = page
         try render(DashboardView(m:model),page,860,640,dark)
     }

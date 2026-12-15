@@ -127,10 +127,26 @@ precondition(chat.log.last?.contains("1991/3124") == true)
 let hit = ISO8601DateFormatter().string(from:Calendar.current.date(bySettingHour:15,minute:0,second:0,of:Date())!)
 let hitDate = ISO8601DateFormatter().date(from:hit)!
 func spent(_ note:String?) -> [UsageEntry] { [UsageEntry(at:hit,agent:"codex",purpose:"Run the scan",seconds:1,ok:false,note:note)] }
-let codexLimit = AgentRun.limit("codex","You’ve hit your usage limit. Try again at 4:14 PM.")
+let codexLimit = AgentRun.limit("codex","You’ve hit your usage limit. Try again at 4:14 PM.",now:hitDate)
 precondition(AgentRun.limited("codex",spent(codexLimit),now:hitDate.addingTimeInterval(600)) == "Out of usage until 4:14 PM")
 precondition(AgentRun.limited("codex",spent(codexLimit),now:hitDate.addingTimeInterval(5000)) == nil)
 precondition(AgentRun.limited("claude",spent(codexLimit),now:hitDate) == nil)
 precondition(AgentRun.limited("codex",spent(AgentRun.limit("codex","quota")),now:hitDate.addingTimeInterval(600)) != nil)
 precondition(AgentRun.limited("codex",spent(nil),now:hitDate) == nil)
 print("Usage limit shows and clears at its reset time")
+
+let dated = AgentRun.resetDate("try again at Dec 18th, 2026 12:21 AM.",from:hitDate)!
+let dc = Calendar.current.dateComponents([.year,.month,.day,.hour,.minute],from:dated)
+precondition(dc.year == 2026 && dc.month == 12 && dc.day == 18 && dc.hour == 0 && dc.minute == 21)
+precondition(AgentRun.resetDate("Your limit resets 3pm (Europe/Dublin)",from:hitDate) != nil)
+precondition(AgentRun.resetDate("Try again later. 429",from:hitDate) == nil && AgentRun.resetDate("try again in 5 minutes",from:hitDate) == nil)
+let far = hitDate.addingTimeInterval(3*86400)
+var weekly = spent(AgentRun.limit("codex","usage limit"))[0]
+weekly.reset = ISO8601DateFormatter().string(from:far)
+precondition(AgentRun.limited("codex",[weekly],now:hitDate.addingTimeInterval(86400))!.contains(", "))
+precondition(AgentRun.limited("codex",[weekly],now:far.addingTimeInterval(60)) == nil)
+precondition(AgentRun.limit("codex","usage limit, try again at Dec 18th, 2099 12:21 AM")!.hasSuffix("Try again on 18 Dec at 12:21 AM."))
+let when = ISO8601DateFormatter().date(from:"2026-12-15T12:00:00Z")!
+precondition(ScanEngine.workdayDate("Posted Today",now:when) == "2026-12-15" && ScanEngine.workdayDate("Posted 4 Days Ago",now:when) == "2026-12-11" && ScanEngine.workdayDate("Posted 30+ Days Ago",now:when) == "2026-11-14" && ScanEngine.workdayDate(nil) == nil)
+precondition((try? ScanEngine.workday("bad id","X",Config())) == nil)
+print("Reset dates and Workday parsing passed")
