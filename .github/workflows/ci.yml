@@ -2,8 +2,28 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request:
+# A newer push replaces the one that's still waiting.
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
 jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    outputs: { app: "${{ steps.changed.outputs.app }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: No personal data or home folder paths in the repo
+        run: |
+          # Scout's own feedback address is public. Any other Gmail address isn't allowed.
+          ! git grep -InE '/Users/|[A-Za-z0-9._%+-]+@gmail\.com' -- . ':!.github/workflows/ci.yml' | grep -vE '^[^:]+:[0-9]+:[^@]*scoutmacfeedback@gmail\.com[^@]*$'
+      - name: Did the app change?
+        id: changed
+        env: { BEFORE: "${{ github.event.before || github.event.pull_request.base.sha }}" }
+        run: |
+          # Macs are scarce on GitHub, so only ask for one when there's something to build.
+          if ! git cat-file -e "$BEFORE" 2>/dev/null || git diff --name-only "$BEFORE" HEAD | grep -qE '^(App|Engine|Extension|Tests|Scripts/build\.sh|\.github)'; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; fi
   build:
+    needs: privacy
+    if: needs.privacy.outputs.app == 'true'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,5 +38,3 @@ jobs:
           mkdir -p /tmp/dr && echo '{"sources":{"arbeitnow":false,"remotive":false,"companies":[],"packs":[],"generic_platforms_only":true,"gradireland":false,"linkedin":false,"linkedin_location":"Ireland","linkedin_days":2}}' > /tmp/dr/config.json
           build/Scout.app/Contents/MacOS/Scout --scan --data /tmp/dr --date 2026-01-01
           test -f /tmp/dr/runs/2026-01-01/SUMMARY.json
-      - name: No personal data or absolute home paths in the repo
-        run: "! grep -rIl --exclude-dir=.git --exclude-dir=build --exclude=ci.yml --exclude=feedback.json -e '/Users/' -e '@gmail.com' ."
