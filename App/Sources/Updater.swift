@@ -114,6 +114,8 @@ final class Updater: ObservableObject {
         rm -rf "$old"
         if mv "\(target)" "$old" && mv "\(newApp)" "\(target)"; then rm -rf "$old"; else rm -rf "\(target)"; mv "$old" "\(target)"; fi
         xattr -dr com.apple.quarantine "\(target)" 2>/dev/null
+        touch "\(target)"
+        /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "\(target)" 2>/dev/null
         open "\(target)"
         rm -rf "\(work)"
         """
@@ -157,11 +159,11 @@ struct UpdateView: View {
                 default: EmptyView()
                 }
                 HStack {
-                    Button("What's new on the website") { NSWorkspace.shared.open(Updater.site) }.buttonStyle(.link)
+                    Button("What's new on the website") { NSWorkspace.shared.open(Updater.site) }.buttonStyle(InkLink())
                     Spacer()
                     if u.info != nil {
                         Button("Later", action: close).keyboardShortcut(.cancelAction)
-                        Button("Install and Relaunch") { u.install() }.keyboardShortcut(.defaultAction).buttonStyle(.borderedProminent)
+                        Button("Install and Relaunch") { u.install() }.keyboardShortcut(.defaultAction).buttonStyle(InkButton())
                             .disabled(u.state == .downloading || u.state == .installing)
                     } else {
                         Button("OK", action: close).keyboardShortcut(.defaultAction)

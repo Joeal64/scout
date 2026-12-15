@@ -137,7 +137,7 @@ struct BriefEditor: View {
                 Spacer()
                 if draft.proposal != nil {
                     Button("Edit description") { draft.proposal = nil; draft.area = ""; draft.level = ""; draft.role = "" }
-                    Button("Fill search fields") { model.c = proposed; dismiss() }.buttonStyle(.borderedProminent)
+                    Button("Fill search fields") { model.c = proposed; dismiss() }.buttonStyle(InkButton())
                 }
             }
         }.padding(22).frame(width: 520, height: 525)

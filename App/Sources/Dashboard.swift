@@ -102,10 +102,10 @@ struct SidebarButton: View {
     var body: some View {
         let on = m.page == id
         Button { m.page = id; m.selectedRun = nil } label: {
-            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(on ? Color.accentColor : teal).frame(width: 19); Text(title).fontWeight(on ? .semibold : .regular); Spacer() }
+            HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(on ? ink : ink).frame(width: 19); Text(title).fontWeight(on ? .semibold : .regular); Spacer() }
                 .padding(.horizontal, 10).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(on ? Color.accentColor.opacity(0.13) : hover.on ? Color.primary.opacity(0.06) : Color.clear)
+                .background(on ? ink.opacity(0.13) : hover.on ? Color.primary.opacity(0.06) : Color.clear)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
                 .contentShape(RoundedRectangle(cornerRadius: 6))   // the whole row is clickable, not only the text
         }.buttonStyle(.plain).onHover { hover.on = $0 }
@@ -119,10 +119,6 @@ struct DashboardView: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 30, height: 30)
-                    Text("Scout").font(.system(size: 15, weight: .bold))
-                }.padding(.horizontal,8).padding(.bottom,16)
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
                 SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
@@ -151,7 +147,7 @@ struct DashboardView: View {
                     Button { Updater.shared.present?() } label: {
                         Label("Update to \(u)", systemImage: "arrow.down.circle.fill").font(.system(size: 12, weight: .semibold))
                             .frame(maxWidth: .infinity)
-                    }.buttonStyle(.borderedProminent).tint(Color(red: 0.91, green: 0.47, blue: 0.26)).controlSize(.large)
+                    }.buttonStyle(InkButton()).controlSize(.large)
                     .help("A new version of Scout is ready. Click to see what's new and install it.")
                 }
             }
@@ -186,6 +182,8 @@ struct TodayPage: View {
         let s = RunStore.summary(for:today(),m.config)
         let warnings = Array(Set(m.errors + (s?.errors ?? []))).sorted()
         let matches = s?.roles ?? []
+        // A failed AI check isn't a missing job board.
+        let onlyReview = !warnings.isEmpty && warnings.allSatisfy { $0.hasPrefix("Codex ") || $0.hasPrefix("Claude Code ") }
         let closing = tracker.tasks(m.config).filter { !$0.isAssessment && !tracker.data.completed.contains($0.id) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
         VStack(spacing:0) {
             HStack(spacing:14) {
@@ -211,7 +209,7 @@ struct TodayPage: View {
                             Image(systemName:warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                                 .font(.title2).foregroundStyle(warnings.isEmpty ? Color.green : Color.orange)
                             VStack(alignment:.leading,spacing:6) {
-                                Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : s.agentProblem?.hasPrefix("You skipped") == true ? "Matches saved" : "Matches saved without a full review") : "Some sources were unavailable").font(.headline)
+                                Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : s.agentProblem?.hasPrefix("You skipped") == true ? "Matches saved" : "Matches saved without a full review") : (onlyReview ? "Scan complete. The AI check didn’t finish" : "Some sources were unavailable")).font(.headline)
                                 Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
                                 if !warnings.isEmpty {
                                     WideDisclosure("What happened?") { ProblemList(lines:warnings).padding(.top,6) }
@@ -223,7 +221,7 @@ struct TodayPage: View {
                     else if m.live.isDone { Text("Summary unavailable. Check History for the latest saved run.") }
                     else {
                         Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
-                        Button("Review search preferences") { m.page = "settings" }.buttonStyle(.link)
+                        Button("Review search preferences") { m.page = "settings" }.buttonStyle(InkLink())
                     }
                     if !closing.isEmpty {
                         VStack(alignment:.leading,spacing:12) {
@@ -239,10 +237,6 @@ struct TodayPage: View {
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
                     }
                     if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
-                    if let s, !m.busy {
-                        Text("Built from today's full report\(s.lead.map { " by \($0)" } ?? ""). The report is kept as the detailed backup.")
-                            .font(.caption).foregroundStyle(.tertiary)
-                    }
                     if matches.isEmpty && s != nil && !m.busy {
                         HStack {
                             Button("Adjust search filters") { m.page = "settings" }
@@ -266,10 +260,10 @@ struct HistoryPage: View {
                         VStack(alignment: .leading, spacing: 3) {
                             HStack { Text(r.date).font(.system(size: 12, weight: .semibold)); Spacer()
                                 if r.errors > 0 { Image(systemName: "exclamationmark.triangle.fill").foregroundColor(.orange) } }
-                            HStack(spacing: 6) { Pill(text: "\(r.roles) roles", color: teal); Pill(text: "\(r.deadlines) deadlines", color: violet) }
+                            HStack(spacing: 6) { Pill(text: "\(r.roles) roles", color: ink); Pill(text: "\(r.deadlines) deadlines", color: violet) }
                         }.padding(.vertical, 3).frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
                     }.buttonStyle(.plain)
-                    .listRowBackground(m.selectedRun == r.date ? Color.accentColor.opacity(0.13) : Color.clear)
+                    .listRowBackground(m.selectedRun == r.date ? ink.opacity(0.13) : Color.clear)
                 }.frame(width: 220)
                 Divider()
                 if let d = m.selectedRun, let s = RunStore.summary(for: d, m.config) {
@@ -301,7 +295,7 @@ struct AboutPage: View {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 96, height: 96)
             Text("Scout").font(.system(size: 24, weight: .bold))
             Text("Fresh job openings every morning, right in your menu bar.").foregroundColor(.secondary)
-            Text("Version \(version) · preview, not notarized").font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
+            Text("Version \(version)").font(.system(size: 11, design: .monospaced)).foregroundColor(.secondary)
             HStack {
                 Button("Check for updates") { Updates.check(m: m, manual: true) }
                 Button("Website") { openURL("https://usescout.pages.dev/") }

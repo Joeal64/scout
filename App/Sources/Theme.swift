@@ -1,12 +1,30 @@
 import SwiftUI
 import AppKit
 
-// One slate blue accent, adjusted for each system appearance.
-let teal = Color(nsColor: NSColor(name: nil) { appearance in
-    appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        ? NSColor(srgbRed: 0.60, green: 0.77, blue: 0.90, alpha: 1)
-        : NSColor(srgbRed: 0.17, green: 0.34, blue: 0.48, alpha: 1)
-})
+// Black on white, or white on black, like the icon. Red and orange are kept for warnings.
+let ink = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? .white : NSColor(white: 0.07, alpha: 1) })
+let paper = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? NSColor(white: 0.07, alpha: 1) : .white })
+
+/// Makes the system's own controls (switches, pickers, text focus) grey inside Scout instead of blue.
+func useMonochromeControls() { UserDefaults.standard.set(-1, forKey: "AppleAccentColor") }
+
+/// The main button on a screen.
+struct InkButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var size
+    func makeBody(configuration: Configuration) -> some View {
+        let big = size == .large, small = size == .small
+        configuration.label.fontWeight(.medium).foregroundStyle(paper)
+            .padding(.horizontal, big ? 14 : small ? 8 : 11).padding(.vertical, big ? 6 : small ? 2 : 4)
+            .background(ink.opacity(!enabled ? 0.35 : configuration.isPressed ? 0.75 : 1), in: RoundedRectangle(cornerRadius: big ? 8 : 6))
+            .contentShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+struct InkLink: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.foregroundStyle(ink.opacity(configuration.isPressed ? 0.5 : 0.85)).underline(true, color: ink.opacity(0.3)).contentShape(Rectangle())
+    }
+}
 let violet = Color.secondary
 
 func drawBar(in rect: NSRect, fraction: CGFloat, text: String, fontSize: CGFloat, done: Bool, failed: Bool, dark: Bool) {
@@ -20,7 +38,7 @@ func drawBar(in rect: NSRect, fraction: CGFloat, text: String, fontSize: CGFloat
         track.addClip()
         let fillRect = NSRect(x: rect.minX, y: rect.minY, width: rect.width * f, height: rect.height)
         let fill = NSBezierPath(roundedRect: fillRect, xRadius: radius, yRadius: radius)
-        (failed ? NSColor.systemRed : NSColor(srgbRed: 0.20, green: 0.36, blue: 0.49, alpha: 1)).setFill()
+        (failed ? NSColor.systemRed : NSColor(white: 0.35, alpha: 1)).setFill()
         fill.fill()
         NSGraphicsContext.restoreGraphicsState()
     }
@@ -51,7 +69,7 @@ struct BarView: View {
     let fraction: Double; let label: String; var done = false; var failed = false
     var body: some View {
         HStack {
-            ProgressView(value: min(1, max(0, fraction))).tint(failed ? Color.red : teal)
+            ProgressView(value: min(1, max(0, fraction))).tint(failed ? Color.red : ink)
             Text(label).font(.callout).monospacedDigit().fixedSize()
         }
     }

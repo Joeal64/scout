@@ -165,7 +165,7 @@ struct RoleDetailView: View {
 
     @ViewBuilder var applyTab: some View {
         if let u = m.role.url, !u.isEmpty {
-            Button("Open the application ↗") { openURL(u) }.buttonStyle(.borderedProminent).controlSize(.large)
+            Button("Open the application ↗") { openURL(u) }.buttonStyle(InkButton()).controlSize(.large)
         }
         RoleActions(r: m.role)
         if let n = m.role.note, !n.isEmpty { Text(n).foregroundStyle(.secondary) }
@@ -182,7 +182,7 @@ struct RoleDetailView: View {
                 if let k = c.careers, !k.isEmpty { Button("Careers page ↗") { openURL(k) } }
             }
             if let src = c.sources, !src.isEmpty {
-                WideDisclosure("Sources (\(src.count))") { ForEach(src, id: \.self) { s in Button(s) { openURL(s) }.buttonStyle(.link).font(.caption) } }
+                WideDisclosure("Sources (\(src.count))") { ForEach(src, id: \.self) { s in Button(s) { openURL(s) }.buttonStyle(InkLink()).font(.caption) } }
             }
             researchButton("Research again", busy: m.busy == "company", main: false) { m.researchCompany($0) }
         } else {
@@ -206,7 +206,7 @@ struct RoleDetailView: View {
                                 if r.confidence == "unconfirmed" { Pill(text: "unconfirmed", color: .orange) }
                             }
                             if let t = r.title, !t.isEmpty { Text(t).foregroundStyle(.secondary) }
-                            if let s = r.source, !s.isEmpty { Button("Where this came from ↗") { openURL(s) }.buttonStyle(.link).font(.caption) }
+                            if let s = r.source, !s.isEmpty { Button("Where this came from ↗") { openURL(s) }.buttonStyle(InkLink()).font(.caption) }
                         }
                         Spacer()
                         if let p = r.profile_url, !p.isEmpty { Button("Open profile ↗") { openURL(p) } }
@@ -245,7 +245,7 @@ struct RoleDetailView: View {
         HStack {
             ForEach(options, id: \.self) { k in
                 let label = chosen == nil ? "\(title) with \(AgentRun.name(k))" : title
-                if main && k == options.first { Button(label) { run(k, action) }.buttonStyle(.borderedProminent) } else { Button(label) { run(k, action) } }
+                if main && k == options.first { Button(label) { run(k, action) }.buttonStyle(InkButton()) } else { Button(label) { run(k, action) } }
             }.disabled(!m.busy.isEmpty)
             if busy { ProgressView().controlSize(.small); Text("Researching… this can take a minute or two.").font(.caption).foregroundStyle(.secondary) }
         }

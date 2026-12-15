@@ -140,7 +140,6 @@ struct ConsoleView:View {
                     }.background(Color(white:0.11),in:RoundedRectangle(cornerRadius:8))
                         .onChange(of:chat.log.last) { reader.scrollTo("end",anchor:.bottom) }
                 }
-                Text("What the scanner is printing.").foregroundStyle(.secondary)
                 Button("Ask about this scan") {
                     chat.input = "What does this scan status mean?"
                     chat.includeProgress = true
@@ -152,7 +151,7 @@ struct ConsoleView:View {
                         VStack(alignment:.leading,spacing:16) {
                             if chat.messages.isEmpty {
                                 Text("Ask a question").font(.title2.bold())
-                                Text("You can ask anything while a scan is running, and follow up as much as you like. Replies can’t change the scan. Your CV and the scan log aren’t shared unless you paste them in.").foregroundStyle(.secondary)
+                                Text("You can ask during a scan. It won’t change anything.").foregroundStyle(.secondary)
                                 Button("Explain the current status") { chat.input = "What does this scan status mean?"; chat.includeProgress = true }
                                     .disabled(!chat.input.isEmpty)
                             }
@@ -177,7 +176,7 @@ struct ConsoleView:View {
                             .textFieldStyle(.roundedBorder).onSubmit { chat.send() }
                         if chat.busy { Button("Stop answer") { chat.stop() }.disabled(chat.stopping) }
                         else {
-                            Button("Ask") { chat.send() }.buttonStyle(.borderedProminent).keyboardShortcut(.return,modifiers:.command)
+                            Button("Ask") { chat.send() }.buttonStyle(InkButton()).keyboardShortcut(.return,modifiers:.command)
                                 .disabled(AgentConsole.question(chat.input) == nil)
                         }
                     }

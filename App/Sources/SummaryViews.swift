@@ -16,7 +16,7 @@ struct RoleCard: View {
                 if r.unchecked == true { Label("Not checked by AI",systemImage:"exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
                 if let why = r.why, !why.isEmpty {
-                    Label(why.joined(separator: " · "), systemImage: "checkmark.seal").font(.callout).foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
+                    Label(why.joined(separator: " · "), systemImage: "checkmark.seal").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(r.flags ?? [], id: \.self) { f in
                     Label(f, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
@@ -37,7 +37,7 @@ struct RoleCard: View {
         if let link = r.url, !link.isEmpty {
             HStack {
                 Button("Company & recruiter") { RoleDetailWindow.open(r) }.help("About the company, a recruiter to contact and project ideas")
-                Button("Apply ↗") { openURL(link) }.buttonStyle(.borderedProminent).help("Open the job posting to apply")
+                Button("Apply ↗") { openURL(link) }.buttonStyle(InkButton()).help("Open the job posting to apply")
             }
         }
     }
@@ -98,12 +98,12 @@ struct SummaryHeader: View {
             Color(nsColor: .windowBackgroundColor)
             HStack(spacing: 12) {
                 Image(systemName: ok ? "checkmark.circle" : "exclamationmark.triangle")
-                    .font(.title2).foregroundColor(ok ? teal : .orange)
+                    .font(.title2).foregroundColor(ok ? ink : .orange)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("Scout · \(s.date ?? today())").font(.system(size: 16, weight: .bold)).foregroundColor(.primary)
                     Text(s.headline ?? "Scan finished").font(.system(size: 12)).foregroundColor(.secondary)
                     HStack(spacing: 6) {
-                        if let l = s.lead, !l.isEmpty { Pill(text: "lead: \(l)", color: teal) }
+                        if let l = s.lead, !l.isEmpty { Pill(text: "lead: \(l)", color: ink) }
                         if let r = s.reviewer, !r.isEmpty { Pill(text: "review: \(r)", color: violet) }
                     }
                 }
@@ -191,7 +191,7 @@ struct RuledOutSection: View {
                                 if let r = e.reason, !r.isEmpty { Text(r).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
                             }
                             Spacer()
-                            if let u = e.url, !u.isEmpty { Button("View ↗") { openURL(u) }.buttonStyle(.link) }
+                            if let u = e.url, !u.isEmpty { Button("View ↗") { openURL(u) }.buttonStyle(InkLink()) }
                         }
                         .padding(.vertical, 8).overlay(alignment: .bottom) { Divider() }
                     }

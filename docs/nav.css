@@ -1,0 +1,31 @@
+/* The same menu on every page. */
+.site { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(10,10,10,0.78); border-bottom: 1px solid rgba(255,255,255,0.10); font: 15px/1.4 Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+.site > div { max-width: 1120px; margin: 0 auto; padding: 0 22px; min-height: 62px; display: flex; align-items: center; gap: 24px; }
+.site a { color: #a6a6a6; text-decoration: none; white-space: nowrap; }
+.site a:hover, .site a[aria-current] { color: #fff; }
+.site .home { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: #fff; }
+.site .home img { width: 30px; height: 30px; display: block; }
+.site .tabs { display: flex; gap: 22px; margin-left: auto; }
+.site .get { background: #fff; color: #0a0a0a; font-weight: 600; font-size: 14px; border-radius: 10px; padding: 8px 14px; }
+.site .get:hover { background: #dcdcdc; color: #0a0a0a; }
+@media (max-width: 760px) {
+  .site > div { flex-wrap: wrap; gap: 0 16px; padding: 10px 18px; }
+  .site .get { margin-left: auto; }
+  .site .tabs { order: 3; width: 100%; margin: 8px 0 0; gap: 18px; overflow-x: auto; padding-bottom: 2px; }
+}
+.site-foot { border-top: 1px solid rgba(255,255,255,0.10); background: none; color: #a6a6a6; font: 14px/1.5 Inter, -apple-system, BlinkMacSystemFont, sans-serif; padding: 28px 0 48px; margin: 0; text-align: left; }
+.site-foot > div { max-width: 1120px; margin: 0 auto; padding: 0 22px; display: flex; flex-wrap: wrap; gap: 14px 28px; justify-content: space-between; }
+.site-foot nav { all: unset; display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.site-foot a { color: #a6a6a6; text-decoration: none; } .site-foot a:hover, .site-foot a[aria-current] { color: #fff; }
+
+/* Help, Privacy and Permissions */
+.guide { margin: 0; background: #0a0a0a; color: #f5f5f5; font: 17px/1.65 Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+.guide main { max-width: 760px; margin: 0 auto; padding: 56px 22px 80px; }
+.guide h1 { font-size: 44px; letter-spacing: -0.03em; line-height: 1.1; margin: 0 0 20px; }
+.guide h2 { font-size: 24px; letter-spacing: -0.01em; margin: 44px 0 10px; }
+.guide p, .guide li, .guide td { color: #c9c9c9; } .guide b { color: #f5f5f5; } .guide main a { color: #fff; }
+.guide li { margin: 7px 0; }
+.guide code { font: 14px ui-monospace, Menlo, monospace; background: rgba(255,255,255,0.09); border-radius: 5px; padding: 2px 5px; overflow-wrap: anywhere; }
+.guide pre { background: #171717; border-radius: 10px; padding: 14px; overflow-x: auto; } .guide pre code { background: none; padding: 0; }
+.guide .table { overflow-x: auto; } .guide table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+.guide th, .guide td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid rgba(255,255,255,0.10); }

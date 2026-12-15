@@ -213,7 +213,7 @@ struct AIPage: View {
                     HStack {
                         Text(s.status).font(.caption).foregroundStyle(s.status.hasPrefix("Saved") ? .green : .red)
                         Spacer()
-                        Button("Save") { if s.save() { m.refresh() } }.buttonStyle(.borderedProminent)
+                        Button("Save") { if s.save() { m.refresh() } }.buttonStyle(InkButton())
                     }
                 } header: { Text("Who runs the scan") }
                 Section {

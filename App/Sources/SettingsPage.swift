@@ -31,7 +31,7 @@ struct ListField: View {
                 .onChange(of:draft.titles) { _,value in items = BriefDraft.terms(value) }
             let rows = stride(from: 0, to: items.count, by: 4).map { Array(items[$0..<min($0 + 4, items.count)]) }
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(rows.indices, id: \.self) { i in HStack(spacing: 4) { ForEach(rows[i], id: \.self) { Pill(text: $0, color: i % 2 == 0 ? teal : violet) } } }
+                ForEach(rows.indices, id: \.self) { i in HStack(spacing: 4) { ForEach(rows[i], id: \.self) { Pill(text: $0, color: i % 2 == 0 ? ink : violet) } } }
             }
         }
     }
@@ -52,7 +52,7 @@ struct CompaniesEditor: View {
                     Button { companies.remove(at: i) } label: { Image(systemName: "minus.circle.fill").foregroundColor(.red) }.buttonStyle(.plain)
                 }
             }
-            Button { companies.append(Company()) } label: { Label("Add company", systemImage: "plus.circle.fill") }.buttonStyle(.plain).foregroundColor(teal)
+            Button { companies.append(Company()) } label: { Label("Add company", systemImage: "plus.circle.fill") }.buttonStyle(.plain).foregroundColor(ink)
             Text("Use the name from the careers link, like boards.greenhouse.io/**stripe**. For Workday, use the start and end of the link, like **stryker.wd1/StrykerCareers**.").font(.system(size: 10)).foregroundColor(.secondary)
         }
     }
@@ -241,7 +241,7 @@ struct SourcesPicker: View {
             PackPicker(selected: $c.sources.packs)
             Divider()
             Text("Web search by your AI").font(.system(size: 12, weight: .semibold))
-            Explain("Sites like Indeed and IrishJobs don't let apps read them, so your AI searches them instead. It's slower, uses your plan and can miss roles.")
+            Explain("Your AI searches these sites for you. It's slower and uses your plan.")
             ForEach(Self.webSites, id: \.0) { site in
                 Toggle(site.1, isOn: Binding(get: { c.sources.agent_sites.contains(site.0) },
                                              set: { on in if on { c.sources.agent_sites.append(site.0) } else { c.sources.agent_sites.removeAll { $0 == site.0 } } }))

@@ -5,6 +5,7 @@ let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID(
 try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
 defer { try? FileManager.default.removeItem(at:folder) }
 setenv("SCOUT_DATA",folder.path,1)
+useMonochromeControls()
 let app = NSApplication.shared
 app.applicationIconImage = NSImage(contentsOfFile:"App/Resources/AppIcon.icns")
 let model = AppModel()

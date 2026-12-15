@@ -85,7 +85,7 @@ struct CVStudio:View {
                 }
                 Button("Done") { studio.presented = false }.keyboardShortcut(.cancelAction)
             }
-            Text("Ranked on this Mac. Drafts stay in memory until you clear or replace your CV, or quit Scout.").font(.callout).foregroundStyle(.secondary)
+            Text("Export your drafts before you quit Scout. They aren’t saved.").font(.callout).foregroundStyle(.secondary)
             Divider()
             if studio.ranking {
                 Spacer()
@@ -104,7 +104,7 @@ struct CVStudio:View {
                 HStack(alignment:.top,spacing:14) {
                     VStack(alignment:.leading,spacing:8) {
                         Text("Top \(studio.results.count) of \(studio.count)").font(.headline)
-                        Text("Term overlap, not hiring odds. Title terms count triple.").font(.caption).foregroundStyle(.secondary)
+                        Text("How much your CV matches the role’s wording").font(.caption).foregroundStyle(.secondary)
                         ScrollView {
                             VStack(spacing:4) {
                                 ForEach(studio.results) { fit in
@@ -113,7 +113,7 @@ struct CVStudio:View {
                                             HStack { Text(fit.role.company ?? "Company").lineLimit(1); Spacer(); Text("\(fit.score)/100").monospacedDigit().bold() }
                                             Text(fit.role.title ?? "Role").font(.caption).lineLimit(2)
                                         }.padding(9).frame(maxWidth:.infinity,alignment:.leading)
-                                        .background(fit.id == studio.selected ? Color.accentColor.opacity(0.16) : .clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
+                                        .background(fit.id == studio.selected ? ink.opacity(0.16) : .clear,in:RoundedRectangle(cornerRadius:6)).contentShape(Rectangle())
                                     }.buttonStyle(.plain)
                                 }
                             }
@@ -135,14 +135,14 @@ struct CVStudio:View {
                 Text("Not found in CV · " + fit.missing.joined(separator:", ")).font(.caption).lineLimit(2).help(fit.missing.joined(separator:", "))
             }
             if fit.role.jobTerms == nil { Text("Scored from the title and any match notes available.").font(.caption).foregroundStyle(.orange) }
-            Text("Review the target line, bullet order and imported formatting before export.").font(.caption)
+            Text("Check it before you export.").font(.caption)
             TextEditor(text:Binding(get:{ studio.drafts[fit.id] ?? "" },set:{studio.drafts[fit.id] = $0; studio.message = ""}))
                 .font(.body).padding(5).background(Color(nsColor:.textBackgroundColor)).border(Color.secondary.opacity(0.3)).accessibilityLabel("Editable CV draft")
             HStack {
                 Button("Job posting ↗") { openURL(fit.role.url) }
                 Spacer()
                 Button("LaTeX…") { studio.export(fit,tex:true) }
-                Button("Export PDF…") { studio.export(fit,tex:false) }.buttonStyle(.borderedProminent)
+                Button("Export PDF…") { studio.export(fit,tex:false) }.buttonStyle(InkButton())
             }
             if !studio.message.isEmpty { Text(studio.message).font(.caption) }
             Divider()

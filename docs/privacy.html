@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- Made from PRIVACY.md by Scripts/build_site.py. Edit that file instead. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Scout</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body class="guide">
+<nav class="site"><div>
+  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>
+  <div class="tabs"><a href="./">Home</a><a href="setup.html">Install</a><a href="./#features">Features</a><a href="updates.html">What's new</a><a href="./#faq">FAQ</a><a href="help.html">Help</a></div>
+  <a class="get" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
+</div></nav>
+<main>
+<h1>Privacy</h1>
+<p>Scout has no account, no analytics and no tracking. The developer receives nothing from your Mac.</p>
+<h2>What stays on your Mac</h2>
+<p>Your settings, the roles it finds, your deadlines and the run history are saved in <code>~/Library/Application Support/Scout</code>. Delete that folder to remove everything.</p>
+<h2>Who Scout talks to</h2>
+<div class="table"><table><tr><th>Destination</th><th>When</th><th>What is sent</th></tr><tr><td>Company job boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Workday (from your company lists)</td><td>every scan</td><td>an ordinary web request with the <code>Scout</code> User-Agent. No personal data.</td></tr><tr><td>Arbeitnow, Remotive, RemoteOK, Himalayas, Jobicy, Working Nomads</td><td>only the boards you turn on</td><td>the same. No personal data.</td></tr><tr><td>raw.githubusercontent.com (Simplify new-grad list)</td><td>only if you turn it on</td><td>the same. No personal data.</td></tr><tr><td>LinkedIn's public job search</td><td>only if you turn it on</td><td>your search keywords and locations, with no sign-in. Scout waits between pages. LinkedIn may still limit or block these requests.</td></tr><tr><td>api.github.com and github.com</td><td>once a day to check for updates, to download one you accept, and as a quick "are we online" check</td><td>an ordinary web request. No personal data.</td></tr><tr><td>usescout.pages.dev</td><td>when you open Feedback, to find the contact address</td><td>an ordinary web request. No message content.</td></tr><tr><td>Claude Code or Codex, <b>only if one runs the scan or the checks</b></td><td>to check today's roles, search the sites you list under "Web search by your AI", and fill in Company &amp; recruiter</td><td>runs your own installed tool, signed in with your own account. It gets your search preferences, today's roles and the sites to search, under that provider's terms.</td></tr><tr><td>Ollama or LM Studio, <b>only if you choose a local model</b></td><td>to check today's roles</td><td>runs on your Mac at 127.0.0.1. Nothing leaves your Mac.</td></tr><tr><td>A hosted model you set up (for example Kimi, Qwen, DeepSeek or Mistral), <b>only if you choose it</b></td><td>to check today's roles</td><td>your goal, locations, experience limit, ruled-out rules and up to 1,800 characters of each posting, sent over HTTPS to the address you entered with your API key. This costs money on your account and that provider's terms apply.</td></tr></table></div>
+<p>Scout never signs in to job sites, never applies and never messages anyone for you. Sites like Indeed and IrishJobs block apps, so Scout doesn't read them directly. If you list them, your AI agent searches them on the web instead.</p>
+<h2>Keys and stored data</h2>
+<ul><li>Hosted model API keys are saved in the macOS Keychain, tied to the HTTPS address you entered. They are never written to <code>config.json</code> or the logs. Scout refuses addresses that aren't HTTPS or that contain a username, password, query or fragment, and it doesn't follow redirects, so a key isn't sent to another server.</li><li>AI agents run with limited permissions. Claude Code can only search and fetch web pages, and Codex runs in a read-only sandbox. Neither keeps a session, and neither can edit your files or run commands.</li><li><code>ai_usage.jsonl</code> records when each AI call ran, how long it took, the token count, whether it worked and a short note when it failed. It doesn't store prompts or replies. Error output is read only to spot usage limits and is not saved.</li></ul>
+<h2>Optional AI search setup</h2>
+<p>Choosing Send to Claude Code or Send to Codex sends the description and any CV text in the preview to your selected provider through its installed tool. This is separate from scan review. Your provider’s terms and account usage apply. Scout previews the proposed filters and asks for missing details locally. Cancel discards the suggestion in Scout. It cannot undo a request already sent.</p>
+<p>Scout extracts CV text locally from PDF, DOCX or TXT. Review and remove personal information before sending. Scout does not save the original file or CV text in its search settings. Review the generated summary and selected keywords before saving, as they become part of your profile and may be used for later reviews.</p>
+<h2>Workspace mode</h2>
+<p>If you point Scout at your own scanner folder, that scanner decides what it reads and sends. Scout only reads its progress and results and writes your settings to <code>scan_prefs.json</code> in that folder.</p>
+<h2>CV drafts and side questions</h2>
+<p><b>Tailor CV</b> compares your CV with role terms locally. CV text and editable drafts stay in Scout’s memory until cleared, replaced or the app quits. Files you export are saved in the folder you choose. Clicking a referral link opens Google with the company and school or job function, without your CV.</p>
+<p><b>Ask agent</b> sends your question and recent conversation to the selected provider. You can turn off the progress summary before asking. Earlier messages may contain previous summaries. The full log and CV are not attached. Scout keeps the conversation in memory and clears it when you switch providers, clear it or quit. Your provider’s own retention and usage policies apply. The session cannot control the scanner.</p>
+<h2>Application Kit and extension preview</h2>
+<p>Application Kit extracts contact information locally, independently of optional AI setup. The editable fields stay in memory until cleared or Scout quits. Copying uses the system clipboard, which other apps, clipboard managers and synced devices may read. Scout tries to clear its unchanged clipboard entry after two minutes.</p>
+<p>The extension requests activeTab and scripting when invoked. It keeps pasted data in the popup for that session. Preview checks field labels on supported sites without sending profile values to the page. Filling shares selected values with the site, which may process them immediately, even before submission. The extension has no background service or persistent profile storage.</p>
+<h2>Applications, assessments and feedback</h2>
+<p>Scout keeps application stages, hidden roles, recruiter drafts, reminders and assessment links locally in marks.json. Assessment links can contain private invitation tokens. Do not share that file. A Gmail shortcut opens the URL you provide or searches Gmail using the company and task name. Scout does not request inbox access.</p>
+<p>Opening Feedback checks the project website for an email address. No message content is included in that request. When an address is available you can review a message in your email client. GitHub issues are public and separate from email. Never include a CV, private invitation link or account credentials in a public issue.</p>
+</main>
+<footer class="site-foot"><div>
+  <span>Scout · made in Dublin by Joeal Joseph</span>
+  <nav aria-label="All pages"><a href="./">Home</a><a href="setup.html">Install</a><a href="updates.html">What's new</a><a href="help.html">Help</a><a href="privacy.html" aria-current="page">Privacy</a><a href="permissions.html">Permissions</a><a href="https://github.com/Joeal64/scout">GitHub</a></nav>
+</div></footer>
+</body>
+</html>

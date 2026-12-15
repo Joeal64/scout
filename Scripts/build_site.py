@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Puts the same menu and footer on every page of the website, and turns the guides in docs/*.md into pages.
+Run it after changing the menu, the footer or one of those guides:  python3 Scripts/build_site.py"""
+import html, re
+from pathlib import Path
+
+docs = Path(__file__).resolve().parent.parent / 'docs'
+RELEASE = 'https://github.com/Joeal64/scout/releases/latest'
+MENU = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('./#features', 'Features', ''), ('updates.html', "What's new", 'updates'),
+        ('./#faq', 'FAQ', ''), ('help.html', 'Help', 'help')]
+FOOTER = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('updates.html', "What's new", 'updates'), ('help.html', 'Help', 'help'),
+          ('privacy.html', 'Privacy', 'privacy'), ('permissions.html', 'Permissions', 'permissions'), ('https://github.com/Joeal64/scout', 'GitHub', '')]
+GUIDES = {'privacy': 'PRIVACY.md', 'permissions': 'PERMISSIONS.md', 'help': 'TROUBLESHOOTING.md'}
+LINKS = {'PRIVACY.md': 'privacy.html', 'PERMISSIONS.md': 'permissions.html', 'TROUBLESHOOTING.md': 'help.html'}
+
+def links(items, page):
+    return ''.join(f'<a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if k == page else ""}>{t}</a>' for h, t, k in items)
+def menu(page):
+    return (f'<nav class="site"><div>\n  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>\n  <div class="tabs">{links(MENU, page)}</div>\n'
+            f'  <a class="get" href="{RELEASE}">Download</a>\n</div></nav>')
+def footer(page):
+    return f'<footer class="site-foot"><div>\n  <span>Scout · made in Dublin by Joeal Joseph</span>\n  <nav aria-label="All pages">{links(FOOTER, page)}</nav>\n</div></footer>'
+
+def inline(t):
+    t = html.escape(t, quote=False)
+    t = re.sub(r'`([^`]+)`', r'<code>\1</code>', t)
+    t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
+    def link(m):
+        u = m[2]
+        if not u.startswith(('http', '#')): u = LINKS.get(u.split('/')[-1], 'https://github.com/Joeal64/scout/blob/main/docs/' + u)
+        return f'<a href="{u}">{m[1]}</a>'
+    return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, t)
+
+def markdown(text):
+    """Only what the guides use: headings, paragraphs, lists, tables and code blocks."""
+    out, lines, i = [], text.split('\n'), 0
+    while i < len(lines):
+        l = lines[i]
+        if not l.strip(): i += 1; continue
+        if l.startswith('```'):
+            j = i + 1
+            while j < len(lines) and not lines[j].startswith('```'): j += 1
+            out.append('<pre><code>' + html.escape('\n'.join(lines[i + 1:j])) + '</code></pre>'); i = j + 1; continue
+        m = re.match(r'(#{1,4}) (.*)', l)
+        if m: n = len(m[1]); out.append(f'<h{n}>{inline(m[2])}</h{n}>'); i += 1; continue
+        if l.startswith('|'):
+            rows = []
+            while i < len(lines) and lines[i].startswith('|'): rows.append([c.strip() for c in lines[i].strip().strip('|').split('|')]); i += 1
+            rows = [r for r in rows if not all(re.fullmatch(r':?-+:?', c) for c in r)]
+            out.append('<div class="table"><table><tr>' + ''.join(f'<th>{inline(c)}</th>' for c in rows[0]) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{inline(c)}</td>' for c in r) + '</tr>' for r in rows[1:]) + '</table></div>'); continue
+        kind = 'ul' if re.match(r'[-*] ', l) else 'ol' if re.match(r'\d+\. ', l) else None
+        if kind:
+            items = []
+            while i < len(lines) and lines[i].strip():
+                m = re.match(r'(?:[-*]|\d+\.) (.*)', lines[i])
+                if m: items.append(m[1])
+                else: items[-1] += ' ' + lines[i].strip()
+                i += 1
+            out.append(f'<{kind}>' + ''.join(f'<li>{inline(x)}</li>' for x in items) + f'</{kind}>'); continue
+        para = []
+        while i < len(lines) and lines[i].strip() and not re.match(r'#|\||```|[-*] |\d+\. ', lines[i]): para.append(lines[i].strip()); i += 1
+        if not para: para = [l]; i += 1
+        out.append('<p>' + inline(' '.join(para)) + '</p>')
+    return '\n'.join(out)
+
+for name, source in GUIDES.items():
+    text = (docs / source).read_text()
+    title = re.search(r'^# (.*)', text, re.M)[1]
+    (docs / f'{name}.html').write_text(f'''<!doctype html>
+<!-- Made from {source} by Scripts/build_site.py. Edit that file instead. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(title)} · Scout</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="nav.css">
+</head>
+<body class="guide">
+{menu(name)}
+<main>
+{markdown(text)}
+</main>
+{footer(name)}
+</body>
+</html>
+''')
+for name in ['index', 'setup', 'updates']:
+    f = docs / f'{name}.html'; s = f.read_text()
+    s = re.sub(r'<nav class="site">.*?</nav>', lambda m: menu(name), s, count=1, flags=re.S)
+    s = re.sub(r'<footer.*?</footer>\n?', '', s, flags=re.S)
+    s = s.replace('</body>', footer(name) + '\n</body>', 1)
+    for a, b in LINKS.items(): s = s.replace('https://github.com/Joeal64/scout/blob/main/docs/' + a, b)
+    f.write_text(s)
+print('site pages updated')

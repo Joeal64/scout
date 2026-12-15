@@ -65,7 +65,7 @@ struct FeedbackPage: View {
                         Button("Check again") { draft.refresh() }.disabled(draft.checking)
                         Button("Public issues ↗") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
                     } else {
-                        Button("Open email draft") { draft.compose() }.buttonStyle(.borderedProminent).disabled(draft.draftURL == nil)
+                        Button("Open email draft") { draft.compose() }.buttonStyle(InkButton()).disabled(draft.draftURL == nil)
                     }
                 }
                 Text(draft.status).font(.callout).foregroundStyle(.secondary)

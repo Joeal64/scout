@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e1620; --bg2: #13202d; --card: #172634; --line: rgba(245,242,235,0.09);
-    --text: #f5f2eb; --muted: #a9b4bf; --orange: #e87942; --amber: #f2b27a; --green: #5fd38a;
+    --bg: #0a0a0a; --bg2: #141414; --card: #171717; --line: rgba(255,255,255,0.10);
+    --text: #f5f5f5; --muted: #a6a6a6; --orange: #ffffff; --amber: #d4d4d4; --green: #5fd38a;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -21,7 +21,7 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
 
   /* nav */
-  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(14,22,32,0.72); border-bottom: 1px solid var(--line); }
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(10,10,10,0.78); border-bottom: 1px solid var(--line); }
   nav .wrap { display: flex; align-items: center; gap: 26px; height: 62px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
   .brand img { width: 30px; height: 30px; }
@@ -29,19 +29,19 @@
   .links a:hover { color: var(--text); }
   .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-radius: 12px; padding: 12px 20px; font-size: 15px; transition: transform .15s ease, background .15s ease; }
   .btn:hover { transform: translateY(-1px); }
-  .btn.primary { background: var(--orange); color: #14100c; }
-  .btn.primary:hover { background: #f0874f; }
+  .btn.primary { background: var(--orange); color: #0a0a0a; }
+  .btn.primary:hover { background: #dcdcdc; }
   .btn.ghost { border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
   nav .btn { padding: 8px 14px; font-size: 14px; }
 
   /* hero */
-  .hero { text-align: center; padding: 96px 0 40px; background: radial-gradient(900px 420px at 50% -80px, rgba(232,121,66,0.20), transparent 70%); }
+  .hero { text-align: center; padding: 96px 0 40px; background: radial-gradient(900px 420px at 50% -80px, rgba(255,255,255,0.09), transparent 70%); }
   .hero img.icon { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.45)); }
   h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 18px; font-weight: 800; }
   .lede { font-size: clamp(18px, 2.3vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
   .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
-  .film { margin: 56px auto 0; max-width: 1000px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.55); background: #0b121a; }
+  .film { margin: 56px auto 0; max-width: 1000px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.55); background: #0a0a0a; }
 
   /* strip */
   .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 70px 0 0; }
@@ -59,7 +59,7 @@
   .text p { color: var(--muted); margin: 0 0 14px; }
   .ticks { list-style: none; padding: 0; margin: 18px 0 0; }
   .ticks li { padding-left: 28px; position: relative; margin: 10px 0; color: var(--text); }
-  .ticks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(232,121,66,0.18); box-shadow: inset 0 0 0 5px var(--orange); }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.18); box-shadow: inset 0 0 0 5px var(--orange); }
   .shot { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,0.5); }
 
   /* packs */
@@ -72,15 +72,15 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
   .card h3 { margin: 6px 0 6px; font-size: 19px; }
   .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(232,121,66,0.16); color: var(--orange); font-weight: 700; font-size: 15px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.16); color: var(--orange); font-weight: 700; font-size: 15px; }
 
   .why { max-width: 720px; margin: 0 auto; text-align: left; }
   .why p { color: var(--muted); font-size: 18px; }
-  .note { border-left: 3px solid var(--amber); background: rgba(242,178,122,0.07); padding: 14px 18px; border-radius: 10px; color: var(--text); font-size: 15.5px; margin-top: 20px; }
+  .note { border-left: 3px solid var(--amber); background: rgba(255,255,255,0.07); padding: 14px 18px; border-radius: 10px; color: var(--text); font-size: 15.5px; margin-top: 20px; }
   details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 10px 0; }
   summary { cursor: pointer; font-weight: 600; }
   details p { color: var(--muted); margin: 10px 0 0; }
-  .final { text-align: center; padding: 120px 0 90px; background: radial-gradient(700px 300px at 50% 100%, rgba(232,121,66,0.16), transparent 70%); }
+  .final { text-align: center; padding: 120px 0 90px; background: radial-gradient(700px 300px at 50% 100%, rgba(255,255,255,0.16), transparent 70%); }
   footer { border-top: 1px solid var(--line); padding: 28px 0 50px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between; }
   center-h { display:block; text-align:center; }
@@ -98,7 +98,7 @@
   .step > div, .step > video { min-width: 0; }
   .step h2 { font-size: clamp(28px, 3.6vw, 38px); }
   .step ol { padding-left: 22px; margin: 0; } .step li { margin: 12px 0; }
-  .step li a { color: var(--orange); }
+  .step li a { text-decoration: underline; }
   .cmd { display: flex; gap: 10px; align-items: center; margin-top: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
   .cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 13.5px ui-monospace, Menlo, monospace; }
   .cmd button { font: 600 13px Inter, sans-serif; color: var(--text); background: rgba(255,255,255,0.10); border: 0; border-radius: 7px; padding: 6px 11px; cursor: pointer; }
@@ -106,20 +106,21 @@
   .intro { padding: 70px 0 0; } .intro h1 { font-size: clamp(38px, 6vw, 60px); }
   @media (max-width: 860px) { .step { grid-template-columns: 1fr; gap: 24px; } }
 </style>
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
-<nav><div class="wrap">
-  <a class="brand" href="./"><img src="assets/icon.png" alt="">Scout</a>
-  <div class="links"><a href="#open">Open it</a><a href="#agent">AI</a><a href="#extension">Extension</a><a href="#scan">First scan</a></div>
-  <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
+<nav class="site"><div>
+  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>
+  <div class="tabs"><a href="./">Home</a><a href="setup.html" aria-current="page">Install</a><a href="./#features">Features</a><a href="updates.html">What's new</a><a href="./#faq">FAQ</a><a href="help.html">Help</a></div>
+  <a class="get" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
 </div></nav>
 <main class="wrap">
-  <div class="intro"><h1>Set up Scout</h1><p class="lede" style="margin-left:0">Only the first and last steps are needed. The videos have no sound.</p></div>
+  <div class="intro"><h1>Set up Scout</h1><p class="lede" style="margin-left:0">Steps 2 and 3 are optional.</p></div>
   <section class="step" id="open">
     <div class="text">
       <div class="eyebrow">Step 1</div>
       <h2>Open Scout</h2>
-      <p>Your Mac blocks Scout the first time because it isn't notarised. That needs a paid Apple developer account, $99 a year. You only do this once.</p>
+      <p>Your Mac asks you to allow Scout the first time.</p>
       <ol><li><a href="https://github.com/Joeal64/scout/releases/latest">Download Scout</a>, open the file and drag it into Applications.</li><li>Open Scout and click Done on the warning.</li><li>Go to System Settings → Privacy &amp; Security, scroll down and click Open Anyway.</li></ol>
     </div>
     <video class="shot" src="assets/setup/open.mp4" autoplay muted loop playsinline title="Click to pause or play" preload="metadata" aria-label="Opening Scout for the first time"></video>
@@ -128,7 +129,7 @@
     <div class="text">
       <div class="eyebrow">Step 2 · optional</div>
       <h2>Connect an AI</h2>
-      <p>Skip this if you don't have Claude or ChatGPT. Scout works without it. With one, it reads each role and drops the ones that don't fit. You need a paid Claude plan, or a ChatGPT plan that includes Codex.</p>
+      <p>It checks each role and drops the ones that don't fit. You need a paid Claude plan, or a ChatGPT plan that includes Codex.</p>
       <ol><li>Open Terminal. You can find it with Spotlight (⌘ and Space).</li><li>For Claude Code, paste this and press Return:<span class="cmd"><code>curl -fsSL https://claude.ai/install.sh | bash</code><button type="button">Copy</button></span></li><li>For Codex, use this one instead:<span class="cmd"><code>curl -fsSL https://chatgpt.com/codex/install.sh | sh</code><button type="button">Copy</button></span></li><li>When you can type again, go back to Scout, open Setup and click Sign in. Your browser opens, and you sign in there.</li><li>Go back to Scout. It should say Ready.</li></ol>
     </div>
     <video class="shot" src="assets/setup/agent.mp4" autoplay muted loop playsinline title="Click to pause or play" preload="metadata" aria-label="Installing Claude Code and signing in"></video>
@@ -137,8 +138,8 @@
     <div class="text">
       <div class="eyebrow">Step 3 · optional</div>
       <h2>Add the browser extension</h2>
-      <p>It fills in your contact details on Greenhouse, Lever and Ashby forms, and never submits anything. It isn't in the Chrome or Edge store yet, so you add it yourself.</p>
-      <ol><li>In Scout, open Setup and click Show extension folder.</li><li>Click Open Chrome extensions, or Edge if you use that.</li><li>Turn on Developer mode. Browsers need it for extensions that aren't from their store.</li><li>Click Load unpacked and choose the ScoutExtension folder.</li><li>Click the puzzle icon in the toolbar and pin Scout.</li></ol>
+      <p>It fills in your contact details on application forms. You submit them yourself.</p>
+      <ol><li>In Scout, open Setup and click Show extension folder.</li><li>Click Open Chrome extensions, or Edge if you use that.</li><li>Turn on Developer mode.</li><li>Click Load unpacked and choose the ScoutExtension folder.</li><li>Click the puzzle icon in the toolbar and pin Scout.</li></ol>
     </div>
     <video class="shot" src="assets/setup/extension.mp4" autoplay muted loop playsinline title="Click to pause or play" preload="metadata" aria-label="Adding the extension to Chrome"></video>
   </section>
@@ -146,12 +147,12 @@
     <div class="text">
       <div class="eyebrow">Step 4</div>
       <h2>Run your first scan</h2>
-      <p>This takes a minute or two. After that, Scout runs once a day by itself.</p>
+      <p>This takes a minute or two. After that, Scout runs once a day.</p>
       <ol><li>In Settings, choose the level, the kind of job and where you want to work.</li><li>Go to Today and click Run Scan.</li><li>Look through the new roles, and check Ruled out in case it got one wrong.</li></ol>
     </div>
     <video class="shot" src="assets/setup/scan.mp4" autoplay muted loop playsinline title="Click to pause or play" preload="metadata" aria-label="Running a first scan"></video>
   </section>
-  <p style="color:var(--muted); padding: 80px 0 90px">Stuck? Have a look at <a href="https://github.com/Joeal64/scout/blob/main/docs/TROUBLESHOOTING.md" style="color:var(--orange)">troubleshooting</a> or <a href="https://github.com/Joeal64/scout/issues/new/choose" style="color:var(--orange)">open an issue</a>.</p>
+  <p style="color:var(--muted); padding: 80px 0 90px">Stuck? Have a look at <a href="help.html" style="text-decoration:underline">troubleshooting</a> or <a href="https://github.com/Joeal64/scout/issues/new/choose" style="text-decoration:underline">open an issue</a>.</p>
 </main>
 <script>
 document.querySelectorAll('.cmd button').forEach(b => b.onclick = async () => {
@@ -161,5 +162,9 @@ document.querySelectorAll('.cmd button').forEach(b => b.onclick = async () => {
 document.querySelectorAll('video').forEach(v => v.onclick = () => v.paused ? v.play() : v.pause());
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('video').forEach(v => { v.autoplay = false; v.pause(); v.controls = true; });
 </script>
+<footer class="site-foot"><div>
+  <span>Scout · made in Dublin by Joeal Joseph</span>
+  <nav aria-label="All pages"><a href="./">Home</a><a href="setup.html" aria-current="page">Install</a><a href="updates.html">What's new</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a><a href="permissions.html">Permissions</a><a href="https://github.com/Joeal64/scout">GitHub</a></nav>
+</div></footer>
 </body>
 </html>

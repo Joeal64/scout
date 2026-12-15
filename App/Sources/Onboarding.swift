@@ -22,7 +22,7 @@ struct OnboardingView: View {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                     Text(["Welcome to Scout", "AI setup (optional)", "Browser extension (optional)", "What are you looking for?", "Where?", "You're set"][m.step])
                         .font(.system(size: 20, weight: .bold)).foregroundColor(.primary)
-                    HStack(spacing: 6) { ForEach(0..<6) { i in Capsule().fill(i <= m.step ? teal : Color.secondary.opacity(0.25)).frame(width: 26, height: 4) } }
+                    HStack(spacing: 6) { ForEach(0..<6) { i in Capsule().fill(i <= m.step ? ink : Color.secondary.opacity(0.25)).frame(width: 26, height: 4) } }
                 }
             }.frame(height: 118)
             VStack(alignment: .leading, spacing: 14) {

@@ -14,8 +14,8 @@ let sampleDeadlines: [(String, String, Int)] = [("Example Co", "Online coding as
 let sampleRuled: [(String, String, String)] = [("Senior Platform Engineer", "Example Ltd · Dublin", "Asks for 5+ years of experience"),
                                                ("Graduate Developer", "Example GmbH · Munich", "Not in your locations")]
 
-let navy = Color(red: 0.09, green: 0.14, blue: 0.20), navy2 = Color(red: 0.13, green: 0.21, blue: 0.29)
-let orange = Color(red: 0.91, green: 0.47, blue: 0.26), ivory = Color(red: 0.96, green: 0.95, blue: 0.92)
+let navy = Color(white: 0.04), navy2 = Color(white: 0.13)
+let orange = Color(white: 0.72), ivory = Color(white: 0.96)      // "orange" is the soft highlight, now grey to match the icon
 let winBG = Color(red: 0.12, green: 0.12, blue: 0.13), sideBG = Color(red: 0.15, green: 0.15, blue: 0.16)
 let line = Color.white.opacity(0.08), sub = Color.white.opacity(0.55)
 
@@ -45,8 +45,7 @@ struct SidebarMock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             TrafficLights().padding(.bottom, 18)
-            HStack(spacing: 9) { AppIcon(size: 26); Text("Scout").font(.system(size: 16, weight: .bold)) }.padding(.bottom, 14)
-            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("Ask agent", "terminal"), ("History", "clock.arrow.circlepath"), ("AI", "sparkles")], id: \.0) { n, i in
+            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("Ask agent", "terminal"), ("History", "clock.arrow.circlepath"), ("Setup", "checklist"), ("AI", "sparkles")], id: \.0) { n, i in
                 HStack(spacing: 9) { Image(systemName: i).frame(width: 18); Text(n).font(.system(size: 13.5)) ; Spacer() }
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(n == selected ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 7))
@@ -62,7 +61,7 @@ struct Bar: View {
         GeometryReader { g in
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.white.opacity(0.10))
-                Capsule().fill(done ? AnyShapeStyle(Color.green.opacity(0.85)) : AnyShapeStyle(LinearGradient(colors: [orange, Color(red: 0.95, green: 0.70, blue: 0.48)], startPoint: .leading, endPoint: .trailing)))
+                Capsule().fill(done ? AnyShapeStyle(Color.green.opacity(0.85)) : AnyShapeStyle(LinearGradient(colors: [Color(white: 0.55), Color(white: 0.9)], startPoint: .leading, endPoint: .trailing)))
                     .frame(width: max(g.size.height, g.size.width * fraction))
                 Text(label).font(.system(size: 12, weight: .bold, design: .rounded)).foregroundColor(.white).frame(maxWidth: .infinity)
             }
@@ -82,7 +81,7 @@ struct RoleRow: View {
             Spacer()
             HStack(spacing: 8) {
                 Text("Company & recruiter").font(.system(size: 12.5)).padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
-                Text("Apply ↗").font(.system(size: 12.5, weight: .semibold)).foregroundColor(.white).padding(.horizontal, 12).padding(.vertical, 5).background(Color.accentColor, in: RoundedRectangle(cornerRadius: 6))
+                Text("Apply ↗").font(.system(size: 12.5, weight: .semibold)).foregroundColor(navy).padding(.horizontal, 12).padding(.vertical, 5).background(ivory, in: RoundedRectangle(cornerRadius: 6))
             }
         }.padding(.vertical, 12).overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 1) }
     }
@@ -95,7 +94,7 @@ struct DeadlineMock: View {
             Text("\(days)d").font(.system(size: 12, weight: .heavy)).foregroundColor(c).frame(width: 58, height: 28).background(c.opacity(0.16), in: RoundedRectangle(cornerRadius: 5))
             VStack(alignment: .leading, spacing: 2) { Text(company).font(.system(size: 14, weight: .semibold)); Text(what).font(.system(size: 12.5)).foregroundColor(sub) }
             Spacer()
-            Text("Open link ↗   View invitation ↗").font(.system(size: 12)).foregroundColor(.accentColor)
+            Text("Open link ↗   View invitation ↗").font(.system(size: 12)).foregroundColor(ivory)
         }.padding(.vertical, 9).overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 1) }
     }
 }
@@ -114,12 +113,12 @@ struct TodayMock: View {
                     VStack(alignment: .leading, spacing: 4) { Text("Today").font(.system(size: 28, weight: .bold)); Text("Monday, 14 December").foregroundColor(sub) }
                     Spacer()
                     Label(idle ? "Run Scan" : scan < 1 ? "Scanning…" : "Run Scan Again", systemImage: idle ? "play.fill" : scan < 1 ? "clock" : "arrow.clockwise").font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.white).padding(.horizontal, 14).padding(.vertical, 8).background(Color.accentColor.opacity(scan < 1 && !idle ? 0.5 : 1), in: RoundedRectangle(cornerRadius: 8))
+                        .foregroundColor(navy).padding(.horizontal, 14).padding(.vertical, 8).background(ivory.opacity(scan < 1 && !idle ? 0.5 : 1), in: RoundedRectangle(cornerRadius: 8))
                 }.padding(.horizontal, 28).padding(.vertical, 20)
                 Rectangle().fill(line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 18) {
                     if idle { Text("Run a scan to check your job boards.").foregroundColor(sub) } else if scan < 1 {
-                        VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading Stripe listings").bold(); Spacer(); Text("Pause").foregroundColor(.blue); Text("Stop").foregroundColor(.red) }
+                        VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading Stripe listings").bold(); Spacer(); Text("Pause"); Text("Stop").foregroundColor(.red) }
                             Text("Postings and matches update as each board finishes").foregroundColor(sub)
                              Bar(fraction: scan, label: "\(Int(scan * 100))%") }
                     } else {
@@ -143,7 +142,7 @@ struct TodayMock: View {
                                     HStack(alignment: .top, spacing: 10) {
                                         Image(systemName: "xmark.circle").foregroundColor(sub)
                                         VStack(alignment: .leading, spacing: 2) { Text(x.0).font(.system(size: 13.5, weight: .semibold)); Text(x.1).font(.system(size: 12)).foregroundColor(sub); Text(x.2).font(.system(size: 12)).foregroundColor(.orange) }
-                                        Spacer(); Text("View ↗").font(.system(size: 12)).foregroundColor(.accentColor)
+                                        Spacer(); Text("View ↗").font(.system(size: 12)).foregroundColor(ivory)
                                     }.opacity(seg(ruled, Double(i) * 0.3, Double(i) * 0.3 + 0.5))
                                 }
                             }

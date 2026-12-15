@@ -1,22 +1,28 @@
-# Troubleshooting
+# Help
 
-### "Scout can't be opened because Apple cannot check it for malicious software"
-Scout isn't notarised by Apple, because that needs a paid developer account. You only have to do this once:
+### My Mac won't open Scout
 1. Open Scout from Applications and click **Done** on the warning.
 2. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
-You only need to do this once. You can also build it yourself from source (see CONTRIBUTING.md).
+### Scout didn't scan this morning
+- In **Settings → Schedule**, check that the daily scan is on and the start time has passed.
+- Your Mac has to be online.
+- You can always run one yourself with **Run Scan** on Today.
 
-### Nothing happens in the morning
-- Settings → Schedule: check that "Scan once a day" is on and the "Not before" hour has passed.
-- The scan starts on your first login, wake or unlock after that hour, once the Mac is online.
-- It runs once a day. Use **Run today's scan** from the menu for a manual run.
+### A job board couldn't be read
+The site was probably down or busy. Your other results are fine, and Scout tries again in the next scan.
 
-### A source shows as failed
-A job board may be down or rate-limiting. The rest of the run still counts. Scout tries again tomorrow.
+### The AI didn't check my roles
+Open **AI** in Scout. It shows if Claude Code or Codex is signed out, not installed or out of usage. Your matches are kept, and you can have them checked later from **Today**.
 
-### The AI review was skipped
-Settings → AI review shows whether Claude Code and Codex were found. Install the tool, sign in once in Terminal, then click **Check again**.
+### Gmail opens the wrong account
+Add the Gmail address your job emails go to in **Settings**.
 
-### Start fresh
-Quit Scout and delete `~/Library/Application Support/Scout`.
+### The extension doesn't fill anything in
+It works on Greenhouse, Lever and Ashby forms, and only fills empty boxes. Copy your details from **Application Kit** first, then paste them into the extension.
+
+### Start again from scratch
+Quit Scout and delete `~/Library/Application Support/Scout`. This removes your settings, results and applications.
+
+### Still stuck?
+[Open an issue](https://github.com/Joeal64/scout/issues/new/choose) and say what you were doing when it happened.

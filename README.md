@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Joeal64/scout/releases/latest"><img src="https://img.shields.io/github/v/release/Joeal64/scout?label=release&color=e87942" alt="Latest release"></a>
-  <a href="https://github.com/Joeal64/scout/releases"><img src="https://img.shields.io/github/downloads/Joeal64/scout/total?color=192a3a" alt="Downloads"></a>
+  <a href="https://github.com/Joeal64/scout/releases/latest"><img src="https://img.shields.io/github/v/release/Joeal64/scout?label=release&color=111111" alt="Latest release"></a>
+  <a href="https://github.com/Joeal64/scout/releases"><img src="https://img.shields.io/github/downloads/Joeal64/scout/total?color=111111" alt="Downloads"></a>
   <a href="https://github.com/Joeal64/scout/actions/workflows/ci.yml"><img src="https://github.com/Joeal64/scout/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
@@ -83,8 +83,6 @@ You can also press ⌘J to ask it a question while a scan is running. Your quest
 1. Download the `.dmg` from the [latest release](https://github.com/Joeal64/scout/releases/latest).
 2. Open it and drag **Scout** into **Applications**.
 3. The first time, open Scout, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
-
-Your Mac shows a warning because Scout isn't notarised by Apple, which needs a paid developer account. The code is all here, so you can read it or [build it yourself](CONTRIBUTING.md#build-from-source).
 
 The [setup page](https://usescout.pages.dev/setup) has a short video for each step.
 

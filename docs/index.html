@@ -13,8 +13,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0e1620; --bg2: #13202d; --card: #172634; --line: rgba(245,242,235,0.09);
-    --text: #f5f2eb; --muted: #a9b4bf; --orange: #e87942; --amber: #f2b27a; --green: #5fd38a;
+    --bg: #0a0a0a; --bg2: #141414; --card: #171717; --line: rgba(255,255,255,0.10);
+    --text: #f5f5f5; --muted: #a6a6a6; --orange: #ffffff; --amber: #d4d4d4; --green: #5fd38a;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -24,7 +24,7 @@
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
 
   /* nav */
-  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(14,22,32,0.72); border-bottom: 1px solid var(--line); }
+  nav { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(10,10,10,0.78); border-bottom: 1px solid var(--line); }
   nav .wrap { display: flex; align-items: center; gap: 26px; height: 62px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
   .brand img { width: 30px; height: 30px; }
@@ -32,19 +32,19 @@
   .links a:hover { color: var(--text); }
   .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; border-radius: 12px; padding: 12px 20px; font-size: 15px; transition: transform .15s ease, background .15s ease; }
   .btn:hover { transform: translateY(-1px); }
-  .btn.primary { background: var(--orange); color: #14100c; }
-  .btn.primary:hover { background: #f0874f; }
+  .btn.primary { background: var(--orange); color: #0a0a0a; }
+  .btn.primary:hover { background: #dcdcdc; }
   .btn.ghost { border: 1px solid var(--line); background: rgba(255,255,255,0.03); }
   nav .btn { padding: 8px 14px; font-size: 14px; }
 
   /* hero */
-  .hero { text-align: center; padding: 96px 0 40px; background: radial-gradient(900px 420px at 50% -80px, rgba(232,121,66,0.20), transparent 70%); }
+  .hero { text-align: center; padding: 96px 0 40px; background: radial-gradient(900px 420px at 50% -80px, rgba(255,255,255,0.09), transparent 70%); }
   .hero img.icon { width: 92px; height: 92px; margin: 0 auto 22px; filter: drop-shadow(0 14px 30px rgba(0,0,0,0.45)); }
   h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.04; letter-spacing: -0.035em; margin: 0 0 18px; font-weight: 800; }
   .lede { font-size: clamp(18px, 2.3vw, 21px); color: var(--muted); max-width: 640px; margin: 0 auto 30px; }
   .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .meta { color: var(--muted); font-size: 14px; margin-top: 14px; }
-  .film { margin: 56px auto 0; max-width: 1000px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.55); background: #0b121a; }
+  .film { margin: 56px auto 0; max-width: 1000px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 40px 120px rgba(0,0,0,0.55); background: #0a0a0a; }
 
   /* strip */
   .strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin: 70px 0 0; }
@@ -62,7 +62,7 @@
   .text p { color: var(--muted); margin: 0 0 14px; }
   .ticks { list-style: none; padding: 0; margin: 18px 0 0; }
   .ticks li { padding-left: 28px; position: relative; margin: 10px 0; color: var(--text); }
-  .ticks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(232,121,66,0.18); box-shadow: inset 0 0 0 5px var(--orange); }
+  .ticks li::before { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: rgba(255,255,255,0.18); box-shadow: inset 0 0 0 5px var(--orange); }
   .shot { border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,0.5); }
 
   /* packs */
@@ -75,15 +75,15 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
   .card h3 { margin: 6px 0 6px; font-size: 19px; }
   .card p { margin: 0; color: var(--muted); font-size: 15.5px; }
-  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(232,121,66,0.16); color: var(--orange); font-weight: 700; font-size: 15px; }
+  .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,0.16); color: var(--orange); font-weight: 700; font-size: 15px; }
 
   .why { max-width: 720px; margin: 0 auto; text-align: left; }
   .why p { color: var(--muted); font-size: 18px; }
-  .note { border-left: 3px solid var(--amber); background: rgba(242,178,122,0.07); padding: 14px 18px; border-radius: 10px; color: var(--text); font-size: 15.5px; margin-top: 20px; }
+  .note { border-left: 3px solid var(--amber); background: rgba(255,255,255,0.07); padding: 14px 18px; border-radius: 10px; color: var(--text); font-size: 15.5px; margin-top: 20px; }
   details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 10px 0; }
   summary { cursor: pointer; font-weight: 600; }
   details p { color: var(--muted); margin: 10px 0 0; }
-  .final { text-align: center; padding: 120px 0 90px; background: radial-gradient(700px 300px at 50% 100%, rgba(232,121,66,0.16), transparent 70%); }
+  .final { text-align: center; padding: 120px 0 90px; background: radial-gradient(700px 300px at 50% 100%, rgba(255,255,255,0.16), transparent 70%); }
   footer { border-top: 1px solid var(--line); padding: 28px 0 50px; color: var(--muted); font-size: 14px; }
   footer .wrap { display: flex; gap: 18px; flex-wrap: wrap; justify-content: space-between; }
   center-h { display:block; text-align:center; }
@@ -96,16 +96,15 @@
     section.feature { padding-top: 80px; }
   }
 </style>
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
 
-<nav>
-  <div class="wrap">
-    <a class="brand" href="#"><img src="assets/icon.png" alt="">Scout</a>
-    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="setup.html">Setup</a><a href="#faq">FAQ</a><a href="updates.html">What's new</a><a href="https://github.com/Joeal64/scout">GitHub</a></div>
-    <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
-  </div>
-</nav>
+<nav class="site"><div>
+  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>
+  <div class="tabs"><a href="./" aria-current="page">Home</a><a href="setup.html">Install</a><a href="./#features">Features</a><a href="updates.html">What's new</a><a href="./#faq">FAQ</a><a href="help.html">Help</a></div>
+  <a class="get" href="https://github.com/Joeal64/scout/releases/latest">Download</a>
+</div></nav>
 
 <header class="hero">
   <div class="wrap">
@@ -116,7 +115,7 @@
       <a class="btn primary" href="https://github.com/Joeal64/scout/releases/latest">Download for Mac</a>
       <a class="btn ghost" href="#how">See how it works</a>
     </div>
-    <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel<br>Your Mac will show a warning the first time. <a href="#install" style="text-decoration:underline">Here's how to open it</a></p>
+    <p class="meta">Free and open source · macOS 14 or later · Apple silicon and Intel<br><a href="setup.html" style="text-decoration:underline">How to set it up</a></p>
     <div class="film">
       <video src="assets/scout-promo.mp4" poster="assets/today.png" autoplay muted loop playsinline aria-label="Scout running: the menu bar counts up, new roles appear, then company lists, review options and AI usage"></video>
     </div>
@@ -205,25 +204,24 @@
 
   <section class="feature" id="install">
     <div class="eyebrow">Install</div>
-    <h2>Your Mac will warn you once.</h2>
-    <p style="color:var(--muted); max-width:700px">Scout isn't notarised, which means Apple hasn't checked it. That needs a paid developer account, $99 a year, and Scout is free. So your Mac blocks it the first time you open it. You only have to do this once.</p>
+    <h2>Open it the first time.</h2>
+    <p style="color:var(--muted); max-width:700px">Your Mac asks you to allow Scout once.</p>
     <div class="cards">
       <div class="card"><div class="num">1</div><h3>Open Scout</h3><p>Drag it into Applications and open it. When the warning comes up, click Done.</p></div>
       <div class="card"><div class="num">2</div><h3>Go to Privacy &amp; Security</h3><p>It's in System Settings. Scroll down until you see the message about Scout.</p></div>
       <div class="card"><div class="num">3</div><h3>Click Open Anyway</h3><p>Enter your Mac password if it asks. After that, Scout opens like any other app.</p></div>
     </div>
     <p style="margin-top:18px"><a class="btn ghost" href="setup.html">Watch the setup videos</a></p>
-    <p style="color:var(--muted); margin-top:18px">If you'd rather check it first, <a href="https://github.com/Joeal64/scout" style="color:var(--orange)">all the code is on GitHub</a>.</p>
   </section>
 
   <section class="feature" id="extension">
     <div class="eyebrow">Browser extension (optional)</div>
     <h2>Stop typing your name into every form.</h2>
-    <p style="color:var(--muted); max-width:700px">The extension fills in your contact details on Greenhouse, Lever and Ashby forms. You see what it will fill first, and it never submits anything. It works in Chrome and Edge, but it isn't in their stores yet, so you add it yourself.</p>
+    <p style="color:var(--muted); max-width:700px">The extension fills in your contact details on Greenhouse, Lever and Ashby forms. You check them and submit the form yourself. It works in Chrome and Edge.</p>
     <div class="cards">
       <div class="card"><div class="num">1</div><h3>Get the folder</h3><p>In Scout, open Setup and click Show extension folder.</p></div>
-      <div class="card"><div class="num">2</div><h3>Turn on Developer mode</h3><p>Scout has a button that opens the right page. The switch is in the corner. Browsers need it for extensions that aren't from their store.</p></div>
-      <div class="card"><div class="num">3</div><h3>Load it</h3><p>Click Load unpacked and choose the ScoutExtension folder. Your browser may remind you that Developer mode is on.</p></div>
+      <div class="card"><div class="num">2</div><h3>Turn on Developer mode</h3><p>Scout has a button that opens the right page. The switch is in the corner.</p></div>
+      <div class="card"><div class="num">3</div><h3>Load it</h3><p>Click Load unpacked and choose the ScoutExtension folder.</p></div>
     </div>
   </section>
 
@@ -250,11 +248,11 @@
     <h2>Good to know.</h2>
     <details><summary>Is it really free?</summary><p>Yes. There's no paid version and no account. Local review is free. Claude Code and Codex use your plan. Hosted API providers charge your account.</p></details>
     <details><summary>Will it apply for jobs for me?</summary><p>No. It finds roles, explains them and fills in your details when you ask. You always review and submit the application yourself.</p></details>
-    <details><summary>Why does macOS warn me when I first open it?</summary><p>Scout isn't notarised by Apple yet, because that needs a paid developer account. Go to System Settings → Privacy &amp; Security and click Open Anyway. You only need to do this once. <a href="#install" style="color:var(--orange)">See the steps</a>.</p></details>
-    <details><summary>How does it update?</summary><p>Scout checks for new versions itself. When one is ready you'll see "Update available" in the sidebar. Click it to read what changed and install it. Your settings and history are kept.</p></details>
+    <details><summary>Why does macOS warn me when I first open it?</summary><p>Scout isn't from the App Store. Go to System Settings → Privacy &amp; Security and click Open Anyway. You only need to do this once. <a href="#install" style="text-decoration:underline">See the steps</a>.</p></details>
+    <details><summary>How does it update?</summary><p>Scout checks for new versions itself. When one is ready you'll see an Update button in the sidebar. Click it to read what changed and install it. Your settings and history are kept.</p></details>
     <details><summary>Do I need Claude or ChatGPT?</summary><p>No. Scout works fine without any AI. Ollama and LM Studio can check saved posting text on your Mac. Web search and recruiter research need Claude Code or Codex.</p></details>
     <details><summary>Is it only for graduates?</summary><p>No. I built it for my graduate search, but you can set any level, field and location.</p></details>
-    <details><summary>Something's not working</summary><p>Have a look at the <a href="https://github.com/Joeal64/scout/blob/main/docs/TROUBLESHOOTING.md" style="color:var(--orange)">troubleshooting page</a>, or <a href="https://github.com/Joeal64/scout/issues/new/choose" style="color:var(--orange)">open an issue</a> on GitHub.</p></details>
+    <details><summary>Something's not working</summary><p>Have a look at the <a href="help.html" style="text-decoration:underline">troubleshooting page</a>, or <a href="https://github.com/Joeal64/scout/issues/new/choose" style="text-decoration:underline">open an issue</a> on GitHub.</p></details>
   </section>
 </main>
 
@@ -268,11 +266,9 @@
   </div>
 </section>
 
-<footer>
-  <div class="wrap">
-    <span>Scout · made in Dublin by Joeal Joseph · MIT licence</span>
-    <span><a href="updates.html">What's new</a> · <a href="https://github.com/Joeal64/scout">GitHub</a> · <a href="https://github.com/Joeal64/scout/blob/main/docs/PRIVACY.md">Privacy</a></span>
-  </div>
-</footer>
+<footer class="site-foot"><div>
+  <span>Scout · made in Dublin by Joeal Joseph</span>
+  <nav aria-label="All pages"><a href="./" aria-current="page">Home</a><a href="setup.html">Install</a><a href="updates.html">What's new</a><a href="help.html">Help</a><a href="privacy.html">Privacy</a><a href="permissions.html">Permissions</a><a href="https://github.com/Joeal64/scout">GitHub</a></nav>
+</div></footer>
 </body>
 </html>

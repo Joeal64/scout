@@ -41,7 +41,6 @@ struct ExtensionSetup: View {
                 }
             }
             Text("3. Drag the ScoutExtension folder from Finder into the window that opens, choose it, then pin Scout from the Extensions menu.")
-            Text("Scout can’t do this part for you. Browsers only let their own store install extensions, and Scout isn’t there yet. You can also skip it and copy your details by hand.").foregroundStyle(.secondary)
         }.fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -214,7 +213,7 @@ struct ApplicationKit: View {
                     Text("Copy your details, open the Scout extension in your browser and paste them in.").foregroundStyle(.secondary)
                     Button("Copy profile for extension") {
                         if let profile = try? KitProfile.payload(kit.values) { kit.copy(profile) }
-                    }.disabled(!kit.values.values.contains { !$0.isEmpty }).buttonStyle(.borderedProminent)
+                    }.disabled(!kit.values.values.contains { !$0.isEmpty }).buttonStyle(InkButton())
                     Text(kit.status)
                 }.padding(20)
             }

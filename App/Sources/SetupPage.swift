@@ -66,16 +66,16 @@ struct SetupPage: View {
     static let install = ["claude": "curl -fsSL https://claude.ai/install.sh | bash", "codex": "curl -fsSL https://chatgpt.com/codex/install.sh | sh"]
     var body: some View {
         VStack(spacing: 0) {
-            Header(title: "Setup", subtitle: "Only the first scan is needed. The rest is up to you.", icon: "checklist")
+            Header(title: "Setup", subtitle: "Get Scout ready", icon: "checklist")
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     SetupStep(title: "Open Scout", done: true, clip: "open") {
-                        Text("You’ve done this one. After an update your Mac might warn you again. If it does, go to System Settings → Privacy & Security and click Open Anyway.").foregroundStyle(.secondary)
+                        Text("If your Mac blocks it, go to System Settings → Privacy & Security and click Open Anyway.").foregroundStyle(.secondary)
                     }
                     SetupStep(title: "Connect an AI", done: agents.list.contains { $0.ready }, optional: true, clip: "agent") { agentSteps }
                     SetupStep(title: "Add the browser extension", done: false, optional: true, clip: "extension") { ExtensionSetup() }
                     SetupStep(title: "Run your first scan", done: !m.history.isEmpty, clip: "scan") {
-                        Text("Pick what you’re looking for in Settings, then run a scan. It takes a minute or two.").foregroundStyle(.secondary)
+                        Text("Choose what you’re looking for in Settings, then run a scan.").foregroundStyle(.secondary)
                         HStack {
                             Button("Open Settings") { m.page = "settings" }
                             Button("Go to Today") { m.page = "today" }
@@ -89,17 +89,16 @@ struct SetupPage: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in agents.check() }
     }
     @ViewBuilder var agentSteps: some View {
-        Text("An AI reads each role and drops the ones that don’t fit. You need a paid Claude plan (Pro or Max) or a ChatGPT plan that includes Codex. Scout works without one too.").foregroundStyle(.secondary)
+        Text("It checks each role and drops the ones that don’t fit. You need a paid Claude plan, or a ChatGPT plan that includes Codex.").foregroundStyle(.secondary)
         Picker("", selection: $pick) { Text("Claude Code").tag("claude"); Text("Codex").tag("codex") }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
         if let a = agents.list.first(where: { $0.key == pick }) {
             if !a.installed {
                 Text("1. Open Terminal, paste this and press Return.")
                 CommandLineBox(command: Self.install[pick] ?? "")
                 Button("Open Terminal") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")) }.controlSize(.small)
-                Text("It’s the official installer. It’s finished when you can type again.").font(.caption).foregroundStyle(.secondary)
-                Text("2. Come back here. Scout finds it and shows a Sign in button.")
+                Text("2. When you can type again, come back here and click Sign in.")
             } else if a.signed != true {
-                Text("Click Sign in. Terminal opens, then your browser. Sign in there and come back here. This changes to Ready by itself.")
+                Text("Click Sign in, then finish signing in in your browser.")
             }
             AgentCard(a: a, agents: agents)
             if a.ready && a.limit == nil && m.config.ai.mode != pick { Button("Choose who runs the scan") { m.page = "ai" } }

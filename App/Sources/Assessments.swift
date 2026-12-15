@@ -68,7 +68,7 @@ struct AssessmentActions: View {
                 }
             }
             Button(task.gmail?.isEmpty == false ? "View invitation ↗" : "Search Gmail ↗") { openURL(task.invitation) }
-        }.buttonStyle(.link).font(.callout).lineLimit(1).fixedSize()
+        }.buttonStyle(InkLink()).font(.callout).lineLimit(1).fixedSize()
     }
 }
 struct AssessmentsPage: View {
