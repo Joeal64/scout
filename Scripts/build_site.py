@@ -19,7 +19,7 @@ def menu(page):
     return (f'<nav class="site"><div>\n  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>\n  <div class="tabs">{links(MENU, page)}</div>\n'
             f'  <a class="get" href="{RELEASE}">Download</a>\n</div></nav>')
 def footer(page):
-    return f'<footer class="site-foot"><div>\n  <span>Scout · made in Dublin by Joeal Joseph</span>\n  <nav aria-label="All pages">{links(FOOTER, page)}</nav>\n</div></footer>'
+    return f'<footer class="site-foot"><div>\n  <span>Scout</span>\n  <nav aria-label="All pages">{links(FOOTER, page)}</nav>\n</div></footer>'
 
 def inline(t):
     t = html.escape(t, quote=False)
