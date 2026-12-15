@@ -3,7 +3,7 @@
 # Usage: Scripts/build.sh [version]     (needs Xcode or the Command Line Tools)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-version="${1:-0.3.3}"
+version="${1:-0.3.7}"
 mkdir -p build
 work=$(mktemp -d "$PWD/build/scout-build.XXXXXX")
 trap 'if [[ -d "$work" ]]; then /usr/bin/find "$work" -depth -delete; fi' EXIT

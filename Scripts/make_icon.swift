@@ -1,61 +1,57 @@
-// Draws the Scout app icon: a compass with an ivory needle and burnt-orange tip on midnight navy.
-// Usage: swiftc Scripts/make_icon.swift -o build/make_icon && build/make_icon <out.iconset>
+// Draw the Dock mark at each native size. Use wider strokes in the smallest slots.
 import AppKit
 
-let navyTop = NSColor(calibratedRed: 0.13, green: 0.21, blue: 0.29, alpha: 1)   // lighter navy for depth
-let navy = NSColor(calibratedRed: 0x19 / 255.0, green: 0x2A / 255.0, blue: 0x3A / 255.0, alpha: 1)   // #192A3A
-let ivory = NSColor(calibratedRed: 0xF5 / 255.0, green: 0xF2 / 255.0, blue: 0xEB / 255.0, alpha: 1)  // #F5F2EB
-let orange = NSColor(calibratedRed: 0xE8 / 255.0, green: 0x79 / 255.0, blue: 0x42 / 255.0, alpha: 1) // #E87942
-
-func icon(_ s: CGFloat) -> Data {
-    let img = NSImage(size: NSSize(width: s, height: s), flipped: false) { r in
-        let k = s / 1024
-        // macOS-style squircle with a soft drop shadow
-        let body = r.insetBy(dx: 100 * k, dy: 100 * k)
-        let sq = NSBezierPath(roundedRect: body, xRadius: 185 * k, yRadius: 185 * k)
+func icon(_ s:CGFloat) -> Data {
+    let image = NSImage(size:NSSize(width:s,height:s),flipped:false) { _ in
+        let tiny = s <= 32
+        let transform = NSAffineTransform()
+        transform.scale(by:s/1024)
+        transform.concat()
+        let box = NSRect(x:100,y:100,width:824,height:824)
+        let tile = NSBezierPath(roundedRect:box,xRadius:188,yRadius:188)
         NSGraphicsContext.saveGraphicsState()
-        let sh = NSShadow(); sh.shadowColor = NSColor.black.withAlphaComponent(0.35); sh.shadowBlurRadius = 28 * k; sh.shadowOffset = NSSize(width: 0, height: -12 * k); sh.set()
-        navy.setFill(); sq.fill()
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.3)
+        shadow.shadowBlurRadius = 21*s/1024
+        shadow.shadowOffset = NSSize(width:0,height:-10*s/1024)
+        shadow.set()
+        NSColor.white.setFill(); tile.fill()
         NSGraphicsContext.restoreGraphicsState()
-        NSGradient(starting: navyTop, ending: navy)?.draw(in: sq, angle: -90)
-
-        let c = NSPoint(x: r.midX, y: r.midY)
-        // bezel ring
-        let ring = NSBezierPath(ovalIn: NSRect(x: c.x - 300 * k, y: c.y - 300 * k, width: 600 * k, height: 600 * k))
-        ring.lineWidth = 22 * k; ivory.withAlphaComponent(0.85).setStroke(); ring.stroke()
-        // tick marks: 4 long, 4 short
-        for i in 0..<8 {
-            let a = CGFloat(i) * .pi / 4, long = i % 2 == 0
-            let p = NSBezierPath()
-            p.move(to: NSPoint(x: c.x + cos(a) * (long ? 230 : 250) * k, y: c.y + sin(a) * (long ? 230 : 250) * k))
-            p.line(to: NSPoint(x: c.x + cos(a) * 272 * k, y: c.y + sin(a) * 272 * k))
-            p.lineWidth = (long ? 18 : 10) * k; p.lineCapStyle = .round; ivory.withAlphaComponent(long ? 0.8 : 0.45).setStroke(); p.stroke()
+        NSColor.white.setFill(); tile.fill()
+        if !tiny {
+            let rim = NSBezierPath(roundedRect:box.insetBy(dx:4,dy:4),xRadius:185,yRadius:185)
+            NSColor.black.withAlphaComponent(0.10).setStroke(); rim.lineWidth = 6; rim.stroke()
         }
-        // needle, tilted to the north-east, with a soft shadow
-        let angle: CGFloat = .pi / 4 + .pi / 2 * 0.25
-        func pt(_ along: CGFloat, _ across: CGFloat) -> NSPoint {
-            NSPoint(x: c.x + cos(angle) * along * k - sin(angle) * across * k, y: c.y + sin(angle) * along * k + cos(angle) * across * k)
+        let centre = NSPoint(x:512,y:512)
+        let bearing:CGFloat = 54
+        let gap:CGFloat = tiny ? 23 : 16
+        for offset:CGFloat in [0,180] {
+            let arc = NSBezierPath()
+            arc.appendArc(withCenter:centre,radius:284,startAngle:bearing+offset+gap,endAngle:bearing+offset+180-gap)
+            arc.lineCapStyle = .round
+            arc.lineWidth = tiny ? 72 : 54
+            NSColor.black.setStroke(); arc.stroke()
         }
-        NSGraphicsContext.saveGraphicsState()
-        let ns = NSShadow(); ns.shadowColor = NSColor.black.withAlphaComponent(0.4); ns.shadowBlurRadius = 18 * k; ns.shadowOffset = NSSize(width: 0, height: -8 * k); ns.set()
-        let north = NSBezierPath(); north.move(to: pt(215, 0)); north.line(to: pt(0, 46)); north.line(to: pt(0, -46)); north.close()
-        orange.setFill(); north.fill()
-        let south = NSBezierPath(); south.move(to: pt(-215, 0)); south.line(to: pt(0, 46)); south.line(to: pt(0, -46)); south.close()
-        ivory.setFill(); south.fill()
-        NSGraphicsContext.restoreGraphicsState()
-        // subtle shading on one half of each needle for material depth
-        let shadeN = NSBezierPath(); shadeN.move(to: pt(215, 0)); shadeN.line(to: pt(0, -46)); shadeN.line(to: pt(0, 0)); shadeN.close()
-        NSColor.black.withAlphaComponent(0.14).setFill(); shadeN.fill()
-        let shadeS = NSBezierPath(); shadeS.move(to: pt(-215, 0)); shadeS.line(to: pt(0, -46)); shadeS.line(to: pt(0, 0)); shadeS.close()
-        NSColor.black.withAlphaComponent(0.10).setFill(); shadeS.fill()
-        // hub
-        let hub = NSBezierPath(ovalIn: NSRect(x: c.x - 30 * k, y: c.y - 30 * k, width: 60 * k, height: 60 * k))
-        navy.setFill(); hub.fill(); hub.lineWidth = 10 * k; ivory.setStroke(); hub.stroke()
+        let theta = bearing * .pi / 180
+        func point(_ a:CGFloat,_ b:CGFloat) -> NSPoint {
+            NSPoint(x:512+cos(theta)*a-sin(theta)*b,y:512+sin(theta)*a+cos(theta)*b)
+        }
+        let width:CGFloat = tiny ? 128 : 110
+        let needle = NSBezierPath()
+        needle.move(to:point(356,0))
+        needle.line(to:point(0,width))
+        needle.line(to:point(-324,0))
+        needle.line(to:point(0,-width))
+        needle.close()
+        NSColor.black.setFill(); needle.fill()
+        NSColor.black.setStroke(); needle.lineJoinStyle = .round; needle.lineWidth = 9; needle.stroke()
+        let radius:CGFloat = tiny ? 53 : 47
+        let hub = NSBezierPath(ovalIn:NSRect(x:512-radius,y:512-radius,width:radius*2,height:radius*2))
+        NSColor.white.setFill(); hub.fill()
         return true
     }
-    return NSBitmapImageRep(data: img.tiffRepresentation!)!.representation(using: .png, properties: [:])!
+    return NSBitmapImageRep(data:image.tiffRepresentation!)!.representation(using:.png,properties:[:])!
 }
-
 let out = CommandLine.arguments[1]
 try? FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
 for (n, px) in [("16x16",16),("16x16@2x",32),("32x32",32),("32x32@2x",64),("128x128",128),("128x128@2x",256),("256x256",256),("256x256@2x",512),("512x512",512),("512x512@2x",1024)] {

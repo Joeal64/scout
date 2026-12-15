@@ -62,3 +62,33 @@ for dark in [false,true] {
     try JSONEncoder().encode(saved).write(to:dir.appendingPathComponent("SUMMARY.json"))
     try render(DashboardView(m:model),"limit",820,590,dark)
 }
+let testCV = """
+Alex Example
+alex@example.org
+
+Experience
+• Created weekly dashboards
+• Built a Python API and wrote SQL queries
+
+Education
+BSc Computer Science
+"""
+let studio = model.kit.studio
+studio.replace(testCV,source:nil)
+let cvRoles = [Role(company:"North Quay",title:"Graduate Software Engineer",url:"https://example.org/1",jobTerms:["python","sql","git","api"]),Role(company:"Example",title:"Junior Analyst",url:"https://example.org/2",jobTerms:["sql","excel"])]
+studio.shortlist(cvRoles)
+while studio.ranking { RunLoop.current.run(until:Date().addingTimeInterval(0.1)) }
+var chatConfig = Config()
+chatConfig.ai.mode = "codex"
+model.console.configure(chatConfig)
+model.console.observe(LiveState(stats:ScanStats(done:7,total:12,matches_so_far:3),percent:58,phase:"scanning"))
+for dark in [false,true] {
+    try render(CVStudio(studio:studio,kit:model.kit,roles:cvRoles),"tailor",780,520,dark)
+    try render(ConsoleView(chat:model.console,model:model),"agent",650,460,dark)
+}
+
+try Data().write(to:folder.appendingPathComponent("morning.sh"))
+model.store.config.workspace = folder.path
+let sampleStatus = "[############........] 63% | 1991/3124 actions | stages 19/19 ok | LinkedIn 11/40 pages | DONE (all stages ok)"
+model.live = LiveState(raw:sampleStatus,percent:63,phase:"scanning",detail:RunStore.workspaceMessage(sampleStatus,phase:"scanning"))
+try render(LiveScan(model:model),"workspace",680,140,true)

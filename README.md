@@ -126,7 +126,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Scout is [MIT licensed](LICENSE). © 202
 
 Today shows the active source, counts and recent events. Pause takes effect between requests. Stop saves a partial report. Rerunning on the same day preserves earlier matches. External workspace scanners manage their own progress and controls.
 
-Choose **Settings → Who runs the scan**. The default uses your filters without any AI. Claude Code and Codex can review up to 25 matches and search the web. If a review fails, retry it on the saved results. Check the AI page for recent usage.
+Choose **AI → Runs the scan**. The default uses your filters without any AI. Claude Code and Codex can review up to 25 matches and search the web. If a review fails, retry it on the saved results. Check the AI page for recent usage.
 
 - **Ollama** uses the local server on port 11434. Start it, choose an installed model or confirm the optional Qwen 3 8B download. Allow about 5 GB of disk space.
 - **LM Studio** uses the local server on port 1234. Load a model, start the server and select it in Scout.
@@ -137,3 +137,19 @@ Local and hosted model review works in batches of five. Scout saves short extrac
 ## Testing
 
 Run `bash Tests/check.sh` for offline checks. The optional `bash Tests/integration.sh` exercises the dashboard model and real child scanner on public company boards using temporary data. `python3 Tests/live_scan.py build/Scout.app/Contents/MacOS/Scout` also tests a 20-second pause and the opt-in LinkedIn wait. These checks never apply or send messages.
+
+## Tailor your CV
+
+Choose **Tailor CV** on Today or in Application Kit. Import a text-based PDF, DOCX or TXT. Scout compares the available roles with terms from your CV. Hidden and already applied roles are skipped. The built-in scanner saves recognised terms from job descriptions. Older and workspace results use job titles and available match notes.
+
+Scores measure overlap with a fixed vocabulary. Title terms count three times. Up to 70 points come from weighted coverage and up to 30 from the number of shared terms. Scores are not hiring probabilities. A missing term may simply use different wording.
+
+The top ten matches with evidence get editable drafts. Scout adds an application heading and prioritises matching skills and adjacent bullets. Check text extraction and dates before exporting. Use XeLaTeX or LuaLaTeX for the source file. Direct PDF export needs no TeX installation. The original CV and draft text remain in memory until replaced, cleared or Scout quits. Files you explicitly export stay on disk.
+
+Alumni and hiring team links open a Google search for public profiles. The search includes the company and school or job function, never your CV. Verify each result yourself. Nothing is sent to recruiters.
+
+## Ask agent
+
+Press **Command-J** or choose **Ask agent**. Type a question with or without **/btw**. The conversation is separate from the scan. The selected provider receives your message and up to nine preceding chat messages. The optional status line is shown before sending. Previous messages can include earlier status snapshots. The CV, full report and raw log are never automatically attached. Clear the chat to start fresh. The provider’s own usage charges and retention rules may apply.
+
+**Scan log** shows recent status updates observed while Scout was open. It is read only. The percentage is an estimate based on work in earlier scans. A stage marker is not a guarantee that the scan has finished.

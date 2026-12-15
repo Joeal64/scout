@@ -5,6 +5,7 @@ import ServiceManagement
 final class AppModel: ObservableObject {
     let store = ConfigStore()
     let kit = KitModel()
+    let console = AgentConsole()
     let feedback = FeedbackModel()
     @Published var live = LiveState()
     @Published var history: [RunInfo] = []
@@ -18,7 +19,7 @@ final class AppModel: ObservableObject {
         let c = config
         DispatchQueue.global().async {
             let l = RunStore.live(c), h = RunStore.history(c), e = RunStore.errors(c)
-            DispatchQueue.main.async { guard !self.launching else { return }; self.live = l; self.history = h; self.errors = e }
+            DispatchQueue.main.async { guard !self.launching else { return }; self.live = l; self.history = h; self.errors = e; self.console.configure(self.config); self.console.observe(l) }
         }
     }
 
@@ -128,6 +129,14 @@ struct DashboardView: View {
                 SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
                 Text("Scans").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,10).padding(.top,14)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
+                Button { m.console.open(m) } label: {
+                    HStack(spacing:9) {
+                        Image(systemName:"terminal").frame(width:18)
+                        Text("Ask agent")
+                        Spacer()
+                        Image(systemName:"arrow.up.right.square").foregroundStyle(.secondary)
+                    }.padding(.horizontal,10).padding(.vertical,7).contentShape(Rectangle())
+                }.buttonStyle(.plain).keyboardShortcut("j",modifiers:.command).help("Open /btw and the scan log")
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
                 Spacer()
                 SidebarButton(id: "ai", title: "AI", icon: "sparkles", m: m)
@@ -155,7 +164,7 @@ struct DashboardView: View {
                 case "assessments": AssessmentsPage(config:m.config)
                 case "report": ReportPage(m: m)
                 case "history": HistoryPage(m: m)
-                case "kit": ApplicationKit(kit: m.kit)
+                case "kit": ApplicationKit(kit:m.kit,roles:RunStore.summary(for:today(),m.config)?.roles ?? [])
                 case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
                 case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
@@ -224,6 +233,7 @@ struct TodayPage: View {
                         }
                     }
                     if !matches.isEmpty {
+                        CVLaunch(studio:m.kit.studio,kit:m.kit,roles:matches)
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
                     }
                     if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }

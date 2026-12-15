@@ -38,6 +38,12 @@ Scout extracts CV text locally from PDF, DOCX or TXT. Review and remove personal
 
 If you point Scout at your own scanner folder, that scanner decides what it reads and sends. Scout only reads its progress and results and writes your settings to `scan_prefs.json` in that folder.
 
+## CV drafts and side questions
+
+**Tailor CV** compares your CV with role terms locally. CV text and editable drafts stay in Scout’s memory until cleared, replaced or the app quits. Files you export are saved in the folder you choose. Clicking a referral link opens Google with the company and school or job function, without your CV.
+
+**Ask agent** sends your question and recent conversation to the selected provider. You can turn off the progress summary before asking. Earlier messages may contain previous summaries. The full log and CV are not attached. Scout keeps the conversation in memory and clears it when you switch providers, clear it or quit. Your provider’s own retention and usage policies apply. The session cannot control the scanner.
+
 ## Application Kit and extension preview
 
 Application Kit extracts contact information locally, independently of optional AI setup. The editable fields stay in memory until cleared or Scout quits. Copying uses the system clipboard, which other apps, clipboard managers and synced devices may read. Scout tries to clear its unchanged clipboard entry after two minutes.

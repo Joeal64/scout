@@ -4,6 +4,7 @@ import Foundation
 struct Role: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (title ?? "") + (url ?? "") }
     var company: String?; var title: String?; var location: String?; var url: String?; var note: String?; var source: String?
+    var jobTerms: [String]? = nil
     var unchecked: Bool? = nil
     var why: [String]? = nil        // reasons it matched, grounded in the posting
     var flags: [String]? = nil      // possible dealbreakers to check (graduation window, work authorisation…)
@@ -34,6 +35,7 @@ struct Summary: Codable {
 }
 
 struct LiveState: Equatable {
+    var raw = ""
     var stats = ScanStats()
     var percent = 0
     var phase = "idle"      // idle, scanning, review…, done, done with errors
@@ -66,10 +68,10 @@ enum RunStore {
         let day = today(); var s = LiveState()
         if c.usesWorkspace {
             let line = shell("./scan_progress.sh \(day)", in: c.workspace)
-            s.detail = line
+            s.raw = line
             if !line.hasPrefix("No run") {
                 if let r = line.range(of: #"\d+(?=%)"#, options: .regularExpression) { s.percent = Int(line[r]) ?? 0 }
-                s.phase = line.contains("DONE") ? "done" : "scanning"
+                s.phase = line.contains("DONE (exit ") ? "done" : "scanning"
             }
         } else if let d = FileManager.default.contents(atPath: folder(for: day, c) + "/progress.json"),
                   let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] {
@@ -82,7 +84,34 @@ enum RunStore {
             s.phase = st
             if s.isReview { s.percent = max(s.percent, 100) }
         }
+        if c.usesWorkspace {
+            s.detail = workspaceMessage(s.raw,phase:s.phase)
+            if s.isDone || s.isReview { s.percent = 100 }
+            else if s.phase == "scanning" { s.percent = min(s.percent,99) }
+        }
         return s
+    }
+
+    static func workspaceMessage(_ line:String,phase:String) -> String {
+        if phase.hasPrefix("done") { return phase.contains("errors") ? "Scan finished with warnings" : "Scan complete" }
+        if phase.contains("review") {
+            let agent = phase.components(separatedBy:": ").last ?? ""
+            return (phase.hasPrefix("quick") ? "Second review with " : "Reviewing matches with ") + agent
+        }
+        if line.contains("DONE (exit ") { return "Job searches finished. Preparing your results." }
+        if let page = line.range(of:#"LinkedIn \d+/\d+ pages"#,options:.regularExpression) {
+            let counts = line[page].split(whereSeparator:{ !$0.isNumber }).compactMap { Int($0) }
+            if counts.count == 2, counts[1] > 0 {
+                let current = counts[0], total = counts[1]
+                if current > 0 && current < total {
+                    return "Checking LinkedIn · \(current) of \(total) pages checked"
+                }
+                if current == total { return "LinkedIn finished. Checking the remaining results." }
+            }
+        }
+        if line.contains("running:") && line.contains("gradireland") { return "Looking for jobs on GradIreland" }
+        if line.contains("running:") && line.contains("workday") { return "Checking jobs on Workday" }
+        return "Checking company careers pages and job boards"
     }
 
     static func statusFile(_ day: String, _ c: Config) -> String {

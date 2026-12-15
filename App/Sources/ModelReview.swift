@@ -25,7 +25,7 @@ private final class ModelRequest:NSObject,URLSessionTaskDelegate,@unchecked Send
     var result:Data?
     var status = 0
     func urlSession(_ session:URLSession,task:URLSessionTask,willPerformHTTPRedirection response:HTTPURLResponse,newRequest request:URLRequest,completionHandler:@escaping (URLRequest?)->Void) { completionHandler(nil) }
-    func send(_ request:URLRequest) -> [String:Any]? {
+    func send(_ request:URLRequest,chat:ChatCancellation? = nil) -> [String:Any]? {
         let session = URLSession(configuration:.ephemeral,delegate:self,delegateQueue:nil)
         defer { session.invalidateAndCancel() }
         let done = DispatchSemaphore(value:0)
@@ -36,7 +36,7 @@ private final class ModelRequest:NSObject,URLSessionTaskDelegate,@unchecked Send
         }
         task.resume()
         while done.wait(timeout:.now()+0.25) == .timedOut {
-            if ScanSession.active?.action == "stop" { task.cancel(); done.wait(); return nil }
+            if chat?.cancelled == true || ScanSession.active?.action == "stop" { task.cancel(); done.wait(); return nil }
             if let s = ScanSession.active, s.action == "pause", s.stats.state != "pausing" {
                 s.publish("Will pause after the AI finishes this step",state:"pausing")
             }
@@ -67,7 +67,7 @@ struct ModelClient {
         let rows = ModelRequest().send(req)?[ollama ? "models":"data"] as? [[String:Any]]
         return rows?.compactMap { $0[ollama ? "name":"id"] as? String }.filter { !$0.contains(":cloud") }
     }
-    func run(_ prompt:String,purpose:String,evidence:[String:[String]] = [:]) -> (String?,String?) {
+    func run(_ prompt:String,purpose:String,evidence:[String:[String]] = [:],chat:ChatCancellation? = nil) -> (String?,String?) {
         let start = Date()
         var e = UsageEntry(at:ISO8601DateFormatter().string(from:start),agent:ai.mode,purpose:purpose,seconds:0,ok:false)
         defer { e.seconds = Date().timeIntervalSince(start); AgentRun.record(e) }
@@ -87,10 +87,12 @@ struct ModelClient {
                 body["format"] = ["type":"object","properties":props,"required":evidence.keys.sorted()] as [String:Any]
             } }
         else { body["response_format"] = ["type":"json_object"] }
+        if chat != nil { body["format"] = nil; body["response_format"] = nil }
         req.httpMethod = "POST"; req.setValue("application/json",forHTTPHeaderField:"Content-Type")
         req.httpBody = try? JSONSerialization.data(withJSONObject:body,options:.sortedKeys)
         let request = ModelRequest()
-        guard let j = request.send(req) else {
+        guard let j = request.send(req,chat:chat) else {
+            if chat?.cancelled == true { return fail("Chat stopped.") }
             if request.status == 429 { return fail("The provider reached its usage limit. Try again later.") }
             return fail(ai.mode == "hosted" ? "Check the provider address, model, key and JSON support." : "Open the local server and check that your model is available.")
         }
@@ -99,7 +101,7 @@ struct ModelClient {
         let usage = j["usage"] as? [String:Any]
         e.input = (j["prompt_eval_count"] ?? usage?["prompt_tokens"]) as? Int
         e.output = (j["eval_count"] ?? usage?["completion_tokens"]) as? Int
-        guard let text = msg?["content"] as? String, (try? JSONSerialization.jsonObject(with:Data(text.utf8))) is [String:Any] else { return fail("The model returned an unreadable review.") }
+        guard let text = msg?["content"] as? String, !text.isEmpty, chat != nil || (try? JSONSerialization.jsonObject(with:Data(text.utf8))) is [String:Any] else { return fail("The model returned an unreadable review.") }
         e.ok = true
         return (text,nil)
     }

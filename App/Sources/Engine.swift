@@ -394,7 +394,7 @@ enum ScanEngine {
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
                 ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan",
-                 "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
+                 "jobTerms": CVTailor.tokens(p.description).sorted(), "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
                  "provider": p.provider, "provider_url": p.provider_url,
                  "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
                           + (p.provider == "LinkedIn" ? ["description not checked"] : []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },

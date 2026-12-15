@@ -51,3 +51,20 @@ let final = RunStore.summary(for:today(),config)!
 precondition(Set(saved.roles!.map(\.id)).isSubset(of:Set(final.roles!.map(\.id))))
 precondition(model.live.stats.done == 10 && model.live.stats.total == 10)
 print("Today → Pause → Resume → Stop → Report → Run Again passed. Kept all \(saved.roles!.count) earlier matches.")
+let cvFile = dir.appendingPathComponent("source.txt")
+try "Alex Example\nSkills: SQL, Python, data, software, engineering, management, finance, customer support, sales".write(to:cvFile,atomically:true,encoding:.utf8)
+let cv = try CVImport.read(cvFile)
+let studio = model.kit.studio
+studio.replace(cv,source:cvFile)
+studio.shortlist(final.roles!)
+until { !studio.ranking }
+precondition(!studio.results.isEmpty && studio.results.count <= 10 && studio.results.count == studio.drafts.count)
+let fit = studio.results[0]
+let exported = dir.appendingPathComponent("draft.pdf")
+try CVExport.pdf(studio.drafts[fit.id]!).write(to:exported)
+let roundTrip = try CVImport.read(exported)
+let original = try CVImport.read(cvFile)
+precondition(roundTrip.contains("Alex Example") && original == cv)
+let savedAgain = RunStore.summary(for:today(),config)!
+precondition(savedAgain.roles == final.roles)
+print("Scan → import CV → rank → \(studio.drafts.count) drafts → PDF → text extraction passed. CV and scan unchanged.")

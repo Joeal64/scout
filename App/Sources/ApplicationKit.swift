@@ -122,6 +122,7 @@ enum KitProfile {
     }
 }
 final class KitModel: ObservableObject {
+    let studio = CVStudioModel()
     @Published var values = [String:String]()
     @Published var customLabels: [String] = []     // your own fields, e.g. "Student number"
     @Published var newLabel = ""
@@ -136,21 +137,25 @@ final class KitModel: ObservableObject {
             if board.changeCount == token { board.clearContents() }
         }
     }
-    @MainActor func load() {
+    @discardableResult @MainActor func load() -> Bool {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.pdf,.plainText,UTType(filenameExtension:"docx")!]
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard panel.runModal() == .OK, let url = panel.url else { return false }
         do {
-            let found = KitProfile.extract(try CVImport.read(url))
+            let cv = try CVImport.read(url)
+            studio.replace(cv,source:url)
+            let found = KitProfile.extract(cv)
             var count = 0
             for (key,value) in found where values[key,default:""].isEmpty { values[key] = value; count += 1 }
             status = count == 0 ? "No new details detected. Enter them below." : "Filled \(count) empty fields. Check each value before copying."
-        } catch { status = "Couldn’t read this CV. Use a text-based PDF, DOCX or TXT under 10 MB." }
+            return true
+        } catch { status = "Couldn’t read this CV. Use a text-based PDF, DOCX or TXT under 10 MB."; return false }
     }
 }
 
 struct ApplicationKit: View {
     @ObservedObject var kit: KitModel
+    var roles:[Role] = []
     func addField() {
         let label = kit.newLabel.trimmingCharacters(in: .whitespaces)
         guard !label.isEmpty, label.count <= 60, !kit.customLabels.contains(label) else { return }
@@ -165,7 +170,8 @@ struct ApplicationKit: View {
                     Text("Import your details from your CV or type them in. They're cleared when you quit Scout.")
                     HStack {
                         Button("Import CV…") { kit.load() }
-                        Button("Clear fields") { kit.values = [:]; kit.status = "" }
+                        CVLaunch(studio:kit.studio,kit:kit,roles:roles)
+                        Button("Clear CV and fields") { kit.values = [:]; kit.status = ""; kit.studio.replace("",source:nil) }
                     }
                     ForEach(KitProfile.fields.indices,id:\.self) { i in
                         let field = KitProfile.fields[i]

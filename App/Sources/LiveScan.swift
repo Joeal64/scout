@@ -69,12 +69,20 @@ struct LiveScan: View {
             HStack {
                 Text(model.config.usesWorkspace ? model.live.detail : s.current).font(.headline).fixedSize(horizontal:false,vertical:true)
                 Spacer()
+                Button("Scan log") { model.console.open(model,terminal:true) }
                 if !model.config.usesWorkspace {
                     Button(paused ? "Resume" : "Pause") { model.control(paused ? "resume" : "pause") }
                     Button("Stop",role:.destructive) { model.control("stop") }
                 }
             }.disabled(s.state == "stopping")
-            BarView(fraction:Double(model.live.percent)/100,label:"\(model.live.percent)%")
+            if model.config.usesWorkspace && (model.live.raw.contains("DONE (exit ") || model.live.isReview || model.live.percent == 0) {
+                ProgressView().progressViewStyle(.linear)
+            } else if model.config.usesWorkspace {
+                ProgressView(value:Double(model.live.percent),total:100).progressViewStyle(.linear)
+                Text("About \(model.live.percent)% of the scan is complete.").foregroundStyle(.secondary).font(.callout)
+            } else {
+                BarView(fraction:Double(model.live.percent)/100,label:"\(model.live.percent)%")
+            }
             if !model.config.usesWorkspace {
                 Text("\(s.done) of \(s.total) sources    ·    \(s.found_so_far) postings    ·    \(s.matches_so_far) matches").monospacedDigit()
                 ScrollView { VStack(alignment:.leading,spacing:5) {

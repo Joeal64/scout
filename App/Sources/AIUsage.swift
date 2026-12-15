@@ -31,7 +31,7 @@ enum AgentRun {
 
     /// Runs one prompt. Adds the JSON output flag so token counts come back, then unwraps the reply text.
     static func run(_ key: String, _ path: String, _ args: [String], _ prompt: String, purpose: String,
-                    dir: URL = FileManager.default.temporaryDirectory, timeout: Double) -> (text: String, status: Int32, note: String?) {
+                    dir: URL = FileManager.default.temporaryDirectory, timeout: Double, chat:ChatCancellation? = nil) -> (text: String, status: Int32, note: String?) {
         var a = args
         if key == "claude" { a += ["--output-format", "json"] }
         else if let i = a.firstIndex(of: "exec") { a.insert("--json", at: i + 1) }
@@ -54,7 +54,7 @@ enum AgentRun {
         var cancelled = false
         while p.isRunning {
             let action = session?.action
-            if action == "stop" || Date().timeIntervalSince(start) >= timeout {
+            if chat?.cancelled == true || action == "stop" || Date().timeIntervalSince(start) >= timeout {
                 cancelled = true
                 p.terminate()
                 for _ in 0..<20 where p.isRunning { Thread.sleep(forTimeInterval:0.1) }
@@ -99,8 +99,8 @@ enum AgentRun {
             }
             text = reply
         }
-        if cancelled { e.ok = false; e.note = session?.action == "stop" ? "Review stopped." : "Review took too long. Try again." }
-        else if !e.ok || text.isEmpty || !text.contains("{") {
+        if cancelled { e.ok = false; e.note = chat?.cancelled == true ? "Chat stopped." : session?.action == "stop" ? "Review stopped." : "Review took too long. Try again." }
+        else if !e.ok || text.isEmpty || (chat == nil && !text.contains("{")) {
             e.note = limit(key,[e.note ?? "",text,stderr.text,raw].joined(separator:"\n")) ?? "Couldn’t complete the request. Check sign-in and try again."
             e.ok = false
         }

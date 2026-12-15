@@ -4,6 +4,13 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.7] - 2026-12-15
+
+- Scout has a simpler compass icon with a wider needle and a matching menu bar symbol.
+- Today shows plain progress and the number of LinkedIn pages checked. The raw scanner output is available in Scan log.
+- Ask agent opens a separate read-only window. Ask a side question with /btw and optionally share the current progress summary. Replies cannot steer the scan.
+- Tailor CV compares your CV with today’s roles on your Mac. Review up to ten drafts, export PDF or LaTeX, and search for alumni or hiring teams.
+
 ## [0.3.6] - 2026-12-15
 
 - Settings is laid out like the Mac's own System Settings, with shorter labels and fewer explanations.

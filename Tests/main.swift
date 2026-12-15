@@ -61,3 +61,65 @@ for args in [["Scout"],["Scout","--enable-login-item"],["Scout","-psn_0_123"]] {
 }
 precondition(!LaunchPolicy.showDashboard(firstRun:false,login:false,arguments:["Scout","--settings"]))
 print("Launch checks passed")
+
+import PDFKit
+let cvSample = """
+Alex Example
+alex@example.org
+
+Experience
+Example Works · 2025
+• Ran weekly training
+• Built Python APIs with SQL
+
+Education
+BSc Computing
+"""
+let jobs = (0..<1000).map { i in Role(company:"Example \(i)",title:i == 712 ? "Python developer" : "Data analyst",url:"https://example.org/\(i)",jobTerms:i == 712 ? ["api","sql"] : ["sql","tableau","azure"]) }
+let ranked = CVTailor.rank(jobs,cv:cvSample)
+precondition(ranked.count == 1000 && ranked[0].role == jobs[712])
+let tailored = CVTailor.draft(cvSample,for:ranked[0])
+precondition(tailored.contains("• Built Python APIs with SQL\n• Ran weekly training"))
+precondition(tailored.contains("Alex Example\nApplication for Python developer · Example 712"))
+precondition(!tailored.contains("tableau"))
+let tex = CVExport.latex("Alex\nR&D 100% C# $ ^ _ {a} \\input{untrusted}")
+precondition(tex.contains("R\\&D 100\\% C\\#") && !tex.contains("\\input{"))
+let pdf = try CVExport.pdf(tailored + String(repeating:"\nSample body text 123",count:120) + "\nFinal marker")
+let pdfDoc = PDFDocument(data:pdf)!
+precondition(pdfDoc.pageCount >= 2 && pdfDoc.string!.contains("Final marker") && pdfDoc.string!.contains("Python"))
+let people = CVTailor.people("Example & Co",school:"TU Dublin")!
+precondition(people.contains("%26") && !people.contains("alex"))
+let progressLine = "[##...] 58% | 1835/3124 actions | stages 19/19 ok | LinkedIn 7/40 pages | DONE (all stages ok)"
+precondition(!RunStore.workspaceMessage(progressLine,phase:"scanning").contains("DONE"))
+precondition(RunStore.workspaceMessage(progressLine,phase:"review: Claude Code").contains("Claude Code"))
+let chat = AgentConsole()
+var aiConfig = Config()
+aiConfig.ai.mode = "codex"
+chat.configure(aiConfig)
+chat.messages.append(AgentMessage(sender:"You",body:"Private test"))
+aiConfig.ai.mode = "claude"
+chat.configure(aiConfig)
+precondition(chat.messages.isEmpty && chat.name == "Claude Code")
+let fakeChat = dir.appendingPathComponent("chat")
+try """
+#!/bin/sh
+cat >/dev/null
+echo '{"type":"item.completed","item":{"type":"agent_message","text":"Plain chat reply"}}'
+""".write(to:fakeChat,atomically:true,encoding:.utf8)
+try FileManager.default.setAttributes([.posixPermissions:0o700],ofItemAtPath:fakeChat.path)
+let answer = AgentRun.run("codex",fakeChat.path,[],"Private test",purpose:"Agent chat",timeout:4,chat:ChatCancellation())
+precondition(answer.status == 0 && answer.text == "Plain chat reply")
+let savedUsage = try String(contentsOfFile:AgentRun.log,encoding:.utf8)
+precondition(!savedUsage.contains("Private test") && !savedUsage.contains("Plain chat reply"))
+print("1,000-role CV ranking, evidence, PDF pagination, LaTeX escaping, referral URL, workspace status and private chat checks passed")
+
+precondition(AgentConsole.question("/btw Why is it waiting?") == "Why is it waiting?")
+precondition(AgentConsole.question("/stop") == nil && AgentConsole.question("/btw /run") == nil)
+precondition(AgentConsole.question("Which skills match?") == "Which skills match?")
+
+let exampleStatus = "[############........] 63% | 1991/3124 actions | stages 19/19 ok | LinkedIn 11/40 pages | DONE (all stages ok)"
+let readable = RunStore.workspaceMessage(exampleStatus,phase:"scanning")
+precondition(readable == "Checking LinkedIn · 11 of 40 pages checked")
+chat.observe(LiveState(raw:exampleStatus,percent:63,phase:"scanning",detail:readable))
+precondition(chat.snapshot.contains("63%") && chat.snapshot.contains("11 of 40") && !chat.snapshot.contains("DONE"))
+precondition(chat.log.last?.contains("1991/3124") == true)
