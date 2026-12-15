@@ -1,7 +1,7 @@
 # X
 
 ## Profile
-- Name: **Scout**
+- Name: **Scout Jobs**
 - Handle, **@ScoutJobsApp** (made 15 Dec 2026)
 - Email: scoutmacfeedback@gmail.com
 - Bio: **Stop refreshing job boards. Scout checks them every morning and shows you what's new. Free Mac app, open source.**

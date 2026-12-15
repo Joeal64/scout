@@ -8,18 +8,18 @@ docs = Path(__file__).resolve().parent.parent / 'docs'
 RELEASE = 'https://github.com/Joeal64/scout/releases/latest'
 MENU = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('./#features', 'Features', ''), ('updates.html', "What's new", 'updates'),
         ('./#faq', 'FAQ', ''), ('help.html', 'Help', 'help')]
-FOOTER = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('updates.html', "What's new", 'updates'), ('help.html', 'Help', 'help'),
+FOOTER = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('updates.html', "What's new", 'updates'), ('help.html', 'Help', 'help'), ('graduate-jobs-ireland.html', 'Graduate jobs in Ireland', 'graduate-jobs-ireland'),
           ('privacy.html', 'Privacy', 'privacy'), ('permissions.html', 'Permissions', 'permissions'), ('https://github.com/Joeal64/scout', 'GitHub', '')]
-GUIDES = {'privacy': 'PRIVACY.md', 'permissions': 'PERMISSIONS.md', 'help': 'TROUBLESHOOTING.md'}
+GUIDES = {'privacy': 'PRIVACY.md', 'permissions': 'PERMISSIONS.md', 'help': 'TROUBLESHOOTING.md', 'graduate-jobs-ireland': 'IRELAND.md'}
 LINKS = {'PRIVACY.md': 'privacy.html', 'PERMISSIONS.md': 'permissions.html', 'TROUBLESHOOTING.md': 'help.html'}
 
 def links(items, page):
     return ''.join(f'<a href="{h}"{" aria-current=" + chr(34) + "page" + chr(34) if k == page else ""}>{t}</a>' for h, t, k in items)
 def menu(page):
-    return (f'<nav class="site"><div>\n  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout</a>\n  <div class="tabs">{links(MENU, page)}</div>\n'
+    return (f'<nav class="site"><div>\n  <a class="home" href="./"><img src="assets/icon.png" alt="">Scout Jobs</a>\n  <div class="tabs">{links(MENU, page)}</div>\n'
             f'  <a class="get" href="{RELEASE}">Download</a>\n</div></nav>')
 def footer(page):
-    return f'<footer class="site-foot"><div>\n  <span>Scout</span>\n  <nav aria-label="All pages">{links(FOOTER, page)}</nav>\n</div></footer>'
+    return f'<footer class="site-foot"><div>\n  <span>Scout Jobs</span>\n  <nav aria-label="All pages">{links(FOOTER, page)}</nav>\n</div></footer>'
 
 def inline(t):
     t = html.escape(t, quote=False)
@@ -27,7 +27,7 @@ def inline(t):
     t = re.sub(r'\*\*([^*]+)\*\*', r'<b>\1</b>', t)
     def link(m):
         u = m[2]
-        if not u.startswith(('http', '#')): u = LINKS.get(u.split('/')[-1], 'https://github.com/Joeal64/scout/blob/main/docs/' + u)
+        if u != './' and not u.startswith(('http', '#')): u = LINKS.get(u.split('/')[-1], 'https://github.com/Joeal64/scout/blob/main/docs/' + u)
         return f'<a href="{u}">{m[1]}</a>'
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', link, t)
 
@@ -99,6 +99,7 @@ SEO = {
     'setup': ('setup', 'Install Scout on your Mac · Scout Jobs', 'How to install Scout, connect Claude Code or Codex, add the browser extension and run your first job scan, with a short video for each step.'),
     'updates': ('updates', "What's new in Scout · Scout Jobs", 'Release notes and downloads for Scout, the free job search app for Mac.'),
     'help': ('help', 'Help · Scout Jobs', "Fixes for common problems with Scout: your Mac won't open it, the daily scan didn't run, or a job board couldn't be read."),
+    'graduate-jobs-ireland': ('graduate-jobs-ireland', 'Where to find graduate software jobs in Ireland (2027) · Scout Jobs', 'The best places to find graduate software, data and IT jobs in Ireland, what to check in each posting, and which job titles to search for. Written by a final-year student in Dublin.'),
     'privacy': ('privacy', 'Privacy · Scout Jobs', 'Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.'),
     'permissions': ('permissions', 'Permissions · Scout Jobs', 'The Mac and browser permissions Scout asks for, and what each one is for.'),
 }

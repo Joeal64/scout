@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Scout icon">
+  <img src="docs/assets/icon.png" width="128" alt="Scout Jobs icon">
 </p>
 
-<h1 align="center">Scout</h1>
+<h1 align="center">Scout Jobs</h1>
 
 <p align="center">
   Fresh job openings every morning, right in your Mac's menu bar.<br>
