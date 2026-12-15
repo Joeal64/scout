@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.3.10] - 2026-12-15
+## [0.4.0] - 2026-12-15
 
 - Scout is black and white now, to match the new icon, in light and dark mode. Red and orange are only used for warnings.
 - Took the logo out of the sidebar.
