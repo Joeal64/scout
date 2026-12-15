@@ -22,32 +22,18 @@ func icon(_ s:CGFloat) -> Data {
             let rim = NSBezierPath(roundedRect:box.insetBy(dx:4,dy:4),xRadius:185,yRadius:185)
             NSColor.black.withAlphaComponent(0.10).setStroke(); rim.lineWidth = 6; rim.stroke()
         }
-        let centre = NSPoint(x:512,y:512)
-        let bearing:CGFloat = 54
-        let gap:CGFloat = tiny ? 23 : 16
-        for offset:CGFloat in [0,180] {
-            let arc = NSBezierPath()
-            arc.appendArc(withCenter:centre,radius:284,startAngle:bearing+offset+gap,endAngle:bearing+offset+180-gap)
-            arc.lineCapStyle = .round
-            arc.lineWidth = tiny ? 72 : 54
-            NSColor.black.setStroke(); arc.stroke()
-        }
-        let theta = bearing * .pi / 180
-        func point(_ a:CGFloat,_ b:CGFloat) -> NSPoint {
-            NSPoint(x:512+cos(theta)*a-sin(theta)*b,y:512+sin(theta)*a+cos(theta)*b)
-        }
-        let width:CGFloat = tiny ? 128 : 110
-        let needle = NSBezierPath()
-        needle.move(to:point(356,0))
-        needle.line(to:point(0,width))
-        needle.line(to:point(-324,0))
-        needle.line(to:point(0,-width))
-        needle.close()
-        NSColor.black.setFill(); needle.fill()
-        NSColor.black.setStroke(); needle.lineJoinStyle = .round; needle.lineWidth = 9; needle.stroke()
-        let radius:CGFloat = tiny ? 53 : 47
-        let hub = NSBezierPath(ovalIn:NSRect(x:512-radius,y:512-radius,width:radius*2,height:radius*2))
-        NSColor.white.setFill(); hub.fill()
+        // A trail in the shape of an S, leading to a spot.
+        let trail = NSBezierPath()
+        trail.move(to:NSPoint(x:329,y:308)); trail.line(to:NSPoint(x:529,y:308))
+        trail.appendArc(withCenter:NSPoint(x:529,y:402),radius:94,startAngle:-90,endAngle:90,clockwise:false)
+        trail.line(to:NSPoint(x:441,y:496))
+        trail.appendArc(withCenter:NSPoint(x:441,y:590),radius:94,startAngle:270,endAngle:90,clockwise:true)
+        trail.line(to:NSPoint(x:tiny ? 535 : 549,y:684))
+        trail.lineCapStyle = .round; trail.lineWidth = tiny ? 94 : 84
+        NSColor.black.setStroke(); trail.stroke()
+        func dot(_ r:CGFloat) -> NSBezierPath { NSBezierPath(ovalIn:NSRect(x:663-r,y:684-r,width:r*2,height:r*2)) }
+        NSColor.black.setFill(); dot(tiny ? 80 : 74).fill()
+        if !tiny { NSColor.white.setFill(); dot(26).fill() }
         return true
     }
     return NSBitmapImageRep(data:image.tiffRepresentation!)!.representation(using:.png,properties:[:])!

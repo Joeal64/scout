@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.4.1] - 2026-12-15
 
+- New icon: a trail in the shape of an S.
 - Ask agent can read your latest scan. Ask what to apply to first, why a role was ruled out or what went wrong. It can't change the scan, your results or your settings.
 
 ## [0.4.0] - 2026-12-15

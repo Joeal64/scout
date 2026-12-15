@@ -27,7 +27,7 @@ struct ExtensionSetup: View {
                 do {
                     let copy = URL(fileURLWithPath: Paths.support).appendingPathComponent("ScoutExtension")
                     try FileManager.default.createDirectory(at: copy, withIntermediateDirectories: true)
-                    for file in ["manifest.json", "fields.js", "popup.html", "popup.js"] {
+                    for file in ["manifest.json", "fields.js", "popup.html", "popup.js", "icon128.png"] {
                         try Data(contentsOf: folder.appendingPathComponent(file)).write(to: copy.appendingPathComponent(file), options: .atomic)
                     }
                     NSWorkspace.shared.activateFileViewerSelecting([copy])

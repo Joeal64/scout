@@ -23,14 +23,20 @@ func ease(_ t: Double) -> Double { let x = max(0, min(1, t)); return x < 0.5 ? 4
 func seg(_ t: Double, _ a: Double, _ b: Double) -> Double { ease((t - a) / (b - a)) }
 
 // ---------- building blocks ----------
-struct CompassGlyph: View {
+struct TrailGlyph: View {
     var size: CGFloat = 16; var color: Color = .white
     var body: some View {
-        ZStack {
-            Circle().stroke(color, lineWidth: size * 0.1)
-            Path { p in p.move(to: CGPoint(x: size*0.5, y: size*0.15)); p.addLine(to: CGPoint(x: size*0.62, y: size*0.5)); p.addLine(to: CGPoint(x: size*0.38, y: size*0.5)); p.closeSubpath() }
-                .fill(color).rotationEffect(.degrees(35))
-        }.frame(width: size, height: size)
+        Path { p in
+            let k = size / 16
+            func q(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * k, y: (16 - y) * k) }
+            p.move(to: q(2.6, 2.4)); p.addLine(to: q(8.3, 2.4))
+            p.addArc(center: q(8.3, 5.1), radius: 2.7 * k, startAngle: .degrees(90), endAngle: .degrees(-90), clockwise: true)
+            p.addLine(to: q(5.6, 7.8))
+            p.addArc(center: q(5.6, 10.5), radius: 2.7 * k, startAngle: .degrees(90), endAngle: .degrees(270), clockwise: false)
+            p.addLine(to: q(8.6, 13.2))
+        }.stroke(color, style: StrokeStyle(lineWidth: size * 0.13, lineCap: .round))
+            .overlay(alignment: .topLeading) { Circle().fill(color).frame(width: size * 0.3, height: size * 0.3).offset(x: size * 0.645, y: size * 0.025) }
+            .frame(width: size, height: size)
     }
 }
 struct AppIcon: View {
@@ -209,7 +215,7 @@ struct MenuBarMock: View {
         HStack(spacing: 18) {
             Spacer()
             HStack(spacing: 6) {
-                CompassGlyph(size: 16)
+                TrailGlyph(size: 16)
                 Text(done ? "✓" : percent.map { "\($0)%" } ?? "").font(.system(size: 14, weight: .medium).monospacedDigit())
             }.padding(.horizontal, 8).padding(.vertical, 3).background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 5))
             Image(systemName: "wifi"); Image(systemName: "battery.100"); Text("Mon 14 Dec  08:01").font(.system(size: 14, weight: .medium))

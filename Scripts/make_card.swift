@@ -1,4 +1,4 @@
-// Renders a 1920x1080 title card for the promo video: compass icon, a headline and a subline.
+// Renders a 1920x1080 title card for the promo video: Scout icon, a headline and a subline.
 // Usage: make_card <icon.png|-> "<headline>" "<subline>" <out.png>
 import AppKit
 let a = CommandLine.arguments

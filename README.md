@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Scout icon: a compass">
+  <img src="docs/assets/icon.png" width="128" alt="Scout icon">
 </p>
 
 <h1 align="center">Scout</h1>
