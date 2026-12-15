@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.8] - 2026-12-15
+
+- The AI can now check every match. It used to look at the first 25 only, and trying again sent the same 25. It now checks up to 100 in one go and carries on from there when you choose Check the rest.
+- Scout only uses the AI you picked. Company and recruiter research used to switch to the other one without saying so.
+- Setup and the AI page show whether Claude Code and Codex are ready, signed out, out of usage or not installed. If yours is somewhere unusual, choose Locate.
+- If an agent is out of usage, you see when it resets before you start a scan. The message goes away by itself after that.
+- Added SmartRecruiters and Workable job boards, and a new list of large European employers like Bosch, Experian and Sopra Steria. The lists now cover 221 companies.
+- Stopping during an AI check keeps the roles it already checked.
+- Ask agent is simpler. Just type your question, even during a scan.
+
 ## [0.3.7] - 2026-12-15
 
 - Scout has a simpler compass icon with a wider needle and a matching menu bar symbol.

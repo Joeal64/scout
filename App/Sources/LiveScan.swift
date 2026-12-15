@@ -103,7 +103,7 @@ struct ReviewRecovery: View {
         VStack(alignment:.leading,spacing:9) {
             Label(message,systemImage:"exclamationmark.triangle").fixedSize(horizontal:false,vertical:true)
             HStack {
-                Button("Retry review") { retry(key) }
+                Button(message.contains("checking by") ? "Check the rest" : "Retry review") { retry(key) }
                 if case .some(.some(true)) = usage.login[other] {
                     Button("Try with " + AgentRun.name(other)) { retry(other) }
                 }

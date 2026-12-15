@@ -140,7 +140,7 @@ enum ScanEngine {
         }
     }
 
-    static func company(_ c: Company) throws -> [Posting] {
+    static func company(_ c: Company, _ prefs: Config = Config()) throws -> [Posting] {
         let name = c.name.isEmpty ? c.board : c.name
         switch c.ats {
         case "greenhouse":
@@ -170,6 +170,48 @@ enum ScanEngine {
                                title: j["title"] as? String ?? "", location: ([j["location"] as? String ?? ""] + extra).joined(separator: "; "),
                                url: j["jobUrl"] as? String ?? "", posted: (j["publishedAt"] as? String).map { String($0.prefix(10)) },
                                remote: j["isRemote"] as? Bool ?? false, description: j["descriptionPlain"] as? String ?? "")
+            }
+        case "smartrecruiters":
+            let list = "https://api.smartrecruiters.com/v1/companies/\(c.board)/postings?limit=100"
+            var rows: [[String: Any]] = [], ids = Set<String>(), total = 0
+            func read(_ query: String, pages: Int) throws {
+                for n in 0..<pages {
+                    let d = try getJSON(list + query + "&offset=\(n * 100)") as? [String: Any]
+                    let page = d?["content"] as? [[String: Any]] ?? []
+                    total = d?["totalFound"] as? Int ?? 0
+                    rows += page.filter { ids.insert($0["id"] as? String ?? "").inserted }
+                    if page.count < 100 { break }
+                    Thread.sleep(forTimeInterval: 0.3)
+                }
+            }
+            try read("", pages: 1)
+            // Some employers list thousands of jobs, so search those by level word instead of reading everything.
+            if total > 1000 && !prefs.title_include.isEmpty {
+                for w in prefs.title_include.prefix(8) { try read("&q=" + (w.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? w), pages: 4) }
+            } else if total > 100 { try read("", pages: 10) }
+            var details = 0
+            return rows.map { j in
+                let loc = j["location"] as? [String: Any], id = j["id"] as? String ?? ""
+                var p = Posting(provider: "SmartRecruiters", provider_url: "https://careers.smartrecruiters.com/\(c.board)", company: name,
+                                title: j["name"] as? String ?? "", location: loc?["fullLocation"] as? String ?? loc?["city"] as? String ?? "",
+                                url: "https://jobs.smartrecruiters.com/\(c.board)/\(id)", posted: (j["releasedDate"] as? String).map { String($0.prefix(10)) },
+                                remote: loc?["remote"] as? Bool ?? false, description: "")
+                // The list has no descriptions, so read them only for roles that already match.
+                if details < 20, check(p, prefs).0 {
+                    details += 1
+                    let d = try? getJSON("https://api.smartrecruiters.com/v1/companies/\(c.board)/postings/\(id)", tries: 1) as? [String: Any]
+                    let parts = (d?["jobAd"] as? [String: Any])?["sections"] as? [String: Any] ?? [:]
+                    p.description = plain(parts.keys.sorted().compactMap { (parts[$0] as? [String: Any])?["text"] as? String }.joined(separator: " "))
+                }
+                return p
+            }
+        case "workable":
+            let d = try getJSON("https://apply.workable.com/api/v1/widget/accounts/\(c.board)?details=true") as? [String: Any]
+            return (d?["jobs"] as? [[String: Any]] ?? []).map { j in
+                Posting(provider: "Workable", provider_url: "https://apply.workable.com/\(c.board)", company: name, title: j["title"] as? String ?? "",
+                        location: ["city", "state", "country"].compactMap { j[$0] as? String }.filter { !$0.isEmpty }.joined(separator: ", "),
+                        url: j["url"] as? String ?? "", posted: (j["published_on"] as? String).map { String($0.prefix(10)) },
+                        remote: j["telecommuting"] as? Bool ?? false, description: plain(j["description"] as? String))
             }
         default:
             throw NSError(domain: "Scout", code: 3, userInfo: [NSLocalizedDescriptionKey: "unknown job board type \(c.ats)"])
@@ -263,7 +305,7 @@ enum ScanEngine {
         (p.company + "|" + p.title).lowercased().replacingOccurrences(of: "[^a-z0-9|]", with: "", options: .regularExpression)
     }
     /// Prefer the employer's own board over job aggregators.
-    static func rank(_ p: Posting) -> Int { ["Greenhouse", "Lever", "Ashby"].contains(p.provider) ? 0 : p.provider == "LinkedIn" ? 2 : 1 }
+    static func rank(_ p: Posting) -> Int { ["Greenhouse", "Lever", "Ashby", "SmartRecruiters", "Workable"].contains(p.provider) ? 0 : p.provider == "LinkedIn" ? 2 : 1 }
 
     // MARK: matching
 
@@ -332,7 +374,7 @@ enum ScanEngine {
         if c.sources.jobicy { plan.append(("Jobicy", jobicy)) }
         if c.sources.workingnomads { plan.append(("Working Nomads", workingnomads)) }
         if c.sources.linkedin && !c.usesWorkspace { plan.append(("LinkedIn", { try linkedin(c) })) }
-        for co in Packs.companies(c) { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co) })) }
+        for co in Packs.companies(c) { plan.append((co.name.isEmpty ? co.board : co.name, { try company(co, c) })) }
         let retry = ProcessInfo.processInfo.environment["SCOUT_REVIEW_ONLY"]
         if let retry { plan = []; c.ai.mode = retry }
         let session = ScanSession(run,plan.count)
@@ -416,7 +458,6 @@ enum ScanEngine {
             summary["roles"] = rows
             if rows.count != fresh.count { summary["headline"] = "\(rows.count) matches today, including earlier results" }
         }
-        let base = summary
         let count = (summary["roles"] as? [[String:Any]])?.count ?? 0
         if session.checkpoint(), c.ai.mode != "none", !c.usesWorkspace {
             session.stats.matches_so_far = count
@@ -431,12 +472,17 @@ enum ScanEngine {
             if session.checkpoint() { session.publish("Review finished") }
         }
         if session.stopped {
-            summary = base
+            // Keep whatever the AI finished before the stop and flag the rest.
             if c.ai.mode != "none" {
-                summary["roles"] = (base["roles"] as? [[String:Any]] ?? []).map { row in var r = row; r["unchecked"] = true; return r }
+                summary["roles"] = (summary["roles"] as? [[String:Any]] ?? []).map { row in
+                    var r = row
+                    if r["reviewed"] == nil { r["unchecked"] = true }
+                    return r
+                }
             }
+            summary["agentProblem"] = nil; summary["failedAgent"] = nil
             summary["state"] = "partial"
-            summary["headline"] = "Stopped early. Kept \(count) matching roles."
+            summary["headline"] = "Stopped early. Kept \((summary["roles"] as? [[String:Any]])?.count ?? 0) matching roles."
         }
         errors = summary["errors"] as? [String] ?? []
         guard let data = try? JSONSerialization.data(withJSONObject:summary,options:[.prettyPrinted,.sortedKeys]),

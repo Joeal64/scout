@@ -27,129 +27,87 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/today.png" width="640" alt="Today page with a finished run, an upcoming assessment and new roles">
+  <img src="docs/assets/today.png" width="640" alt="Today page after a scan, with new roles">
 </p>
 
-Job hunting means opening the same job boards every day to check for anything new. Scout does that for you. Each morning it checks the job boards and company career pages you choose, keeps only the roles that fit your settings, and shows you what's **new since yesterday**, along with your upcoming assessments and deadlines.
+I was opening the same career pages every morning during my graduate job search to see if anything new had come up. Most days nothing had. So I built Scout to check them for me.
 
-It was built for a graduate job search, but it works for any level: set the level, field and locations you want.
-
-## Run a scan
-
-Choose **Run Scan** at the top right of Today, use the button at the bottom of the sidebar on other pages, or press ⌘R. During a scan the button shows progress. Choose **Run Scan Again** to check for more openings. Built-in scans retain the day’s earlier matches. Workspace reruns move the previous run to `runs/archive` before starting a fresh scan. Scheduled scans still run once a day.
+It reads the job boards you pick once a day and shows only what's new, with links to apply. I built it for graduate roles, but you can set any level, field and location.
 
 ## What it does
 
-- **A menu-bar progress bar.** A compass indicator shows today's scan as a percentage, then a ✓ when it's done or a red ! if something went wrong.
-- **Runs itself.** It scans once a day on your first login, wake or unlock after an hour you pick. It never runs twice in one day unless you ask.
-- **Only what's new.** Roles you have already seen don't come back. Each role shows where it came from ("via Greenhouse") with a link to the original posting.
-- **Your filters.** Level words (graduate, junior, new grad), field words (software, data, AI), titles to skip, locations, remote roles, and a maximum years of experience. Matching is by whole word, so "AI" doesn't match "paid".
-- **Deadlines at a glance.** Add your online assessments and closing dates. Anything due within 2 days goes to the top in red.
-- **A summary popup** when the run finishes, and an **error popup** if a source or review fails.
-- **Today and History.** Follow the live run, or look back at earlier runs and their reports.
-- **Optional AI review.** If you use [Claude Code](https://docs.claude.com/en/docs/claude-code/setup) or [Codex](https://github.com/openai/codex), Scout can ask one of them to open each posting and remove roles that don't really fit. They can also alternate, with the other giving a quick second check. It uses your own signed-in tool; Scout never sees a password.
-- **Workspace mode** for power users: point Scout at your own scanner folder and it shows that scanner's progress and results, and writes your settings back to it.
+- **Scans once a day.** It starts the first time you open your Mac, after an hour you choose. Press ⌘R to run one yourself.
+- **Shows what it's doing.** You can see which board it's on and how many matches it has, and pause or stop it. If you stop early, it keeps what it found.
+- **Tells you why a role matched.** You get two reasons, and a warning if the posting says something like "graduating by Summer 2026" or no visa sponsorship.
+- **Shows what it ruled out,** with the reason, so you can check it didn't get one wrong.
+- **Keeps track of applications.** Mark a role as saved, applied, interview, offer or rejected. Online assessments and closing dates show up before they're due.
+- **Helps you apply.** It can compare your CV with today's roles and make drafts you edit and export. A browser extension copies your contact details into forms.
+- **Helps you find someone to message.** It looks up the company, suggests a recruiter and writes a short draft.
 
-<p align="center">
-  <img src="docs/assets/summary.png" width="300" alt="Summary popup with urgent deadline and new roles">
-  <img src="docs/assets/onboarding.png" width="330" alt="First-run setup">
-</p>
+Scout never applies for a job or sends a message. You always do that part.
 
 ## Where the jobs come from
 
-Scout only reads **public job-posting APIs** that are meant to be read:
-
-| Source | Covers | Default |
+| Source | What it covers | Default |
 |---|---|---|
-| [Arbeitnow](https://www.arbeitnow.com) | jobs across Europe | on |
-| Company boards on **Greenhouse** and **Lever** | any company you add (e.g. Stripe, Palantir) | on (3 examples) |
-| Company boards on **Ashby** | any company you add | off: add one in Settings |
-| [Remotive](https://remotive.com) | remote software jobs | off: its terms ask for credit and limit reuse; Scout shows "via Remotive" and links back |
+| Company job boards | 221 companies in lists you tick, like big tech, AI, fintech, trading, Ireland and large European employers. You can add your own too | on, 3 lists |
+| [Arbeitnow](https://www.arbeitnow.com) | Jobs across Europe | on |
+| [Simplify's new-grad list](https://github.com/SimplifyJobs/New-Grad-Positions) | Graduate tech roles worldwide, updated by hand | off |
+| [Remotive](https://remotive.com), RemoteOK, Himalayas, Jobicy, Working Nomads | Remote jobs, mostly for experienced people | off |
+| LinkedIn | Its public job pages, with no login | off |
 
-It does **not** scrape LinkedIn, Indeed or other sites whose terms forbid it. Requests are paced and identify themselves as `Scout`.
+Company boards are read from Greenhouse, Lever, Ashby, SmartRecruiters and Workable. These are the systems companies use to post jobs, and they have public feeds for this.
+
+LinkedIn is off because it's slow, it often blocks repeated requests, and its terms don't allow automated access. Scout explains this before you turn it on.
+
+Indeed and IrishJobs block apps, so Scout doesn't read them. If you use Claude Code or Codex, they can search those sites for you instead. [More on sources](docs/JOB_SOURCES.md).
+
+## Do you need AI?
+
+No. Without it, Scout filters by title, location, date and years of experience. That takes about a minute and it's free.
+
+The filters can't catch everything though, like a "graduate" role that really wants three years. If you pick an AI, it reads each role and drops the ones that don't fit. You can use:
+
+- **Claude Code or Codex**, with your own account. They can also search the web, so you need one of them for company and recruiter research. Scout checks up to 100 roles at a time, so one scan doesn't use up your plan.
+- **Ollama or LM Studio**, which are free and run on your Mac. They can't search the web.
+- **A hosted model** like Kimi or Qwen, with your own API key. The key is kept in your Mac's Keychain.
+
+Scout only uses the one you pick. If it's signed out or runs out of usage, your matches are kept and you can try again later. AI can get things wrong, so check the posting before you apply.
+
+You can also press ⌘J to ask it a question while a scan is running. Your questions can't change the scan.
 
 ## Install
 
-> **Preview build:** Scout is not yet notarized by Apple, because that needs a paid developer account. The app is open source, so you can read the code or [build it yourself](CONTRIBUTING.md#build-from-source).
-
-1. Download **Scout-0.2.2.dmg** from the [latest release](https://github.com/Joeal64/scout/releases/latest).
+1. Download the `.dmg` from the [latest release](https://github.com/Joeal64/scout/releases/latest).
 2. Open it and drag **Scout** into **Applications**.
-3. The first time, **right-click Scout → Open → Open**. Or open it normally, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
-4. Choose whether to set up AI and browser integration, then review your filters and start a scan.
+3. The first time, open Scout, then go to **System Settings → Privacy & Security** and click **Open Anyway**.
 
-**You need:** macOS 14 Sonoma or later, on Apple silicon or Intel.
+Your Mac shows a warning because Scout isn't notarised by Apple, which needs a paid developer account. The code is all here, so you can read it or [build it yourself](CONTRIBUTING.md#build-from-source).
 
-## Private by default
+You need macOS 14 or later, on Apple silicon or Intel. Scout updates itself after that.
 
-Scout stores your settings and results in `~/Library/Application Support/Scout`. Optional AI requests go to the provider you select. Scout does not run an analytics service. See [PRIVACY.md](docs/PRIVACY.md) and [PERMISSIONS.md](docs/PERMISSIONS.md).
+## Browser extension
 
-## From a match to an interview
+The extension fills in your name, email and other details on Greenhouse, Lever and Ashby forms. It works in Chrome and Edge, but it isn't in their stores yet, so you load it yourself. **Application Kit** in Scout shows the steps.
 
-Save a match or mark it applied from Today or History. Applications lets you filter by Saved, Applied, Interview, Offer and Rejected. Hide a match with Undo or restore all hidden roles in Applications.
+It shows you what it will fill first, only uses empty boxes, and never submits the form. It skips dropdowns, screening questions and file uploads.
 
-Use Recruiter draft on a role to prepare a connection note and an email. Add a recruiter and a relevant project, then review the wording. Scout can copy a draft, open a LinkedIn profile or open your email composer. You send it yourself.
+## Privacy
 
-In Assessments, add an invitation, its due time and an optional Gmail conversation URL. When no conversation is provided, Scout offers a Gmail search. It does not read your inbox. Reminders run while Scout is open, including in the menu bar, on the day before and the date of the deadline. Mark a task complete to stop reminders.
+There's no account and no tracking. Your settings, results and applications stay in `~/Library/Application Support/Scout`. If you use an AI, your search preferences and the roles go to the one you picked. [PRIVACY.md](docs/PRIVACY.md) lists everything Scout connects to.
 
-![Application stages with example data](docs/assets/applications.png)
+## What's next
 
-## Search setup with a CV
+- Put the extension in the Chrome store.
+- Get Scout notarised, so the warning goes away.
+- Add saved searches and follow-up dates.
 
-Paste a description or import a text-based PDF, DOCX or TXT. Review the extracted text and remove identifiers before sending to Claude Code or Codex. Choose suggested titles, fill in missing preferences and review the proposed filters before saving. Without AI you can enter all filters manually.
+Found a problem or have an idea? [Open an issue](https://github.com/Joeal64/scout/issues/new/choose).
 
-## First launch and Application Kit preview
+## For developers
 
-After Welcome, Scout offers optional AI setup and a Chrome or Edge extension before asking for job preferences. Skip either to scan without them. Existing users can open Settings for AI or Application Kit for the extension.
+- [Build and contribute](CONTRIBUTING.md) and the [settings file](docs/CONFIG.md).
+- `bash Tests/check.sh` runs the offline tests. `Tests/integration.sh` uses real public job boards. `Tests/live_agents.sh` uses your own Claude Code and Codex, so it uses a little of your plan.
+- You can point Scout at your own scanner folder in **Settings → Advanced**, and it shows that scanner's progress and results.
 
-In Application Kit, expand the setup instructions and choose Show extension folder. Open your browser’s extensions manager, enable Developer mode and load the ScoutExtension folder as an unpacked extension. This preview is not distributed through a browser store. To update, reveal the folder again and reload the extension in your browser.
-
-Import a CV locally or enter contact details. Review them and choose Copy profile for extension. On a supported hosted application, open Scout’s extension, paste, preview, select fields and fill. Only visible, empty, unambiguous contact inputs on supported Greenhouse, Ashby and Lever domains are eligible. Embedded forms, dropdowns, screening questions and document uploads require manual entry. Confirm each value before submitting yourself.
-
-## Roadmap
-
-- Add custom follow-up dates and saved searches.
-- Expand the Application Kit to support education and experience.
-- Test more hosted application layouts and prepare a browser store release.
-- Saved filters, more public job sources, Homebrew install, notarized builds.
-
-Ideas welcome in [issues](https://github.com/Joeal64/scout/issues/new/choose).
-
-## Settings file
-
-Everything in the app is also in a plain JSON file; see [docs/CONFIG.md](docs/CONFIG.md).
-
-## Contributing and licence
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Scout is [MIT licensed](LICENSE). © 2026 Joeal Joseph.
-
-## Scan controls and review
-
-Today shows the active source, counts and recent events. Pause takes effect between requests. Stop saves a partial report. Rerunning on the same day preserves earlier matches. External workspace scanners manage their own progress and controls.
-
-Choose **AI → Runs the scan**. The default uses your filters without any AI. Claude Code and Codex can review up to 25 matches and search the web. If a review fails, retry it on the saved results. Check the AI page for recent usage.
-
-- **Ollama** uses the local server on port 11434. Start it, choose an installed model or confirm the optional Qwen 3 8B download. Allow about 5 GB of disk space.
-- **LM Studio** uses the local server on port 1234. Load a model, start the server and select it in Scout.
-- **Hosted model** requires an HTTPS OpenAI-compatible base URL, a model with JSON support and your own API key. The key is saved in macOS Keychain for that endpoint. Providers can charge for requests. Selected job details, posting text and search preferences go to the server. Only send CV text you are happy to share.
-
-Local and hosted model review works in batches of five. Scout saves short extracts from the downloaded descriptions in the run folder for retries. If evidence is missing, the match stays visible as unchecked. Results can be wrong. Check the original listing.
-
-## Testing
-
-Run `bash Tests/check.sh` for offline checks. The optional `bash Tests/integration.sh` exercises the dashboard model and real child scanner on public company boards using temporary data. `python3 Tests/live_scan.py build/Scout.app/Contents/MacOS/Scout` also tests a 20-second pause and the opt-in LinkedIn wait. These checks never apply or send messages.
-
-## Tailor your CV
-
-Choose **Tailor CV** on Today or in Application Kit. Import a text-based PDF, DOCX or TXT. Scout compares the available roles with terms from your CV. Hidden and already applied roles are skipped. The built-in scanner saves recognised terms from job descriptions. Older and workspace results use job titles and available match notes.
-
-Scores measure overlap with a fixed vocabulary. Title terms count three times. Up to 70 points come from weighted coverage and up to 30 from the number of shared terms. Scores are not hiring probabilities. A missing term may simply use different wording.
-
-The top ten matches with evidence get editable drafts. Scout adds an application heading and prioritises matching skills and adjacent bullets. Check text extraction and dates before exporting. Use XeLaTeX or LuaLaTeX for the source file. Direct PDF export needs no TeX installation. The original CV and draft text remain in memory until replaced, cleared or Scout quits. Files you explicitly export stay on disk.
-
-Alumni and hiring team links open a Google search for public profiles. The search includes the company and school or job function, never your CV. Verify each result yourself. Nothing is sent to recruiters.
-
-## Ask agent
-
-Press **Command-J** or choose **Ask agent**. Type a question with or without **/btw**. The conversation is separate from the scan. The selected provider receives your message and up to nine preceding chat messages. The optional status line is shown before sending. Previous messages can include earlier status snapshots. The CV, full report and raw log are never automatically attached. Clear the chat to start fresh. The provider’s own usage charges and retention rules may apply.
-
-**Scan log** shows recent status updates observed while Scout was open. It is read only. The percentage is an estimate based on work in earlier scans. A stage marker is not a guarantee that the scan has finished.
+[MIT licence](LICENSE). © 2026 Joeal Joseph.

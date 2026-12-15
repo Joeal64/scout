@@ -50,6 +50,10 @@ for dark in [false,true] {
     }
     try render(SummaryPopup(s:summary,extraErrors:[],openReport:{},openApp:{},close:{}),"summary",470,620,dark)
 }
+let cards = AgentsModel()
+cards.list = [AgentStatus(key:"claude",name:"Claude Code",path:"/x",version:"2.1.347",signed:false),AgentStatus(key:"codex",name:"Codex",path:"/x",version:"0.177.4",signed:true,limit:"Out of usage until 4:14 PM")]
+var codexAI = Config.AI(); codexAI.mode = "codex"
+for dark in [false,true] { try render(AgentSetup(agents:cards,ai:.constant(codexAI),quick:.constant(true)).padding(20),"agent-states",520,270,dark) }
 for dark in [false,true] {
     model.page = "today"
     model.live = LiveState(stats:ScanStats(current:"Scan paused",done:5,total:10,found_so_far:350,matches_so_far:3,recent:["Reading company listings","Scan paused"],state:"paused"),percent:45,phase:"scanning")

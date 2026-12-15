@@ -29,5 +29,5 @@ Settings live in `~/Library/Application Support/Scout/config.json`. The app edit
 }
 ```
 
-- **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`.
+- **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`, `careers.smartrecruiters.com/<id>`, `apply.workable.com/<id>`.
 - **ai.mode** is one of `none`, `claude`, `codex` or `alternate`.

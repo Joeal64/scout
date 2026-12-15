@@ -136,7 +136,7 @@ struct DashboardView: View {
                         Spacer()
                         Image(systemName:"arrow.up.right.square").foregroundStyle(.secondary)
                     }.padding(.horizontal,10).padding(.vertical,7).contentShape(Rectangle())
-                }.buttonStyle(.plain).keyboardShortcut("j",modifiers:.command).help("Open /btw and the scan log")
+                }.buttonStyle(.plain).keyboardShortcut("j",modifiers:.command).help("Ask a question or see the scan log")
                 SidebarButton(id: "history", title: "History", icon: "clock.arrow.circlepath", m: m)
                 Spacer()
                 SidebarButton(id: "ai", title: "AI", icon: "sparkles", m: m)

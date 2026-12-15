@@ -160,7 +160,7 @@ struct ModelClient {
                         continue
                     }
                 }
-                row["unchecked"] = nil
+                row["unchecked"] = nil; row["reviewed"] = ai.model
                 if keep { row["why"] = [reason]; kept.append(row) }
                 else { row["reason"] = ai.model + " · " + reason; excluded.insert(row,at:0) }
             }

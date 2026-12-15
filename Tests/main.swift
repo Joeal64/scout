@@ -123,3 +123,14 @@ precondition(readable == "Checking LinkedIn · 11 of 40 pages checked")
 chat.observe(LiveState(raw:exampleStatus,percent:63,phase:"scanning",detail:readable))
 precondition(chat.snapshot.contains("63%") && chat.snapshot.contains("11 of 40") && !chat.snapshot.contains("DONE"))
 precondition(chat.log.last?.contains("1991/3124") == true)
+
+let hit = ISO8601DateFormatter().string(from:Calendar.current.date(bySettingHour:15,minute:0,second:0,of:Date())!)
+let hitDate = ISO8601DateFormatter().date(from:hit)!
+func spent(_ note:String?) -> [UsageEntry] { [UsageEntry(at:hit,agent:"codex",purpose:"Run the scan",seconds:1,ok:false,note:note)] }
+let codexLimit = AgentRun.limit("codex","You’ve hit your usage limit. Try again at 4:14 PM.")
+precondition(AgentRun.limited("codex",spent(codexLimit),now:hitDate.addingTimeInterval(600)) == "Out of usage until 4:14 PM")
+precondition(AgentRun.limited("codex",spent(codexLimit),now:hitDate.addingTimeInterval(5000)) == nil)
+precondition(AgentRun.limited("claude",spent(codexLimit),now:hitDate) == nil)
+precondition(AgentRun.limited("codex",spent(AgentRun.limit("codex","quota")),now:hitDate.addingTimeInterval(600)) != nil)
+precondition(AgentRun.limited("codex",spent(nil),now:hitDate) == nil)
+print("Usage limit shows and clears at its reset time")

@@ -41,12 +41,12 @@ struct CompaniesEditor: View {
     @Binding var companies: [Company]
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Company job boards (Greenhouse, Lever or Ashby)").font(.system(size: 12, weight: .semibold))
+            Text("Company job boards").font(.system(size: 12, weight: .semibold))
             ForEach(companies.indices, id: \.self) { i in
                 HStack {
                     TextField("Name", text: $companies[i].name).textFieldStyle(.roundedBorder).frame(width: 130)
                     Picker("", selection: $companies[i].ats) {
-                        Text("Greenhouse").tag("greenhouse"); Text("Lever").tag("lever"); Text("Ashby").tag("ashby")
+                        Text("Greenhouse").tag("greenhouse"); Text("Lever").tag("lever"); Text("Ashby").tag("ashby"); Text("SmartRecruiters").tag("smartrecruiters"); Text("Workable").tag("workable")
                     }.labelsHidden().frame(width: 120)
                     TextField("Board id, e.g. stripe", text: $companies[i].board).textFieldStyle(.roundedBorder)
                     Button { companies.remove(at: i) } label: { Image(systemName: "minus.circle.fill").foregroundColor(.red) }.buttonStyle(.plain)

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "checked": "2026-12-14",
+ "checked": "2026-12-15",
  "packs": [
   {
    "id": "big-tech",
@@ -25,6 +25,11 @@
      "name": "Asana",
      "ats": "greenhouse",
      "id": "asana"
+    },
+    {
+     "name": "Canva",
+     "ats": "smartrecruiters",
+     "id": "Canva"
     },
     {
      "name": "Cloudflare",
@@ -147,6 +152,11 @@
      "id": "samsara"
     },
     {
+     "name": "ServiceNow",
+     "ats": "smartrecruiters",
+     "id": "ServiceNow"
+    },
+    {
      "name": "Squarespace",
      "ats": "greenhouse",
      "id": "squarespace"
@@ -231,6 +241,11 @@
      "name": "Harvey",
      "ats": "ashby",
      "id": "harvey"
+    },
+    {
+     "name": "Hugging Face",
+     "ats": "workable",
+     "id": "huggingface"
     },
     {
      "name": "Langchain",
@@ -384,9 +399,19 @@
      "id": "solarisbank"
     },
     {
+     "name": "Starling Bank",
+     "ats": "workable",
+     "id": "starling-bank"
+    },
+    {
      "name": "SumUp",
      "ats": "greenhouse",
      "id": "sumup"
+    },
+    {
+     "name": "Wise",
+     "ats": "smartrecruiters",
+     "id": "Wise"
     },
     {
      "name": "Wise Worksite Field Sales ",
@@ -496,6 +521,11 @@
      "id": "tines"
     },
     {
+     "name": "Version 1",
+     "ats": "smartrecruiters",
+     "id": "Version1"
+    },
+    {
      "name": "Wayflyer",
      "ats": "ashby",
      "id": "wayflyer"
@@ -565,6 +595,112 @@
      "name": "Wolt - English",
      "ats": "greenhouse",
      "id": "wolt"
+    }
+   ]
+  },
+  {
+   "id": "large-european-employers",
+   "title": "Large European employers",
+   "companies": [
+    {
+     "name": "AbbVie",
+     "ats": "smartrecruiters",
+     "id": "AbbVie"
+    },
+    {
+     "name": "ALTEN",
+     "ats": "smartrecruiters",
+     "id": "Alten"
+    },
+    {
+     "name": "Bosch",
+     "ats": "smartrecruiters",
+     "id": "BoschGroup"
+    },
+    {
+     "name": "CERN",
+     "ats": "smartrecruiters",
+     "id": "CERN"
+    },
+    {
+     "name": "Continental",
+     "ats": "smartrecruiters",
+     "id": "Continental"
+    },
+    {
+     "name": "Delivery Hero",
+     "ats": "smartrecruiters",
+     "id": "DeliveryHero"
+    },
+    {
+     "name": "Devoteam",
+     "ats": "smartrecruiters",
+     "id": "Devoteam"
+    },
+    {
+     "name": "Endava",
+     "ats": "smartrecruiters",
+     "id": "Endava"
+    },
+    {
+     "name": "Entain",
+     "ats": "smartrecruiters",
+     "id": "Entain"
+    },
+    {
+     "name": "Experian",
+     "ats": "smartrecruiters",
+     "id": "Experian"
+    },
+    {
+     "name": "Freshworks",
+     "ats": "smartrecruiters",
+     "id": "Freshworks"
+    },
+    {
+     "name": "Intuitive",
+     "ats": "smartrecruiters",
+     "id": "Intuitive"
+    },
+    {
+     "name": "Nagarro",
+     "ats": "smartrecruiters",
+     "id": "Nagarro1"
+    },
+    {
+     "name": "Nexthink",
+     "ats": "smartrecruiters",
+     "id": "Nexthink"
+    },
+    {
+     "name": "NielsenIQ",
+     "ats": "smartrecruiters",
+     "id": "NielsenIQ"
+    },
+    {
+     "name": "SIXT",
+     "ats": "smartrecruiters",
+     "id": "SIXT"
+    },
+    {
+     "name": "Sopra Steria",
+     "ats": "smartrecruiters",
+     "id": "SopraSteria1"
+    },
+    {
+     "name": "Ubisoft",
+     "ats": "smartrecruiters",
+     "id": "Ubisoft2"
+    },
+    {
+     "name": "Version 1",
+     "ats": "smartrecruiters",
+     "id": "Version1"
+    },
+    {
+     "name": "Western Digital",
+     "ats": "smartrecruiters",
+     "id": "WesternDigital"
     }
    ]
   },

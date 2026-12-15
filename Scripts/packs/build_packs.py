@@ -9,6 +9,11 @@ packs = {
  "Ireland": ["greenhouse:intercom","greenhouse:wayflyer","ashby:wayflyer","greenhouse:tines","ashby:tines","greenhouse:fenergo","greenhouse:workvivo","greenhouse:flipdish","greenhouse:manna","greenhouse:fire","greenhouse:huckletree","greenhouse:soapbox","ashby:soapboxlabs","greenhouse:lettsgetchecked","greenhouse:letsgetchecked","greenhouse:boxever","greenhouse:evervault","ashby:evervault","greenhouse:nory","ashby:nory","greenhouse:jentic","ashby:jentic","greenhouse:bluescape","greenhouse:outmin","greenhouse:pointy","greenhouse:aylien","greenhouse:solidroad","ashby:solidroad","greenhouse:nium","greenhouse:fexco","greenhouse:squarespace","greenhouse:hubspot","greenhouse:stripe","greenhouse:workday","greenhouse:zalando","greenhouse:datadog","greenhouse:mastercard"],
  "UK and Europe startups": ["greenhouse:deliveroo","greenhouse:skyscanner","greenhouse:transferwise","greenhouse:babylon","greenhouse:cleo","ashby:cleo","greenhouse:thought-machine","greenhouse:thoughtmachine","greenhouse:improbable","greenhouse:depop","greenhouse:bloomandwild","greenhouse:yoti","greenhouse:onfido","greenhouse:tractable","greenhouse:cera","greenhouse:zego","greenhouse:paddle","greenhouse:sorare","greenhouse:alan","ashby:alan","greenhouse:doctolib","greenhouse:backmarket","greenhouse:contentsquare","greenhouse:mirakl","greenhouse:pennylane","greenhouse:spendesk","greenhouse:personio","greenhouse:celonis","greenhouse:getyourguide","greenhouse:hellofresh","greenhouse:delivery-hero","greenhouse:flix","greenhouse:gorillas","greenhouse:wolt","greenhouse:supercell","greenhouse:miro","greenhouse:messagebird","greenhouse:bolt","greenhouse:pipedrive","greenhouse:wefox","greenhouse:taxfix","greenhouse:sennder","greenhouse:contentful","greenhouse:typeform","greenhouse:glovo","greenhouse:cabify","greenhouse:factorial","ashby:factorial","greenhouse:travelperk","greenhouse:paack","greenhouse:ocadogroup","greenhouse:arm","greenhouse:octopusenergy","greenhouse:multiverse","greenhouse:synthesia","greenhouse:gousto","greenhouse:farfetch","greenhouse:improbableio"],
 }
+packs["Big tech"] += ["smartrecruiters:Canva", "smartrecruiters:ServiceNow"]
+packs["AI companies"] += ["workable:huggingface"]
+packs["Fintech and banking"] += ["smartrecruiters:Wise", "workable:starling-bank"]
+packs["Ireland"] += ["smartrecruiters:Version1"]
+packs["Large European employers"] = ["smartrecruiters:" + t for t in "AbbVie Alten BoschGroup CERN Continental DeliveryHero Devoteam Endava Entain Experian Freshworks Intuitive Nagarro1 Nexthink NielsenIQ SIXT SopraSteria1 Ubisoft2 Version1 WesternDigital".split()]
 # Add every Greenhouse/Lever/Ashby board from earlier scans to "More companies"
 more = []
 for f in ['boards.json','boards_west.json']:
@@ -23,12 +28,14 @@ def check(key):
     ats, tok = key.split(':', 1)
     url = {'greenhouse': f'https://boards-api.greenhouse.io/v1/boards/{tok}/jobs',
            'lever': f'https://api.lever.co/v0/postings/{tok}?mode=json',
+           'smartrecruiters': f'https://api.smartrecruiters.com/v1/companies/{tok}/postings?limit=1',
+           'workable': f'https://apply.workable.com/api/v1/widget/accounts/{tok}',
            'ashby': f'https://api.ashbyhq.com/posting-api/job-board/{tok}'}[ats]
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
             d = json.loads(r.read().decode('utf-8', 'replace'))
-        n = len(d.get('jobs', [])) if isinstance(d, dict) else len(d)
-        name = None
+        n = (d.get('totalFound') or len(d.get('jobs', []))) if isinstance(d, dict) else len(d)
+        name = d.get('name') if ats == 'workable' else ((d.get('content') or [{}])[0].get('company') or {}).get('name') if ats == 'smartrecruiters' else None
         if ats == 'greenhouse':
             try:
                 with urllib.request.urlopen(urllib.request.Request(f'https://boards-api.greenhouse.io/v1/boards/{tok}', headers=UA), timeout=20) as r2:

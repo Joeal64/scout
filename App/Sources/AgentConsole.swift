@@ -38,9 +38,7 @@ final class AgentConsole:ObservableObject {
     func configure(_ c:Config) {
         var next = c.ai
         if next.mode == "alternate" {
-            let path = c.workspace+"/runs/morning_last_lead.txt"
-            let lead = (try? String(contentsOfFile:path,encoding:.utf8))?.trimmingCharacters(in:.whitespacesAndNewlines)
-            next.mode = lead.flatMap { ["claude","codex"].contains($0) ? $0 : nil } ?? "none"
+            next.mode = Agents.selected(c) ?? "none"
         }
         guard next.mode != agent.mode || next.model != agent.model || next.endpoint != agent.endpoint else { return }
         clear()
@@ -85,6 +83,7 @@ final class AgentConsole:ObservableObject {
             return ModelClient(ai:ai).run(prompt,purpose:"Agent chat",chat:token)
         }
         guard ["claude","codex"].contains(ai.mode), let path = Agents.find(ai.mode) else { return (nil,"Choose an installed agent on the AI page.") }
+        if let problem = Agents.problem(ai.mode) { return (nil,problem) }
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         do { try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:false,attributes:[.posixPermissions:0o700]) }
         catch { return (nil,"Couldn’t open a temporary chat folder.") }
@@ -92,7 +91,7 @@ final class AgentConsole:ObservableObject {
         let args = ai.mode == "claude" ? ["-p","--no-session-persistence","--disable-slash-commands","--strict-mcp-config","--setting-sources","","--tools",""] :
             ["exec","--ephemeral","--ignore-user-config","--skip-git-repo-check","--sandbox","read-only","--disable","shell_tool","--disable","unified_exec","--disable","apps","--disable","multi_agent","-c","web_search=\"disabled\"","-"]
         let r = AgentRun.run(ai.mode,path,args,prompt,purpose:"Agent chat",dir:dir,timeout:150,chat:token)
-        return r.status == 0 ? (r.text,nil) : (nil,r.note ?? "No response. Check the AI page.")
+        return r.status == 0 ? (r.text,nil) : (nil,r.note?.replacingOccurrences(of:" Results so far are kept.",with:"") ?? "No response. Check the AI page.")
     }
     func send() {
         guard !busy, agent.mode != "none", let value = Self.question(input) else { return }
@@ -125,7 +124,7 @@ struct ConsoleView:View {
                 Label(chat.name,systemImage:"terminal").bold().lineLimit(1)
                 Spacer()
                 Picker("View",selection:$chat.tab) {
-                    Text("/btw").tag(0)
+                    Text("Ask").tag(0)
                     Text("Scan log").tag(1)
                 }.labelsHidden().pickerStyle(.segmented).frame(width:166)
                 Button("Clear") {
@@ -141,9 +140,9 @@ struct ConsoleView:View {
                     }.background(Color(white:0.11),in:RoundedRectangle(cornerRadius:8))
                         .onChange(of:chat.log.last) { reader.scrollTo("end",anchor:.bottom) }
                 }
-                Text("Read-only scanner output. Use /btw to ask a separate question.").foregroundStyle(.secondary)
+                Text("What the scanner is printing.").foregroundStyle(.secondary)
                 Button("Ask about this scan") {
-                    chat.input = "/btw What does this scan status mean?"
+                    chat.input = "What does this scan status mean?"
                     chat.includeProgress = true
                     chat.tab = 0
                 }.disabled(chat.log.isEmpty || chat.busy || !chat.input.isEmpty)
@@ -152,9 +151,9 @@ struct ConsoleView:View {
                     ScrollView {
                         VStack(alignment:.leading,spacing:16) {
                             if chat.messages.isEmpty {
-                                Text("Ask a side question").font(.title2.bold())
-                                Text("Answers stay separate from the scan. The agent can’t change your settings, matches or progress. Your CV and raw log stay out of the conversation unless you paste them.").foregroundStyle(.secondary)
-                                Button("Explain the current status") { chat.input = "/btw What does this scan status mean?"; chat.includeProgress = true }
+                                Text("Ask a question").font(.title2.bold())
+                                Text("You can ask anything while a scan is running, and follow up as much as you like. Replies can’t change the scan. Your CV and the scan log aren’t shared unless you paste them in.").foregroundStyle(.secondary)
+                                Button("Explain the current status") { chat.input = "What does this scan status mean?"; chat.includeProgress = true }
                                     .disabled(!chat.input.isEmpty)
                             }
                             ForEach(chat.messages) { item in
@@ -174,7 +173,7 @@ struct ConsoleView:View {
                 } else {
                     Toggle("Include current status · " + chat.snapshot,isOn:$chat.includeProgress).font(.caption)
                     HStack(alignment:.bottom) {
-                        TextField("/btw Ask \(chat.name)…",text:$chat.input,axis:.vertical).lineLimit(1...6)
+                        TextField("Ask \(chat.name)…",text:$chat.input,axis:.vertical).lineLimit(1...6)
                             .textFieldStyle(.roundedBorder).onSubmit { chat.send() }
                         if chat.busy { Button("Stop answer") { chat.stop() }.disabled(chat.stopping) }
                         else {
@@ -182,7 +181,7 @@ struct ConsoleView:View {
                                 .disabled(AgentConsole.question(chat.input) == nil)
                         }
                     }
-                    Text(chat.input.hasPrefix("/") && !chat.input.hasPrefix("/btw ") ? "Use /btw followed by a question. Other commands aren’t supported." : chat.input.count > 6000 ? "Shorten your message to 6,000 characters." : "Sends your message and recent chat to \(chat.name). Provider charges may apply. Clear or quit to forget this chat in Scout.")
+                    Text(chat.input.hasPrefix("/") && !chat.input.hasPrefix("/btw ") ? "Just type your question. Commands don’t work here." : chat.input.count > 6000 ? "Shorten your message to 6,000 characters." : "Sends your message and recent chat to \(chat.name). Provider charges may apply. Clear or quit to forget this chat in Scout.")
                         .font(.caption).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading)
                 }
             }

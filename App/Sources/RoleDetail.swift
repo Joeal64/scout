@@ -32,19 +32,22 @@ enum Insights {
         if let d = try? JSONEncoder().encode(v) { try? d.write(to: URL(fileURLWithPath: "\(dir)/\(name).json"), options: .atomic) }
     }
 
-    /// Picks the reviewer the user chose in Settings, falling back to whichever tool is installed.
+    /// The agent picked on the AI page. Scout never swaps in the other one by itself.
     static func agent(_ c: Config) -> (key: String, path: String)? {
-        let order = c.ai.mode == "codex" ? ["codex", "claude"] : ["claude", "codex"]
-        return order.compactMap { k in Agents.find(k).map { (k, $0) } }.first
+        Agents.selected(c).flatMap { k in Agents.find(k).map { (k, $0) } }
+    }
+    static func webArgs(_ key: String) -> [String] {
+        key == "claude"
+            ? ["-p", "--no-session-persistence", "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
+            : ["--search", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-"]
     }
 
     /// Runs one research request with web search only (no file or shell tools) and returns the JSON object.
     static func ask(_ prompt: String, _ c: Config, purpose: String = "Research") -> (String?, String) {
-        guard let a = agent(c) else { return (nil, "Install Claude Code or Codex (Settings → AI review) to research this.") }
-        let args = a.key == "claude"
-            ? ["-p", "--no-session-persistence", "--tools", "WebSearch,WebFetch", "--allowedTools", "WebSearch,WebFetch"]
-            : ["--search", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-"]
-        let r = AgentRun.run(a.key, a.path, args, prompt, purpose: purpose, timeout: 240)
+        guard let key = Agents.selected(c) else { return (nil, "Choose Claude Code or Codex first.") }
+        if let problem = Agents.problem(key) { return (nil, problem) }
+        guard let a = agent(c) else { return (nil, "Scout can’t find \(AgentRun.name(key)). Check the AI page.") }
+        let r = AgentRun.run(a.key, a.path, webArgs(a.key), prompt, purpose: purpose, timeout: 240)
         let text = r.text
         if r.status != 0, let note = r.note { return (nil, note) }
         guard let start = text.firstIndex(of: "{"), let end = text.lastIndex(of: "}") else {
@@ -145,8 +148,6 @@ struct RoleDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     switch m.tab {
-                    case let tab where ["company","recruiter"].contains(tab) && ModelClient.names[config.ai.mode] != nil:
-                        Text("Research needs an agent with web search. Choose Claude Code or Codex in Settings.")
                     case "company": companyTab
                     case "recruiter": recruiterTab
                     default: applyTab
@@ -183,10 +184,10 @@ struct RoleDetailView: View {
             if let src = c.sources, !src.isEmpty {
                 WideDisclosure("Sources (\(src.count))") { ForEach(src, id: \.self) { s in Button(s) { openURL(s) }.buttonStyle(.link).font(.caption) } }
             }
-            Button("Research again") { m.researchCompany(config) }.disabled(!m.busy.isEmpty)
+            researchButton("Research again", busy: m.busy == "company", main: false) { m.researchCompany($0) }
         } else {
             Text("Get a short overview of \(m.role.company ?? "this company"): what it does, what it builds and where this role fits, with links to its official site and careers page.")
-            researchButton("Research company", busy: m.busy == "company") { m.researchCompany(config) }
+            researchButton("Research company", busy: m.busy == "company") { m.researchCompany($0) }
         }
     }
 
@@ -229,19 +230,27 @@ struct RoleDetailView: View {
                     .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
                 Button("Copy message") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(dm, forType: .string) }
             }
-            Button("Research again") { m.researchRecruiter(config) }.disabled(!m.busy.isEmpty)
+            researchButton("Research again", busy: m.busy == "recruiter", main: false) { m.researchRecruiter($0) }
         } else {
             Text("Finds a recruiter for this role, a few project ideas and a message you can send yourself.")
-            researchButton("Find recruiter and project ideas", busy: m.busy == "recruiter") { m.researchRecruiter(config) }
+            researchButton("Find recruiter and project ideas", busy: m.busy == "recruiter") { m.researchRecruiter($0) }
         }
     }
 
-    func researchButton(_ title: String, busy: Bool, action: @escaping () -> Void) -> some View {
+    /// Uses the agent picked on the AI page. With no agent picked (or a local model, which can't search the web) you choose here.
+    @ViewBuilder func researchButton(_ title: String, busy: Bool, main: Bool = true, action: @escaping (Config) -> Void) -> some View {
+        let chosen = Agents.selected(config)
+        let options = chosen.map { [$0] } ?? Agents.keys.filter { Agents.find($0) != nil }
+        if options.isEmpty { Text("This needs Claude Code or Codex, because it searches the web. You can add one on the AI page.").foregroundStyle(.secondary) }
         HStack {
-            Button(title, action: action).buttonStyle(.borderedProminent).disabled(!m.busy.isEmpty)
+            ForEach(options, id: \.self) { k in
+                let label = chosen == nil ? "\(title) with \(AgentRun.name(k))" : title
+                if main && k == options.first { Button(label) { run(k, action) }.buttonStyle(.borderedProminent) } else { Button(label) { run(k, action) } }
+            }.disabled(!m.busy.isEmpty)
             if busy { ProgressView().controlSize(.small); Text("Researching… this can take a minute or two.").font(.caption).foregroundStyle(.secondary) }
         }
     }
+    func run(_ key: String, _ action: (Config) -> Void) { var c = config; c.ai.mode = key; action(c) }
 }
 
 struct LabeledText: View {
