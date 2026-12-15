@@ -92,4 +92,36 @@ for name in ['index', 'setup', 'updates']:
     s = s.replace('</body>', footer(name) + '\n</body>', 1)
     for a, b in LINKS.items(): s = s.replace('https://github.com/Joeal64/scout/blob/main/docs/' + a, b)
     f.write_text(s)
+# What search engines and link previews read. One address per page, so the old GitHub copy doesn't compete with this one.
+SITE = 'https://usescout.pages.dev'
+SEO = {
+    'index': ('', 'Scout Jobs: free Mac app that checks job boards every morning', "Scout is a free Mac menu bar app for your job search. It checks job boards and company career pages every morning and shows you only the new jobs that fit."),
+    'setup': ('setup', 'Install Scout on your Mac · Scout Jobs', 'How to install Scout, connect Claude Code or Codex, add the browser extension and run your first job scan, with a short video for each step.'),
+    'updates': ('updates', "What's new in Scout · Scout Jobs", 'Release notes and downloads for Scout, the free job search app for Mac.'),
+    'help': ('help', 'Help · Scout Jobs', "Fixes for common problems with Scout: your Mac won't open it, the daily scan didn't run, or a job board couldn't be read."),
+    'privacy': ('privacy', 'Privacy · Scout Jobs', 'Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.'),
+    'permissions': ('permissions', 'Permissions · Scout Jobs', 'The Mac and browser permissions Scout asks for, and what each one is for.'),
+}
+APP = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scout","alternateName":["Scout Jobs","ScoutJobsApp"],"applicationCategory":"BusinessApplication",'
+       '"operatingSystem":"macOS 14 or later","url":"' + SITE + '/","downloadUrl":"' + RELEASE + '","image":"' + SITE + '/assets/icon.png","description":"' + SEO['index'][2] + '",'
+       '"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Joeal64/scout","https://x.com/ScoutJobsApp"]}</script>')
+for name, (path, title, about) in SEO.items():
+    f = docs / f'{name}.html'; s = f.read_text(); url = f'{SITE}/{path}'
+    s = re.sub(r'<!-- seo -->.*?<!-- /seo -->\n', '', s, flags=re.S)
+    s = re.sub(r'<title>.*?</title>\n?', '', s, count=1, flags=re.S)
+    s = re.sub(r'<meta (?:name="(?:description|twitter:[^"]*)"|property="og:[^"]*")[^>]*>\n?', '', s)
+    e = html.escape
+    tags = [f'<title>{e(title)}</title>', f'<meta name="description" content="{e(about)}">', f'<link rel="canonical" href="{url}">', f'<meta property="og:type" content="website">', f'<meta property="og:site_name" content="Scout Jobs">',
+            f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(about)}">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{SITE}/assets/share.png">',
+            '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:site" content="@ScoutJobsApp">'] + ([APP] if name == 'index' else [])
+    s = s.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<!-- seo -->\n' + '\n'.join(tags) + '\n<!-- /seo -->\n', 1)
+    f.write_text(s)
+(docs / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}/{p}</loc></url>\n' for p, _, _ in SEO.values()) + '</urlset>\n')
+(docs / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
+(docs / '404.html').write_text(f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found · Scout Jobs</title>
+<link rel="icon" href="/assets/icon.png"><link rel="stylesheet" href="/nav.css"></head>
+<body class="guide">{menu('').replace('href="./', 'href="/').replace('href="setup', 'href="/setup').replace('href="updates', 'href="/updates').replace('href="help', 'href="/help').replace('src="assets', 'src="/assets')}
+<main><h1>Page not found</h1><p><a href="/">Go to the home page</a></p></main></body></html>
+''')
 print('site pages updated')
