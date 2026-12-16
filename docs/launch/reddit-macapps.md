@@ -1,18 +1,25 @@
 # Reddit · r/macapps
 
-Read the rules first: https://www.reddit.com/r/macapps/about/rules. Check if you need a flair, a minimum account age, or can only post an app on certain days.
-Post from your own account. Attach `../assets/today.png` or the video.
+Reddit blocks my tools, so these come from a third-party copy of the rules (rankhog.com, checked 20 Nov 2026). Check the sidebar before posting: https://www.reddit.com/r/macapps/about/rules
 
-**Title:** I made a free menu bar app that checks job boards every morning
+**What the rules say**
+- Main feed: 200+ karma, an account at least 60 days old (one line says 90), and the labels Problem, Comparison, Pricing and Trust.
+- Trust for a GitHub app means 100+ stars, or a LinkedIn page. A website only counts if the app is notarised. So Scout can't meet that without your LinkedIn.
+- One app post every 30 days, even if it gets removed. Open source titles start with [OS]. Use the Free flair.
+- If you don't qualify, use **The App Pile**, one entry a month.
 
-I'm a final-year CS student in Dublin. During my job search I kept opening the same career pages every day to see if anything new had come up, and most days nothing had. So I made Scout to do it for me.
+**Title:** [OS] Scout: a free menu bar app that checks job boards every morning
 
-It runs once a day when you open your Mac and shows only the jobs you haven't seen. You tick which companies and job boards to check, and it tells you why each job matched. The progress shows in the menu bar while it runs.
+**Problem:** I'm a final-year computer science student in Dublin. During my job search I kept opening the same career pages every day to see if anything new had come up, and most days nothing had.
 
-It's free and open source, with no account. If you have Claude Code or Codex you can let it check the results too, but you don't need either.
+Scout checks them once a day when you open your Mac and shows only the jobs you haven't seen. You tick which companies and job boards to check. It tells you why each job matched, and what it ruled out.
 
-https://usescout.pages.dev
+**Comparison:** Job alert emails send you the same jobs again and don't read the posting. Huntr and similar apps track jobs you've already found. Scout finds new ones and reads the description, so a "graduate" job that asks for three years of experience gets ruled out.
 
-It's early, so I'd like to know what's missing. Is showing a percentage in the menu bar useful, or would you only want to see it when it's done?
+**Pricing:** Free, with no paid version and no account. You can connect your own Claude Code or Codex to check the results, which uses your own plan.
 
-**If someone asks why macOS blocks it:** It isn't notarised, because that needs a paid Apple developer account. You can allow it in System Settings → Privacy & Security, or build it yourself from the source: https://github.com/Joeal64/scout
+**Trust:** I made this. The code is on GitHub: https://github.com/Joeal64/scout. It isn't notarised, so your Mac will ask you to allow it the first time.
+
+Website: https://usescout.pages.dev
+
+What's missing? I'd like to know before I add more.
