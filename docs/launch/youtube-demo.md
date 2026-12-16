@@ -4,7 +4,7 @@
 **Picture and banner:** `profile/avatar.png`, `profile/header.png`
 **About:** Scout is a free Mac app that checks job boards every morning and shows you only the new jobs.
 
-**Video 1** (`../assets/scout-promo.mp4`)
+**Video 1, published 16 Dec 2026: https://youtu.be/Rc4_-IgUJJA** (`../assets/scout-promo.mp4`)
 **Title:** Stop refreshing job boards: Scout, a free job search app for Mac
 **Description:**
 Scout checks job boards and company career pages every morning and shows you only the new jobs that fit.

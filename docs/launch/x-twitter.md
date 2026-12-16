@@ -17,7 +17,7 @@ So I built Scout. It checks them for me and shows only the new jobs, in my Mac's
 It's free: https://usescout.pages.dev
 
 ## Next posts, one a day
-**1.** Attach `../assets/today.png`
+**1.** (published 16 Dec 2026) Attach `../assets/today.png`
 Scout doesn't just give you a list of jobs. It tells you why each one matched, and warns you if the posting says something like "graduating by Summer 2026".
 
 **2.** Attach `../assets/companies.png`
