@@ -6,9 +6,9 @@ import AppKit
 
 // ---------- sample data (public roles; example deadlines) ----------
 let sampleRoles: [Role] = [
-    Role(company: "Stripe", title: "Software Engineer, New Grad", location: "Dublin", url: "", note: "via Greenhouse · starts 2027", source: nil),
-    Role(company: "Palantir", title: "Software Engineer, New Grad – Infrastructure", location: "London", url: "", note: "via Lever", source: nil),
-    Role(company: "Databricks", title: "Software Engineer – New Grad (2027 Start)", location: "London", url: "", note: "via Greenhouse", source: nil),
+    Role(company: "Stripe", title: "Software Engineer, New Grad", location: "Dublin", url: "", note: "via Greenhouse · starts 2027", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In Dublin"]),
+    Role(company: "Palantir", title: "Software Engineer, New Grad – Infrastructure", location: "London", url: "", note: "via Lever", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In London"]),
+    Role(company: "Databricks", title: "Software Engineer – New Grad (2027 Start)", location: "London", url: "", note: "via Greenhouse", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In London"], flags: ["Graduation window: \"graduate between autumn 2026\""]),
 ]
 let sampleDeadlines: [(String, String, Int)] = [("Example Co", "Online coding assessment", 2), ("Example Bank", "Graduate programme application", 8)]
 let sampleRuled: [(String, String, String)] = [("Senior Platform Engineer", "Example Ltd · Dublin", "Asks for 5+ years of experience"),
@@ -83,6 +83,8 @@ struct RoleRow: View {
                 Text(r.company ?? "").font(.system(size: 13.5))
                 HStack(spacing: 6) { Image(systemName: "mappin"); Text(r.location ?? "") }.font(.system(size: 12.5)).foregroundColor(sub)
                 Text(r.note ?? "").font(.system(size: 11.5)).foregroundColor(sub)
+                if let w = r.why { Label(w.joined(separator: " · "), systemImage: "checkmark.seal").font(.system(size: 12.5)).foregroundColor(ivory.opacity(0.8)) }
+                if let f = r.flags?.first { Label(f, systemImage: "exclamationmark.triangle").font(.system(size: 12.5)).foregroundColor(.orange) }
             }
             Spacer()
             HStack(spacing: 8) {
