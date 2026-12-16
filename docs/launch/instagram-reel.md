@@ -1,21 +1,14 @@
-# Instagram Reel
+# Instagram
 
-Weekday evening after release.
+**Name:** Scout Jobs
+**Username:** scoutjobsapp
+**Bio:** Stop refreshing job boards. Free Mac app that shows you only the new jobs.
+**Link:** https://usescout.pages.dev
+**Picture:** `profile/avatar.png`
 
-Use ../assets/scout-promo-square.mp4.
+**First Reel** (`../assets/scout-promo-square.mp4`):
+I was opening the same career pages every morning to see if anything new had come up. Most days nothing had.
 
-## Draft
+So I built Scout. It checks them for me and shows only the new jobs. It's free for Mac, link in bio.
 
-I kept checking the same careers pages before lectures. Now I open Scout, check what’s new and go straight to the roles I want to read.
-
-Pick a company list. Run the scan. See why a role matched.
-
-#GradJobs #MacApps #JobSearch #OpenSource
-
-https://usescout.pages.dev
-
-Scout is free and open source for Mac. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
-
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+#jobsearch #graduatejobs #studentireland #compsci #macapps

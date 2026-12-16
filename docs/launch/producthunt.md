@@ -1,27 +1,17 @@
 # Product Hunt
 
-Launch morning. Stay available for questions.
+**Name:** Scout Jobs
+**Tagline:** Stop refreshing job boards
+**Link:** https://usescout.pages.dev
+**Topics:** Mac, Hiring, Open Source
+**Pictures:** `profile/avatar.png`, then `../assets/today.png`, `../assets/companies.png`, `../assets/detail.png`. Video: `../assets/scout-promo.mp4`
 
-Use ../assets/icon.png, ../assets/today.png, ../assets/companies.png and ../assets/ai.png.
+**Description:**
+Scout checks job boards and company career pages every morning and shows you only the new jobs that fit. It tells you why each one matched, what it ruled out, and when it closes. Free, open source and no account.
 
-## Draft
+**First comment:**
+I'm a final-year computer science student in Dublin. During my job search I was opening the same career pages every day, and most days nothing new had come up. So I built Scout to check them for me.
 
-Tagline
+You pick the companies and job boards, and it runs once a day when you open your Mac. It also reads the posting, so a "graduate" job that asks for three years of experience doesn't get through.
 
-Daily job matches in your Mac menu bar
-
-Description
-
-Choose company boards and filters. Scout checks new listings, groups duplicates and shows which roles it excluded and why. Track applications and assessment dates in the same window.
-
-First maker comment
-
-I’m a final-year CS student in Dublin. I built this to cut down the time I spent checking careers pages. I wanted to see which sites had actually been checked, especially on days when nothing matched. Which boards would you add?
-
-https://usescout.pages.dev
-
-Scout is free and open source for Mac. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
-
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+Which companies should I add next?

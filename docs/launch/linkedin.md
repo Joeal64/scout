@@ -1,23 +1,11 @@
-# LinkedIn
+# LinkedIn (your own account)
 
-Tuesday morning after release.
+Attach `../assets/scout-promo.mp4`.
 
-Attach ../assets/scout-promo.mp4.
+During my graduate job search I was opening the same career pages every morning to see if anything new had come up. Most days nothing had, and I'd sometimes miss the day something did.
 
-## Draft
+So I built Scout. It checks them for me once a day and shows only the new jobs on my Mac. It tells me why each one matched, and it warns me if a posting wants someone who graduates earlier than I do.
 
-I’m a final-year CS student in Dublin. Some mornings I’d spend longer checking which jobs were new than reading the ones I wanted to apply for.
+It's free and open source: https://usescout.pages.dev
 
-I built Scout to do that first check for me. I pick the companies, add my filters and open one report. I can see what matched, what got ruled out and which sites didn’t respond.
-
-The bit I use most is the link back to the original posting. I still want to read it myself.
-
-If you’re looking for graduate roles, which company lists do you check regularly?
-
-https://usescout.pages.dev
-
-Scout is free and open source for Mac. AI is optional. Claude Code and Codex use your plan. Scout never applies or sends messages for you.
-
-## Reply if asked about installation
-
-The download is ad hoc signed. If you’d prefer to build it yourself, the [source and build steps](https://github.com/Joeal64/scout) are public.
+If you're looking for a graduate job too, which companies do you keep checking? I'll add them.
