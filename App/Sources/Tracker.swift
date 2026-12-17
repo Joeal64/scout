@@ -20,6 +20,7 @@ struct Outreach: Codable {
     var contacted = false
 }
 struct Records: Codable {
+    var interest: [String:LinkedInInterest]?
     var entries: [String:Entry] = [:]
     var hidden = Set<String>()
     var tasks: [String:Deadline] = [:]
@@ -52,7 +53,7 @@ final class Tracker: ObservableObject {
         } catch { warning = "Couldn’t save changes. Check disk space and try again."; return false }
     }
     func mark(_ role: Role, _ stage: Stage) {
-        edit { $0.entries[role.key] = Entry(role:role,stage:stage); $0.hidden.remove(role.key) }
+        if edit({ $0.entries[role.key] = Entry(role:role,stage:stage); $0.hidden.remove(role.key) }) { UsageTotals.record(scan:false) }
     }
     func hide(_ role: Role) {
         if edit({ $0.hidden.insert(role.key) }) { lastHidden = role }

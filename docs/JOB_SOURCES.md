@@ -32,3 +32,11 @@ So the tools that work well mostly read employers' own systems directly. That's 
 
 - Don't scrape Indeed, IrishJobs or Glassdoor. They block apps on purpose, and getting around that means beating their bot protection. Web search through the user's own AI is the honest route.
 - Don't turn on the remote boards by default for graduate users. They add time and almost never match.
+
+## LinkedIn applicant counts in 0.4.7
+
+Enable LinkedIn in Settings to see the count options. Scout uses an explicit label from an existing listing when available. Many job cards have no count. For those, open the LinkedIn link in the role, choose **Add count** and paste the full label, such as “12 applicants” or “35 people clicked apply”. Choose **Update count** to replace or remove a manual entry.
+
+Low means 25 or fewer applicants, moderate means 26 to 75 and high means more than 75. These bands describe reported interest on LinkedIn only. A click does not confirm that an application was submitted. Scout keeps lower bounds such as “100+ applicants” separate from exact counts. It cannot see the employer’s total applicant pool.
+
+The optional sort and alerts use exact counts less than 24 hours old. Alerts are for fewer than 25 applicants. Missing counts never count as zero. Turn off LinkedIn or its count option to hide these details.

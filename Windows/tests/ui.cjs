@@ -97,6 +97,51 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await see("Scan complete");
   await see("Graduate Software Engineer");
   await shot("today");
+  await click("Settings");
+  assert.equal(await p.getByLabel("Share usage totals").isChecked(), false);
+  await p.getByLabel("LinkedIn (slower)", { exact: true }).check();
+  await click("Save");
+  await click("Today");
+  await app.evaluate(({ BrowserWindow }) => {
+    const w = BrowserWindow.getAllWindows()[0];
+    w.webContents.send("state", {
+      summary: {
+        roles: [
+          {
+            title: "Graduate Software Engineer",
+            company: "Stripe",
+            location: "Dublin, Ireland",
+            url: "https://example.org/software",
+            linkedinUrl: "https://www.linkedin.com/jobs/view/123",
+            why: [],
+            flags: [],
+          },
+        ],
+        errors: [],
+        excluded: [],
+        headline: "One matching role",
+        date: new Date().toLocaleDateString("sv-SE"),
+        deadlines: [],
+        state: "Scan complete",
+      },
+    });
+  });
+  await click("Add count");
+  await p.getByLabel("LinkedIn label").fill("12 applicants");
+  await click("Save count");
+  await p
+    .getByText(/12 applicants/)
+    .first()
+    .waitFor();
+  await shot("competition");
+  await click("Settings");
+  await p.getByLabel("LinkedIn (slower)", { exact: true }).uncheck();
+  await click("Save");
+  await click("Today");
+  await p
+    .getByText(/12 applicants/)
+    .first()
+    .waitFor({ state: "hidden" });
   await p.locator("select").first().selectOption("Applied");
   await click("Applications");
   await see("Graduate Software Engineer");

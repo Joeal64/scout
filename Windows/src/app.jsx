@@ -549,6 +549,31 @@ function Search({ c, change, brief, step }) {
             LinkedIn doesn’t allow apps to read its jobs, so use it at your own
             risk. It sometimes blocks Scout for a while.
           </small>
+          <Toggle
+            label="Show LinkedIn counts when available"
+            value={c.sources.linkedin_counts}
+            set={(linkedin_counts) => src({ linkedin_counts })}
+          />
+          {c.sources.linkedin_counts && (
+            <>
+              <Toggle
+                label="Show fewest applicants first"
+                value={c.sources.linkedin_sort}
+                set={(linkedin_sort) => src({ linkedin_sort })}
+              />
+              <Toggle
+                label="Alert me to fewer than 25 applicants"
+                value={c.sources.linkedin_alert}
+                set={(linkedin_alert) => src({ linkedin_alert })}
+              />
+              <small>
+                Most listings omit counts. You can paste a label from LinkedIn.
+                Low means up to 25, moderate 26–75 and high 76+. Sorting and
+                alerts use exact applicant counts from the last 24 hours. Clicks
+                are separate.
+              </small>
+            </>
+          )}
           <Field
             label="LinkedIn location"
             value={c.sources.linkedin_location}
@@ -792,7 +817,7 @@ function Brief({ c, change, close, cv }) {
     </Dialog>
   );
 }
-function Settings({ c, change, packs }) {
+function Settings({ c, change, packs, sharing, setSharing }) {
   const s = c.sources,
     src = (v) => change({ sources: { ...s, ...v } }),
     [company, edit] = useState({ name: "", ats: "greenhouse", id: "" });
@@ -899,6 +924,12 @@ function Settings({ c, change, packs }) {
         <small>
           Closing the window keeps Scout in your system tray. Quit from the tray
           to stop scheduled scans.
+        </small>
+      </Panel>
+      <Panel title="Privacy">
+        <Toggle label="Share usage totals" value={sharing} set={setSharing} />
+        <small>
+          Sends a count of your scans and saved roles. No IDs or job details.
         </small>
       </Panel>
       <Panel title="Notifications">
@@ -1374,17 +1405,81 @@ function Studio({ kit, update, roles, close }) {
   );
 }
 
-function Roles({ roles, tracker, track, modal, filter = true }) {
+import interest from "./interest.cjs";
+function Interest({ r, tracker, track, s }) {
+  const [edit, toggle] = useState(false),
+    [label, set] = useState("");
+  if (!interest.enabled(s) || !interest.source(r.linkedinUrl)) return null;
+  const v = interest.read(r, tracker, s),
+    parsed = interest.parse(label);
+  function save(remove) {
+    const next = { ...tracker.interest };
+    if (remove) delete next[r.linkedinUrl];
+    else next[r.linkedinUrl] = { label: parsed.label, at: Date.now() };
+    track({ interest: next });
+    toggle(false);
+    set("");
+  }
+  return (
+    <div className="interest">
+      <div className="row">
+        <Link url={r.linkedinUrl}>LinkedIn</Link>
+        {v && (
+          <span>
+            {v.range && <b data-range={v.range}>{v.range} · </b>}
+            {v.label} · {v.manual ? "Entered" : "Checked"}{" "}
+            {new Date(v.at).toLocaleString()}
+          </span>
+        )}
+        <button onClick={() => toggle(!edit)}>
+          {edit ? "Cancel" : v ? "Update count" : "Add count"}
+        </button>
+      </div>
+      {edit && (
+        <div>
+          <small>
+            Paste the label on this job. Apply clicks are not submitted
+            applications. Only exact applicant counts under 24 hours old affect
+            sorting.
+          </small>
+          <div className="row">
+            <input
+              aria-label="LinkedIn label"
+              placeholder="12 applicants or 35 people clicked apply"
+              maxLength={100}
+              value={label}
+              onChange={(e) => set(e.target.value)}
+            />
+            <Btn disabled={!parsed} onClick={() => save(false)}>
+              Save count
+            </Btn>
+            {tracker.interest?.[r.linkedinUrl] && (
+              <Btn onClick={() => save(true)}>Remove</Btn>
+            )}
+          </div>
+          {label && !parsed && (
+            <small>
+              Use the full count label, for example “Over 100 applicants”.
+            </small>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+function Roles({ roles, tracker, track, modal, sources, filter = true }) {
   const [query, type] = useState(""),
     [undo, hide] = useState();
-  const visible = roles.filter(
-    (r) =>
-      !tracker.hidden.includes(roleKey(r)) &&
-      [r.title, r.company, r.location]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-  );
+  const visible = interest
+    .order(roles, tracker, sources)
+    .filter(
+      (r) =>
+        !tracker.hidden.includes(roleKey(r)) &&
+        [r.title, r.company, r.location]
+          .join(" ")
+          .toLowerCase()
+          .includes(query.toLowerCase()),
+    );
   return (
     <>
       {filter && (
@@ -1439,6 +1534,7 @@ function Roles({ roles, tracker, track, modal, filter = true }) {
             <div className="muted">
               <MapPin size={13} /> {r.location || "Location not listed"}
             </div>
+            <Interest r={r} s={sources} tracker={tracker} track={track} />
             {r.unchecked && <small>Not checked by AI</small>}
             {r.flags?.length > 0 && <div className="warning">{r.flags[0]}</div>}
             <div className="row actions">
@@ -1898,6 +1994,10 @@ function Feedback() {
 }
 
 function App() {
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => {
+    call("sharing").then(setSharing);
+  }, []);
   const [d, update] = useState(),
     [c, set] = useState(),
     [page, go] = useState("Today"),
@@ -1939,7 +2039,7 @@ function App() {
     entries = Object.values(tracker.entries).sort(
       (a, b) => b.updated - a.updated,
     ),
-    props = { tracker, track, modal: show },
+    props = { tracker, track, modal: show, sources: d.config.sources },
     tasks = [...Object.values(tracker.tasks), ...(r?.deadlines || [])].sort(
       (a, b) => a.due.localeCompare(b.due),
     );
@@ -2070,7 +2170,17 @@ function App() {
         return (
           <>
             <Search {...settings} />
-            <Settings {...settings} />
+            <Settings
+              {...settings}
+              sharing={sharing}
+              setSharing={async (v) => {
+                await call("consent", v);
+                setSharing(v);
+                toast(
+                  v ? "Usage sharing turned on." : "Usage sharing turned off.",
+                );
+              }}
+            />
             {!!tracker.hidden.length && (
               <Btn onClick={() => track({ hidden: [] })}>
                 Restore hidden roles

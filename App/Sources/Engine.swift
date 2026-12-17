@@ -9,6 +9,7 @@ struct Posting: Codable, Hashable {
     var provider: String; var provider_url: String
     var company: String; var title: String; var location: String; var url: String
     var posted: String?; var remote: Bool; var description: String
+    var linkedinLabel:String? = nil
     var closes: String? = nil        // application closing date, when the site gives one
 }
 
@@ -373,7 +374,7 @@ enum ScanEngine {
                     let location = grab(#"job-search-card__location[^>]*>[^<]+<"#) ?? ""
                     let posted = card.range(of: #"datetime="\d{4}-\d{2}-\d{2}"#, options: .regularExpression).map { String(card[$0].suffix(10)) }
                     out.append(Posting(provider: "LinkedIn", provider_url: "https://www.linkedin.com/jobs", company: company, title: title, location: location,
-                                       url: link, posted: posted, remote: location.lowercased().contains("remote"), description: ""))
+                                       url: link, posted: posted, remote: location.lowercased().contains("remote"), description: "", linkedinLabel:c.sources.linkedin_counts ? LinkedInInterest.card(String(card)) : nil))
                 }
                 guard ScanSession.wait(8,"LinkedIn · waiting 8 seconds before the next page") else { return out }
             }
@@ -577,9 +578,11 @@ enum ScanEngine {
         var groups: [String: [Posting]] = [:]
         // The same title in two cities is two jobs, so only listings in your places are grouped together.
         for p in postings where !p.url.isEmpty { groups[dupKey(p) + (c.locations.isEmpty ? "" : place(p.location, in: c.locations) != nil ? "|here" : "|elsewhere"), default: []].append(p) }
+        var linked = [String:Posting]()
         var alsoListed: [String: [String]] = [:]
         postings = groups.values.map { g in
             let best = g.sorted { rank($0) < rank($1) }[0]
+            if c.sources.linkedin && c.sources.linkedin_counts { linked[best.url] = LinkedInInterest.listing(best,in:g) }
             let others = Array(Set(g.map(\.provider).filter { $0 != best.provider })).sorted()
             if !others.isEmpty { alsoListed[best.url] = others }
             return best
@@ -625,6 +628,11 @@ enum ScanEngine {
             summary["failedAgent"] = nil
         } else {
             var rows = summary["roles"] as? [[String:Any]] ?? []
+            for i in rows.indices {
+                guard let url = rows[i]["url"] as? String, let p = linked[url] else {continue}
+                rows[i]["linkedinUrl"] = p.url
+                if let label = p.linkedinLabel { rows[i]["interest"] = ["label":label,"at":Date().timeIntervalSince1970*1000] as [String:Any] }
+            }
             let urls = Set(rows.compactMap{$0["url"] as? String})
             rows += earlier.filter { !urls.contains($0["url"] as? String ?? "") }
             summary["roles"] = rows

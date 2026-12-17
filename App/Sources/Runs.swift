@@ -4,6 +4,7 @@ import Foundation
 struct Role: Codable, Identifiable, Hashable {
     var id: String { (company ?? "") + (title ?? "") + (url ?? "") }
     var company: String?; var title: String?; var location: String?; var url: String?; var note: String?; var source: String?
+    var linkedinUrl: String? = nil; var interest: LinkedInInterest? = nil
     var jobTerms: [String]? = nil
     var unchecked: Bool? = nil
     var why: [String]? = nil        // reasons it matched, grounded in the posting

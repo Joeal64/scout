@@ -76,6 +76,8 @@ async function scan({
   retry = false,
   today = day(),
 }) {
+  const linked = [],
+    interest = require("./interest.cjs");
   const list = sources(c, packs),
     agent = selected(c, today),
     ai = agent !== "none",
@@ -140,6 +142,12 @@ async function scan({
               excluded.push({ ...short(p), reason: info });
             continue;
           }
+          if (
+            board.ats === "linkedin" &&
+            interest.enabled(c.sources) &&
+            interest.source(p.url)
+          )
+            linked.push(p);
           if (!old.has(p.url) && !urls.has(p.url)) {
             add({ ...p, ...info, description: p.description.slice(0, 6000) });
             state.recent = [short(p), ...state.recent.slice(0, 4)];
@@ -303,6 +311,7 @@ async function scan({
     for (const r of roles.values()) if (!r.reviewed) r.unchecked = true;
   }
   const result = [...roles.values()];
+  interest.attach(result, linked);
   const tasks = new Map();
   for (const t of [
     ...(previous?.deadlines || []).filter((t) => !t.manual),

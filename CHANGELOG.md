@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.7] - 2026-12-18
+
+- LinkedIn applicant counts. When LinkedIn shows how many people applied, Scout shows it too, and you can sort by fewest applicants or get told about roles with under 25. Off by default. You can also add a count yourself.
+- Share usage totals, off by default. If you turn it on, Scout sends a count of your scans and saved roles, with no IDs or job details.
+
 ## [0.4.6] - 2026-12-17
 
 - Today shows assessments and application closing dates together under "Due soon", soonest first.

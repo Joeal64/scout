@@ -1,0 +1,8 @@
+name = "usescout"
+compatibility_date = "2026-12-14"
+pages_build_output_dir = "./docs"
+
+[[d1_databases]]
+binding = "USAGE"
+database_name = "scout-usage"
+database_id = "664016de-bd34-4e47-8904-dc3b5c142ca8"

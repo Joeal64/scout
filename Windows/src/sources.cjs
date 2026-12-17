@@ -97,6 +97,7 @@ async function collect(
   ) => {
     if (title && validURL(url))
       out.push({
+        ...(ats === "linkedin" && { interest: j.interest }),
         title: plain(title),
         company: plain(company),
         location: plain(location),
@@ -372,7 +373,11 @@ async function collect(
                 )?.[1],
               );
             push(
-              {},
+              {
+                interest: c.sources.linkedin_counts
+                  ? require("./interest.cjs").observation(card)
+                  : undefined,
+              },
               field("base-search-card__title"),
               field("job-search-card__location"),
               card.match(/href="(https:\/\/[^"]+\/jobs\/view\/[^"?]+)/)?.[1],

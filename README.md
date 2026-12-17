@@ -6,7 +6,7 @@
 
 <p align="center">
   Fresh job openings every morning, right in your Mac's menu bar.<br>
-  Free, open source and private: no account, no tracking.
+  Free and open source. No account required. Usage sharing is off by default.
 </p>
 
 <p align="center">
@@ -107,7 +107,7 @@ It shows you what it will fill first, only uses empty boxes, and never submits t
 
 ## Privacy
 
-There's no account and no tracking. Your settings, results and applications stay in `~/Library/Application Support/Scout`. If you use an AI, your search preferences and the roles go to the one you picked. [PRIVACY.md](docs/PRIVACY.md) lists everything Scout connects to.
+There is no account. Optional usage sharing is off by default. Your settings, results and applications stay in `~/Library/Application Support/Scout`. If you use an AI, your search preferences and the roles go to the one you picked. [PRIVACY.md](docs/PRIVACY.md) lists everything Scout connects to.
 
 ## What's next
 

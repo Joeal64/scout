@@ -100,7 +100,7 @@ SEO = {
     'updates': ('updates', "What's new in Scout · Scout Jobs", 'Release notes and downloads for Scout, the free job search app for Mac and Windows.'),
     'help': ('help', 'Help · Scout Jobs', "Fixes for common problems with Scout: your Mac won't open it, the daily scan didn't run, or a job board couldn't be read."),
     'graduate-jobs-ireland': ('graduate-jobs-ireland', 'Where to find graduate software jobs in Ireland (2027) · Scout Jobs', 'The best places to find graduate software, data and IT jobs in Ireland, what to check in each posting, and which job titles to search for. Written by a final-year student in Dublin.'),
-    'privacy': ('privacy', 'Privacy · Scout Jobs', 'Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.'),
+    'privacy': ('privacy', 'Privacy · Scout Jobs', 'See what Scout keeps on your device, what the website counts and how to manage optional usage sharing.'),
     'permissions': ('permissions', 'Permissions · Scout Jobs', 'The Mac and browser permissions Scout asks for, and what each one is for.'),
 }
 APP = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scout","alternateName":["Scout Jobs","ScoutJobsApp"],"applicationCategory":"BusinessApplication",'
@@ -116,7 +116,8 @@ for name, (path, title, about) in SEO.items():
             f'<meta property="og:title" content="{e(title)}">', f'<meta property="og:description" content="{e(about)}">', f'<meta property="og:url" content="{url}">', f'<meta property="og:image" content="{SITE}/assets/share.png">',
             '<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:site" content="@ScoutJobsApp">'] + ([APP] if name == 'index' else [])
     s = s.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<!-- seo -->\n' + '\n'.join(tags) + '\n<!-- /seo -->\n', 1)
-    f.write_text(s)
+    tag = '<script src="/count.js" defer></script>'
+    f.write_text(s.replace(tag, '').replace('</head>',tag+'</head>',1))
 (docs / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}/{p}</loc></url>\n' for p, _, _ in SEO.values()) + '</urlset>\n')
 (docs / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
 (docs / '404.html').write_text(f'''<!doctype html>

@@ -1,6 +1,16 @@
 # Privacy
 
-Scout has no account, no analytics and no tracking. The developer receives nothing from your Mac.
+Scout requires no account. Usage sharing in the app is off by default.
+
+## Website totals
+
+The Scout website counts page loads, clicks on Features and FAQ, and clicks through to GitHub downloads. It skips these counters when your browser signals Do Not Track or Global Privacy Control. No tracking cookies, visitor identifiers, URL parameters or referrers are sent by the counter. Counts are approximate and cannot tell us how many different people visited. GitHub separately provides aggregate download counts.
+
+## Optional app usage
+
+In builds with Share usage totals under Settings, you can opt in or turn it off at any time. Scout counts the first completed scan, each day with a completed scan and the first role you save or track after opting in. It sends a fixed event name including Mac or Windows to usescout.pages.dev. It sends no account, device ID, application details, job titles, CV, prompts or search terms. Local flags prevent repeat counts. Previous totals cannot be linked back to you.
+
+Cloudflare handles network requests and sees normal connection information such as IP addresses. Scout’s private counters store only a UTC day, event name and total. They contain no individual visitor records.
 
 ## What stays on your Mac
 

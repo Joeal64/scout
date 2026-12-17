@@ -164,6 +164,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         guard windows.popup?.isVisible != true else { return }
+        if c.sources.linkedin && c.sources.linkedin_counts && c.sources.linkedin_alert && model.live.isDone,
+           let roles = RunStore.summary(for:day,c)?.roles {
+            let notices = roles.filter { role in
+                guard let link = role.linkedinUrl, let n = LinkedInInterest.current(role,tracker.data)?.exact else {return false}
+                return n < 25 && !tracker.data.hidden.contains(role.key) && !tracker.data.reminded.contains(day+"-li-"+link)
+            }
+            if !notices.isEmpty && tracker.edit({ data in
+                data.reminded = data.reminded.filter{$0.hasPrefix(day)}
+                for r in notices {data.reminded.insert(day+"-li-"+(r.linkedinUrl ?? ""))}
+            }) {
+                windows.popup = windows.show(VStack(alignment:.leading) {
+                    Text("Fewer than 25 applicants on LinkedIn").font(.headline)
+                    ForEach(notices.prefix(4)) { role in Text((role.title ?? "")+" · "+(role.company ?? "")) }
+                    Button("View matches"){self.windows.popup?.close();self.model.page = "today";self.openMain()}
+                }.padding().frame(width:480),title:"Scout matches")
+                return
+            }
+        }
         let key = model.errors.joined(separator: "|")
         // Error popup once per new set of problems, whether or not the run has finished.
         if c.notify.error_popup && !model.errors.isEmpty && defaults.string(forKey: "errShown-\(day)") != key && defaults.string(forKey: "summaryShown") != day {

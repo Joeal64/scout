@@ -186,3 +186,32 @@ var tech = Config(); tech.locations = ["United Kingdom"]; tech.field_keywords = 
 func uk(_ t:String) -> Posting { Posting(provider:"X",provider_url:"",company:"X",title:t,location:"Leeds, UK",url:"u",posted:nil,remote:false,description:"") }
 precondition(ScanEngine.check(uk("Technology Graduate"),tech).0 && !ScanEngine.check(uk("Marketing Graduate"),tech).0)
 print("Place names passed")
+
+let liURL = "https://www.linkedin.com/jobs/view/12345"
+precondition(LinkedInInterest.valid(liURL) && !LinkedInInterest.valid("https://linkedin.com.example.org/jobs/view/123"))
+precondition(LinkedInInterest.card("<span>12 applicants</span>") == "12 applicants")
+precondition(LinkedInInterest.card("<span>Be among the first 25 applicants</span>") == nil)
+precondition(LinkedInInterest.parse("Over 100 applicants")?.band == "High")
+precondition(LinkedInInterest.parse("1,234 people clicked apply")?.clicks == true)
+precondition(LinkedInInterest.parse("15+ applicants")?.band == "")
+precondition(LinkedInInterest.parse("5 applicants last month") == nil)
+let liNow = Date().timeIntervalSince1970*1000
+precondition(LinkedInInterest(label:"12 applicants",at:liNow).exact == 12)
+precondition(LinkedInInterest(label:"12 applicants",at:liNow-90000000).exact == nil)
+precondition(LinkedInInterest(label:"12 people clicked apply",at:liNow).exact == nil)
+var liJob = job("Graduate Software Developer","LinkedIn")
+liJob.url = liURL; liJob.company = "Example"; liJob.location = "Dublin"
+var directJob = liJob; directJob.provider = "Lever"; directJob.url = "https://example.org/1"
+precondition(LinkedInInterest.listing(directJob,in:[liJob,directJob])?.url == liURL)
+liJob.location = "London"
+precondition(LinkedInInterest.listing(directJob,in:[liJob,directJob]) == nil)
+print("LinkedIn competition tests passed")
+let usageName = "ScoutTest-"+UUID().uuidString
+let usagePrefs = UserDefaults(suiteName:usageName)!
+precondition(UsageTotals.events(scan:true,day:"a",defaults:usagePrefs).isEmpty)
+usagePrefs.set(true,forKey:UsageTotals.key)
+precondition(UsageTotals.events(scan:true,day:"a",defaults:usagePrefs) == ["first_scan","scan_day"])
+precondition(UsageTotals.events(scan:true,day:"a",defaults:usagePrefs).isEmpty)
+precondition(UsageTotals.events(scan:true,day:"b",defaults:usagePrefs) == ["scan_day"])
+precondition(UsageTotals.events(scan:false,day:"b",defaults:usagePrefs) == ["first_save"])
+usagePrefs.removePersistentDomain(forName:usageName)

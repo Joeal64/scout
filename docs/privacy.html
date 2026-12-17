@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 <!-- seo -->
 <title>Privacy · Scout Jobs</title>
-<meta name="description" content="Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.">
+<meta name="description" content="See what Scout keeps on your device, what the website counts and how to manage optional usage sharing.">
 <link rel="canonical" href="https://usescout.pages.dev/privacy">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Scout Jobs">
 <meta property="og:title" content="Privacy · Scout Jobs">
-<meta property="og:description" content="Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.">
+<meta property="og:description" content="See what Scout keeps on your device, what the website counts and how to manage optional usage sharing.">
 <meta property="og:url" content="https://usescout.pages.dev/privacy">
 <meta property="og:image" content="https://usescout.pages.dev/assets/share.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -19,7 +19,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="assets/icon.png">
 <link rel="stylesheet" href="nav.css">
-</head>
+<script src="/count.js" defer></script></head>
 <body class="guide">
 <nav class="site"><div>
   <a class="home" href="./"><img src="assets/icon.png" alt="">Scout Jobs</a>
@@ -28,7 +28,12 @@
 </div></nav>
 <main>
 <h1>Privacy</h1>
-<p>Scout has no account, no analytics and no tracking. The developer receives nothing from your Mac.</p>
+<p>Scout requires no account. Usage sharing in the app is off by default.</p>
+<h2>Website totals</h2>
+<p>The Scout website counts page loads, clicks on Features and FAQ, and clicks through to GitHub downloads. It skips these counters when your browser signals Do Not Track or Global Privacy Control. No tracking cookies, visitor identifiers, URL parameters or referrers are sent by the counter. Counts are approximate and cannot tell us how many different people visited. GitHub separately provides aggregate download counts.</p>
+<h2>Optional app usage</h2>
+<p>In builds with Share usage totals under Settings, you can opt in or turn it off at any time. Scout counts the first completed scan, each day with a completed scan and the first role you save or track after opting in. It sends a fixed event name including Mac or Windows to usescout.pages.dev. It sends no account, device ID, application details, job titles, CV, prompts or search terms. Local flags prevent repeat counts. Previous totals cannot be linked back to you.</p>
+<p>Cloudflare handles network requests and sees normal connection information such as IP addresses. Scout’s private counters store only a UTC day, event name and total. They contain no individual visitor records.</p>
 <h2>What stays on your Mac</h2>
 <p>Your settings, the roles it finds, your deadlines and the run history are saved in <code>~/Library/Application Support/Scout</code>. Delete that folder to remove everything.</p>
 <h2>Who Scout talks to</h2>

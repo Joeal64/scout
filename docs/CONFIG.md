@@ -31,3 +31,7 @@ Settings live in `~/Library/Application Support/Scout/config.json`. The app edit
 
 - **Company board ids** come from the careers link: `boards.greenhouse.io/<id>`, `jobs.lever.co/<id>`, `jobs.ashbyhq.com/<id>`, `careers.smartrecruiters.com/<id>`, `apply.workable.com/<id>`. For Workday it is the start and end of the link, like `stryker.wd1/StrykerCareers`.
 - **ai.mode** is one of `none`, `claude`, `codex` or `alternate`.
+
+### LinkedIn options in 0.4.7
+
+The built-in scanner uses sources.linkedin_counts (default true), sources.linkedin_sort (default false) and sources.linkedin_alert (default false) only when sources.linkedin is enabled. Usage sharing is a separate local preference that cannot be enabled by importing a scanner workspace.

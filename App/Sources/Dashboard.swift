@@ -68,6 +68,12 @@ final class AppModel: ObservableObject {
             p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
             p.terminationHandler = { process in
                 DispatchQueue.main.async {
+                    if process.terminationStatus == 0, retryAgent == nil,
+                       let data = try? Data(contentsOf:URL(fileURLWithPath:RunStore.folder(for:day,c)+"/SUMMARY.json")),
+                       let summary = try? JSONSerialization.jsonObject(with:data) as? [String:Any],
+                       ["success","partial"].contains(summary["state"] as? String ?? "") {
+                        UsageTotals.record(scan:true)
+                    }
                     if process.terminationStatus != 0 { self.launchError = "The scanner stopped. Check the report and your source settings." }
                     self.refresh()
                 }
@@ -303,7 +309,7 @@ struct AboutPage: View {
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
-            Text("No account and no tracking.\nMIT licence · © 2026 Joeal Joseph")
+            Text("No account needed.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
             Spacer()
         }.frame(maxWidth: .infinity)

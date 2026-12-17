@@ -13,6 +13,7 @@ struct RoleCard: View {
                 }
                 Text(r.company ?? "Unknown company").font(.body)
                 if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
+                InterestRow(r:r)
                 if r.unchecked == true { Label("Not checked by AI",systemImage:"exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
                 if let why = r.why, !why.isEmpty {

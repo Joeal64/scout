@@ -22,6 +22,7 @@ struct Config: Codable {
     struct Sources: Codable {
         var arbeitnow = true; var remotive = false; var companies: [Company] = Config.starterCompanies
         var generic_platforms_only = true; var gradireland = true
+        var linkedin_counts = true, linkedin_alert = false, linkedin_sort = false
         var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
         var packs: [String] = ["big-tech", "ai-companies", "fintech-banking"]   // ready-made company lists
         var simplify = false; var remoteok = false; var himalayas = false; var jobicy = false; var workingnomads = false
@@ -32,7 +33,7 @@ struct Config: Codable {
             func v<T: Decodable>(_ k: CodingKeys, _ def: T) -> T { (try? c.decodeIfPresent(T.self, forKey: k)) ?? def }
             arbeitnow = v(.arbeitnow, z.arbeitnow); remotive = v(.remotive, z.remotive); companies = v(.companies, z.companies)
             generic_platforms_only = v(.generic_platforms_only, z.generic_platforms_only); gradireland = v(.gradireland, z.gradireland)
-            packs = v(.packs, z.packs); simplify = v(.simplify, false); remoteok = v(.remoteok, false); himalayas = v(.himalayas, false); jobicy = v(.jobicy, false); workingnomads = v(.workingnomads, false); agent_sites = v(.agent_sites, z.agent_sites); linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
+            packs = v(.packs, z.packs); simplify = v(.simplify, false); remoteok = v(.remoteok, false); himalayas = v(.himalayas, false); jobicy = v(.jobicy, false); workingnomads = v(.workingnomads, false); agent_sites = v(.agent_sites, z.agent_sites); linkedin_counts = v(.linkedin_counts,true); linkedin_alert = v(.linkedin_alert,false); linkedin_sort = v(.linkedin_sort,false); linkedin = v(.linkedin, z.linkedin); linkedin_location = v(.linkedin_location, z.linkedin_location); linkedin_days = v(.linkedin_days, z.linkedin_days) }
     }
     struct Local: Codable { var enabled = false; var areas = ""; var radius_km = 20
         init() {}

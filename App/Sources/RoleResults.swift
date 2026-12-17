@@ -12,11 +12,15 @@ struct RoleResults: View {
 
     var body: some View {
         let terms = filter.query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-        let visible = roles.filter { role in
+        let matches = roles.filter { role in
             guard !tracker.data.hidden.contains(role.key) else { return false }
             let fields = [role.title, role.company, role.location].compactMap { $0 }
             return terms.allSatisfy { term in fields.contains { $0.localizedStandardContains(term) } }
         }
+        let s = RoleDetailWindow.config().sources
+        let visible = s.linkedin && s.linkedin_counts && s.linkedin_sort ? matches.sorted {
+            (LinkedInInterest.current($0,tracker.data)?.exact ?? Int.max) < (LinkedInInterest.current($1,tracker.data)?.exact ?? Int.max)
+        } : matches
         let count = visible.count == roles.count ? String(roles.count) : "\(visible.count) of \(roles.count)"
         SectionBlock(title: "New roles (\(count))", icon: "briefcase.fill") {
             if let hidden = tracker.lastHidden {

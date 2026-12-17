@@ -5,6 +5,7 @@ final class SettingsModel: ObservableObject {
     let store: ConfigStore
     @Published var c: Config
     @Published var status = ""
+    @Published var shareUsage = UsageTotals.enabled
     @Published var launchAtLogin = LoginItem.enabled
     let agents = AgentsModel()
     init(store: ConfigStore) { self.store = store; c = store.config }
@@ -12,6 +13,7 @@ final class SettingsModel: ObservableObject {
         store.config = c
         status = store.save()
         LoginItem.set(launchAtLogin)
+        if status.hasPrefix("Saved") { UsageTotals.enabled = shareUsage }
         return status.hasPrefix("Saved")
     }
 }
@@ -133,6 +135,7 @@ struct SettingsForm: View {
                 SubToggle("Working Nomads", "Remote jobs", isOn: $model.c.sources.workingnomads)
                 SubToggle("LinkedIn", "Slower, and LinkedIn sometimes blocks it", isOn: $model.c.sources.linkedin)
                 if model.c.sources.linkedin && !model.c.usesWorkspace {
+                    InterestSettings(s:$model.c.sources)
                     TextField("LinkedIn location", text: $model.c.sources.linkedin_location, prompt: Text("Ireland"))
                 }
             } header: { Text("Job boards") } footer: {
@@ -188,6 +191,9 @@ struct SettingsForm: View {
                 Toggle("Play a sound", isOn: $model.c.notify.sound)
             } header: { Text("Notifications") }
             Section {
+                Toggle("Share usage totals",isOn:$model.shareUsage)
+            } header: { Text("Privacy") } footer: { Text("Sends a count of your scans and saved roles. No IDs or job details.").font(.caption) }
+            Section {
                 TextField("Gmail address", text: $model.c.gmail_account, prompt: Text("Optional"))
             } header: { Text("Email") } footer: { Text("Opens your invitations in the right Google account.") }
             Section {
@@ -234,7 +240,7 @@ struct SourcesPicker: View {
             }
             Toggle("LinkedIn (slower)", isOn: $c.sources.linkedin)
             if c.sources.linkedin {
-                if !c.usesWorkspace { TextField("LinkedIn location, e.g. Ireland", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
+                if !c.usesWorkspace { InterestSettings(s:$c.sources); TextField("LinkedIn location, e.g. Ireland", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
                 Label("No login needed. Scans take a few minutes longer and LinkedIn sometimes blocks them. It's against LinkedIn's terms, so use it at your own risk. LinkedIn roles skip the experience check.",
                       systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }

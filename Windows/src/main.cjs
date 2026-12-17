@@ -145,6 +145,22 @@ async function query(k, purpose, ai, prompt, signal, web) {
     send({ usage });
   }
 }
+function share(scan) {
+  try {
+    if (process.env.SCOUT_DATA) return;
+    const totals = read("totals.json", {}),
+      events = require("./totals.cjs").events(totals, scan, day());
+    if (!events.length) return;
+    write("totals.json", totals);
+    for (const name of events)
+      fetch("https://usescout.pages.dev/count", {
+        method: "POST",
+        headers: { "X-Scout-Event": "windows-" + name, "User-Agent": "Scout" },
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => {});
+  } catch {} // Optional metrics must never interrupt a scan.
+}
 function saveRun({ summary: r, seen }) {
   const dir = "runs/" + r.date + "/";
   write(dir + "SUMMARY.json", r);
@@ -203,6 +219,45 @@ async function start(retry = false, manual = false) {
           ask: (k, p, signal, web) => query(k, "Scan", c.ai, p, signal, web),
         });
     saveRun(r);
+    if (
+      !retry &&
+      !live.stopped &&
+      !c.workspace &&
+      live.done > r.summary.errors.length
+    )
+      share(true);
+    const interest = require("./interest.cjs"),
+      s = c.sources;
+    if (s.linkedin_alert && interest.enabled(s) && !retry && !live.stopped) {
+      const notified = read("interest-alerts.json", {});
+      const fresh = r.summary.roles.filter((role) => {
+        const v = interest.read(role, tracker, s);
+        return (
+          v?.exact &&
+          v.n < 25 &&
+          !notified[role.linkedinUrl] &&
+          !tracker.hidden.includes(role.url)
+        );
+      });
+      if (fresh.length) {
+        for (const role of fresh) notified[role.linkedinUrl] = day();
+        write(
+          "interest-alerts.json",
+          Object.fromEntries(
+            Object.entries(notified).filter(
+              ([, date]) =>
+                Date.parse(day()) - Date.parse(date) < 30 * 86400000,
+            ),
+          ),
+        );
+        notify(
+          "Fewer than 25 applicants on LinkedIn",
+          fresh.length === 1
+            ? fresh[0].title + " · " + fresh[0].company
+            : fresh.length + " matching roles",
+        );
+      }
+    }
     if ((summary.agentProblem || summary.errors.length) && c.notify.error_popup)
       notify(
         summary.state,
@@ -385,8 +440,22 @@ const api = {
       };
     }
   },
+  sharing: () => !!read("totals.json", {}).enabled,
+  consent: (enabled) =>
+    write("totals.json", {
+      ...read("totals.json", {}),
+      enabled: enabled === true,
+    }),
   track: (t) => {
     write("tracker.json", t);
+    if (
+      Object.keys(t.entries).some(
+        (k) =>
+          !tracker.entries[k] ||
+          t.entries[k].stage !== tracker.entries[k].stage,
+      )
+    )
+      share(false);
     tracker = t;
     send({ tracker });
   },
