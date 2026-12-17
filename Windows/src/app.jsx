@@ -2181,9 +2181,16 @@ function App() {
               Check for updates
             </Btn>
             <p>{tip}</p>
-            <Link url="https://github.com/Joeal64/scout/releases">
-              Releases
-            </Link>
+            <p className="row">
+              <Link url="https://usescout.pages.dev/">Website</Link>
+              <Link url="https://github.com/Joeal64/scout">GitHub</Link>
+              <Link url="https://github.com/Joeal64/scout/releases">
+                Releases
+              </Link>
+              <Link url="https://discord.gg/znR86vvJeS">Discord</Link>
+              <Link url="https://x.com/ScoutJobsApp">X</Link>
+              <Link url="https://www.youtube.com/@ScoutJobsApp">YouTube</Link>
+            </p>
           </>
         );
     }

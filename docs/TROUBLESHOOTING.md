@@ -26,3 +26,7 @@ Quit Scout and delete `~/Library/Application Support/Scout`. This removes your s
 
 ### Still stuck?
 [Open an issue](https://github.com/Joeal64/scout/issues/new/choose) and say what you were doing when it happened.
+
+### Still stuck?
+
+Ask in the [Discord](https://discord.gg/znR86vvJeS).

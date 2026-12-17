@@ -88,6 +88,8 @@ You can also press ⌘J to ask it a question while a scan is running. Your quest
 
 The [setup page](https://usescout.pages.dev/setup) has a short video for each step.
 
+Questions or bugs? Join the [Discord](https://discord.gg/znR86vvJeS).
+
 You need macOS 14 or later, on Apple silicon or Intel. Scout updates itself after that.
 
 ### Windows

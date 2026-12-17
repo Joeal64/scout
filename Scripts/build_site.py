@@ -9,7 +9,7 @@ RELEASE = 'https://github.com/Joeal64/scout/releases/latest'
 MENU = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('./#features', 'Features', ''), ('updates.html', "What's new", 'updates'),
         ('./#faq', 'FAQ', ''), ('help.html', 'Help', 'help')]
 FOOTER = [('./', 'Home', 'index'), ('setup.html', 'Install', 'setup'), ('updates.html', "What's new", 'updates'), ('help.html', 'Help', 'help'), ('graduate-jobs-ireland.html', 'Graduate jobs in Ireland', 'graduate-jobs-ireland'),
-          ('privacy.html', 'Privacy', 'privacy'), ('permissions.html', 'Permissions', 'permissions'), ('https://x.com/ScoutJobsApp', 'X', ''), ('https://www.youtube.com/@ScoutJobsApp', 'YouTube', ''), ('https://github.com/Joeal64/scout', 'GitHub', '')]
+          ('privacy.html', 'Privacy', 'privacy'), ('permissions.html', 'Permissions', 'permissions'), ('https://discord.gg/znR86vvJeS', 'Discord', ''), ('https://x.com/ScoutJobsApp', 'X', ''), ('https://www.youtube.com/@ScoutJobsApp', 'YouTube', ''), ('https://github.com/Joeal64/scout', 'GitHub', '')]
 GUIDES = {'privacy': 'PRIVACY.md', 'permissions': 'PERMISSIONS.md', 'help': 'TROUBLESHOOTING.md', 'graduate-jobs-ireland': 'IRELAND.md'}
 LINKS = {'PRIVACY.md': 'privacy.html', 'PERMISSIONS.md': 'permissions.html', 'TROUBLESHOOTING.md': 'help.html'}
 
@@ -105,7 +105,7 @@ SEO = {
 }
 APP = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scout","alternateName":["Scout Jobs","ScoutJobsApp"],"applicationCategory":"BusinessApplication",'
        '"operatingSystem":"macOS 14 or later, Windows 10 or later","url":"' + SITE + '/","downloadUrl":"' + RELEASE + '","image":"' + SITE + '/assets/icon.png","description":"' + SEO['index'][2] + '",'
-       '"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Joeal64/scout","https://x.com/ScoutJobsApp","https://www.youtube.com/@ScoutJobsApp"]}</script>')
+       '"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Joeal64/scout","https://discord.gg/znR86vvJeS","https://x.com/ScoutJobsApp","https://www.youtube.com/@ScoutJobsApp"]}</script>')
 for name, (path, title, about) in SEO.items():
     f = docs / f'{name}.html'; s = f.read_text(); url = f'{SITE}/{path}'
     s = re.sub(r'<!-- seo -->.*?<!-- /seo -->\n', '', s, flags=re.S)

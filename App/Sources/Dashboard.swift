@@ -302,6 +302,11 @@ struct AboutPage: View {
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
+            HStack {
+                Button("Discord") { openURL("https://discord.gg/znR86vvJeS") }
+                Button("X") { openURL("https://x.com/ScoutJobsApp") }
+                Button("YouTube") { openURL("https://www.youtube.com/@ScoutJobsApp") }
+            }
             Text("No account and no tracking.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
             Spacer()
