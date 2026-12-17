@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.5] - 2026-12-17
+
+- Run Scan is in the same top-right spot on every page.
+- Tidier pages. Everything lines up with the page title, and empty settings show an example.
+
 ## [0.4.4] - 2026-12-17
 
 - LinkedIn waits when it gets too many requests and tries again, instead of giving up. If it still blocks Scout and you use Claude Code or Codex, your AI searches LinkedIn instead.
