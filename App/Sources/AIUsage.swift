@@ -384,6 +384,8 @@ enum AgentPass {
             return s
         }
         var sites = summary["sitesSearched"] as? Bool == true ? [] : c.sources.agent_sites
+        if ["claude", "codex"].contains(c.ai.mode), summary["sitesSearched"] as? Bool != true,
+           (summary["errors"] as? [String] ?? []).contains(where: { $0.contains("LinkedIn") && $0.lowercased().contains("try again later") }) { sites.append("linkedin.com/jobs") }
         if waiting().isEmpty && sites.isEmpty { return summary }
         if let problem = Agents.problem(c.ai.mode) { return result(problem) }
         guard let a = Insights.agent(c) else { return result("The selected agent isn’t available. Check the AI page.") }

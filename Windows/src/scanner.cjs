@@ -151,7 +151,7 @@ async function scan({
         errors.push(
           board.name +
             " · " +
-            (board.ats === "linkedin" && /HTTP (429|999)/.test(e.message)
+            (board.ats === "linkedin" && /HTTP (403|429|999)/.test(e.message)
               ? "LinkedIn blocked the scan for now. Try again later."
               : e.message.startsWith("HTTP")
                 ? e.message
@@ -192,13 +192,19 @@ async function scan({
       if (s.review.aborted) break;
       try {
         emit("Preparing " + k + " review", { reviewing: true });
-        if (cli(k) && c.sources.agent_sites?.length && !retry && k === lead) {
+        const sites = [
+          ...(c.sources.agent_sites || []),
+          ...(errors.some((e) => e.startsWith("LinkedIn ·"))
+            ? ["linkedin.com/jobs"]
+            : []),
+        ];
+        if (cli(k) && sites.length && !retry && k === lead) {
           emit("Looking for openings on your extra sites");
           const links = json(
             await ask(
               k,
               "Find current openings on these public sites " +
-                JSON.stringify(c.sources.agent_sites) +
+                JSON.stringify(sites) +
                 " matching " +
                 JSON.stringify(brief) +
                 '. Return only JSON {"jobs":[{"company":"","title":"","url":"","location":"","description":""}]} with verified links.',

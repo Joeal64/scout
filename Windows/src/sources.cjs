@@ -343,12 +343,23 @@ async function collect(
             }),
             start,
           });
-          const html = await get(
-            "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?" +
-              params,
-            null,
-            true,
-          );
+          let html;
+          for (let attempt = 0; ; attempt++) {
+            try {
+              html = await get(
+                "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?" +
+                  params,
+                null,
+                true,
+              );
+              break;
+            } catch (e) {
+              // Wait out "too many requests" (45 s, 90 s, 180 s). Never try to get round a block.
+              if (!/HTTP (429|999)/.test(e.message) || attempt === 3) throw e;
+              await delay([45000, 90000, 180000][attempt]);
+              await pause();
+            }
+          }
           for (const card of html.split("</li>")) {
             const field = (key) =>
               plain(

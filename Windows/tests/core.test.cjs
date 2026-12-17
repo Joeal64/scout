@@ -324,3 +324,44 @@ test("linkedin follows Posted within and needs no AI", async () => {
         (want && assert.ok(u.includes(want)));
   }
 });
+test("linkedin waits out limits, stops on access denied", async () => {
+  const { collect } = require("../src/sources.cjs");
+  const { config } = require("../src/core.cjs");
+  const c = config({ ai: { mode: "none" } });
+  c.sources.linkedin = true;
+  c.field_keywords = ["software engineer"];
+  const run = async (codes) => {
+    const waits = [];
+    let i = 0;
+    const get = async () => {
+      const code = codes[i++] ?? 200;
+      if (code !== 200) throw Error("HTTP " + code);
+      return "";
+    };
+    try {
+      await collect(
+        { ats: "linkedin", name: "LinkedIn" },
+        c,
+        get,
+        async () => {},
+        async (ms) => waits.push(ms),
+      );
+      return { ok: true, waits };
+    } catch (e) {
+      return { ok: false, waits, error: e.message };
+    }
+  };
+  const once = await run([429]);
+  assert.equal(once.ok, true);
+  assert.ok(once.waits.includes(45000));
+  const always = await run([429, 429, 429, 429]);
+  assert.equal(always.ok, false);
+  assert.deepEqual(
+    always.waits.filter((w) => w > 8000),
+    [45000, 90000, 180000],
+  );
+  const denied = await run([403]);
+  assert.equal(denied.ok, false);
+  assert.equal(denied.error, "HTTP 403");
+  assert.equal(denied.waits.filter((w) => w > 8000).length, 0);
+});

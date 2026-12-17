@@ -345,12 +345,14 @@ enum ScanEngine {
                 comps.queryItems = [.init(name: "keywords", value: q), .init(name: "location", value: c.sources.linkedin_location), .init(name: "start", value: String(start))]
                 guard let url = URL(string: comps.url!.absoluteString + tpr) else { continue }
                 var html: String?
-                for attempt in 0..<3 {
+                for attempt in 0..<4 {
                     var req = URLRequest(url: url, timeoutInterval: 25); req.setValue("Mozilla/5.0 (Macintosh) Scout", forHTTPHeaderField: "User-Agent")
                     let sem = DispatchSemaphore(value: 0); var data: Data?; var code = 0
                     URLSession.shared.dataTask(with: req) { d, r, _ in data = d; code = (r as? HTTPURLResponse)?.statusCode ?? 0; sem.signal() }.resume(); sem.wait()
                     if code == 200 { html = data.map { String(decoding: $0, as: UTF8.self) }; break }
-                    if code == 429 || code == 999 { limited += 1; guard ScanSession.wait(Double(45 * (attempt + 1)), "LinkedIn limited requests. Waiting \(45 * (attempt+1)) seconds") else { return out }; continue }
+                    if code == 403 { throw NSError(domain: "Scout", code: 403, userInfo: [NSLocalizedDescriptionKey: "LinkedIn blocked the scan for now. Try again later."]) }
+                    if (code == 429 || code == 999) && attempt < 3 { limited += 1; let w = [45, 90, 180][attempt]; guard ScanSession.wait(Double(w), "LinkedIn limited requests. Waiting \(w) seconds") else { return out }; continue }
+                    if code == 429 || code == 999 { limited += 1 }
                     break
                 }
                 guard let html else {
