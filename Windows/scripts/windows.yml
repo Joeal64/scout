@@ -1,0 +1,65 @@
+name: Windows QA
+on: push
+permissions:
+  contents: read
+jobs:
+  installed:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            arch: x64
+          - os: windows-11-arm
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 9
+    defaults:
+      run:
+        working-directory: Windows
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Package
+        run: |
+          $env:MAKENSIS = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (!(Test-Path $env:MAKENSIS)) {choco install nsis -y --no-progress}
+          npm run pack -- ${{ matrix.arch }}
+      - name: Install, run UI tests and uninstall
+        run: |
+          $setup = (Get-ChildItem dist/*Setup.exe).FullName
+          $installer = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+          if ($installer.ExitCode) {throw "Setup failed"}
+          $dir = "$env:LOCALAPPDATA\Programs\Scout"
+          $env:SCOUT_EXE = "$dir\Scout.exe"
+          $link = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Scout.lnk"
+          if (!(Test-Path $link)) {throw "Missing shortcut"}
+          node tests/ui.cjs
+          if ($LASTEXITCODE) {throw "Installed UI test failed"}
+          $app = Start-Process $env:SCOUT_EXE -ArgumentList '--background' -PassThru
+          Start-Sleep 8
+          $update = Start-Process $setup -ArgumentList '/S','/RELAUNCH' -PassThru
+          Start-Sleep 3
+          if ($update.HasExited) {throw "Installer did not wait for Scout"}
+          Get-Process Scout -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (!$update.WaitForExit(60000)) {throw "Installer hung"}
+          Start-Sleep 6
+          if (!(Get-Process Scout -ErrorAction SilentlyContinue)) {throw "Scout did not reopen after the update"}
+          Get-Process Scout -ErrorAction SilentlyContinue | Stop-Process -Force
+          Start-Sleep 2
+          Start-Process "$dir\Uninstall.exe" -ArgumentList '/S' -Wait
+          if ((Test-Path $env:SCOUT_EXE) -or (Test-Path $link)) {throw "Uninstall failed"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-ui-${{ matrix.arch }}
+          path: Windows/dist/screenshots/
+          retention-days: 2
+

@@ -1,0 +1,190 @@
+const { _electron } = require("playwright"),
+  assert = require("node:assert/strict"),
+  fs = require("node:fs"),
+  path = require("node:path"),
+  os = require("node:os");
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "scout-e2e-"));
+const output = path.resolve("dist/screenshots");
+fs.mkdirSync(output, { recursive: true });
+const exe = process.env.SCOUT_EXE;
+let app, p;
+const errors = [];
+async function launch() {
+  app = await _electron.launch({
+    ...(exe ? { executablePath: exe, args: [] } : { args: ["dist/app"] }),
+    env: { ...process.env, SCOUT_DATA: root },
+    timeout: 30000,
+  });
+  p = await app.firstWindow();
+  p.setDefaultTimeout(7500);
+  p.on("pageerror", (err) => errors.push(err.message));
+  await app.evaluate(({ dialog }, root) => {
+    global.fetch = async (url, options) => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      if (url.includes("greenhouse"))
+        return new Response(
+          JSON.stringify({
+            jobs: [
+              {
+                title: "Graduate Software Engineer",
+                absolute_url: "https://example.org/software",
+                content: "Python, Java and software engineering",
+                location: { name: "Dublin, Ireland" },
+              },
+            ],
+          }),
+        );
+      if (url.includes("api.github.com"))
+        return new Response(
+          JSON.stringify({
+            tag_name: "v9.9.9",
+            body: "Test notes",
+            assets: ["x64", "arm64"].flatMap((a) =>
+              ["-Setup.exe", "-SHA256SUMS.txt"].map((e) => ({
+                name: "Scout-9.9.9-windows-" + a + e,
+                browser_download_url: "https://example.org/" + a + e,
+              })),
+            ),
+          }),
+        );
+      if (url.includes("lever.co")) return new Response("[]");
+      if (url.includes("sitemap")) return new Response("<xml/>");
+      return new Response('{"jobs":[],"content":[],"totalFound":0,"data":[]}');
+    };
+    dialog.showSaveDialog = async (_, opts) => ({
+      filePath: root + "/" + opts.defaultPath,
+    });
+    dialog.showOpenDialog = async () => ({
+      filePaths: [root + "/Scout-CV.pdf"],
+    });
+  }, root);
+}
+const button = (name) => p.getByRole("button", { name, exact: true }).first();
+const click = (name) => button(name).click();
+const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
+const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
+(async () => {
+  await launch();
+  await see("Welcome to Scout");
+  await shot("welcome");
+  await click("Get started");
+  await see("AI setup (optional)");
+  await click("Skip for now");
+  await click("Skip for now");
+  await click("Continue");
+  await click("Continue");
+  await click("Later");
+  await click("Settings");
+  for (const box of await p
+    .locator("section")
+    .filter({ has: p.getByText("Company lists", { exact: true }) })
+    .locator("input:checked")
+    .all()
+    .then((a) => a.reverse()))
+    await box.uncheck();
+  await p.getByLabel("Run once a day while Scout is open").uncheck();
+  await p.getByLabel("Scan summary").uncheck();
+  await click("Save");
+  await see("Settings saved.");
+  await click("Run Scan");
+  await click("Start scan");
+  await click("Pause");
+  await see("Scan paused");
+  await shot("paused");
+  await click("Resume");
+  await see("Scan complete");
+  await see("Graduate Software Engineer");
+  await shot("today");
+  await p.locator("select").first().selectOption("Applied");
+  await click("Applications");
+  await see("Graduate Software Engineer");
+  await click("Recruiter draft…");
+  await click("Save draft");
+  await click("Assessments");
+  await click("Add assessment…");
+  await p.getByLabel("Company", { exact: true }).fill("Test Labs");
+  await p.getByLabel("Test or interview").fill("Coding test");
+  await click("Save assessment");
+  await click("Mark complete");
+  await click("Completed");
+  await see("Coding test");
+  await click("Application Kit");
+  await p
+    .getByLabel("CV text")
+    .fill(
+      "Example User\nSkills: Java, Python, software\nExperience\n- Built Python tools",
+    );
+  await click("Tailor CV");
+  await see("Tailored draft");
+  await click("Export PDF");
+  await p.waitForFunction(
+    () => document.querySelector(".toast")?.innerText === "Draft saved.",
+  );
+  await click("Export LaTeX");
+  await click("Close");
+  assert(
+    fs.readFileSync(root + "/Scout-CV.pdf").toString("ascii", 0, 4) === "%PDF",
+  );
+  assert.match(
+    fs.readFileSync(root + "/Scout-CV.tex", "utf8"),
+    /Graduate Software Engineer/,
+  );
+  await click("Clear CV and fields");
+  await click("Import CV…");
+  await p.waitForFunction(() =>
+    document.querySelector("textarea").value.includes("Python"),
+  );
+  await click("Report");
+  await see("Matches");
+  await click("History");
+  await click("Open report");
+  await click("Ask agent");
+  await see("/btw");
+  await click("Scan log");
+  await see("Clear chat");
+  await click("Close");
+  for (const name of ["Setup", "AI", "Settings", "Feedback", "About"]) {
+    await click(name);
+    await p.locator("h1").filter({ hasText: name }).waitFor();
+  }
+  await click("Check for updates");
+  await see("Scout 9.9.9 is available");
+  await see("Install and restart");
+  await shot("update");
+  await click("Today");
+  const top = async (t) =>
+    (await p.getByText(t, { exact: true }).first().boundingBox())?.y;
+  if (await p.getByText("Applications closing soon").count())
+    assert.ok(
+      (await top("Graduate Software Engineer")) <
+        (await top("Applications closing soon")),
+      "New roles should come before closing soon",
+    );
+  await click("Run Scan Again");
+  await click("Start scan");
+  await click("Stop");
+  await see("Stopped");
+  await app.close();
+  await launch();
+  await see("Run Scan Again");
+  await click("Applications");
+  await see("Graduate Software Engineer");
+  await click("Application Kit");
+  assert.equal(await p.getByLabel("CV text").inputValue(), "");
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS onboarding, updates, settings, scan, pause, resume, tracking, outreach, assessments, export, PDF import, report, history, agent, rerun, stop, restart, privacy",
+  );
+})()
+  .catch(async (e) => {
+    console.error(e.message, errors);
+    if (p && !p.isClosed()) {
+      console.error((await p.locator("body").innerText()).slice(-800));
+      await shot("failure");
+    }
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await app?.close();
+    fs.rmSync(root, { recursive: true, force: true });
+  });

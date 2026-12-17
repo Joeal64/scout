@@ -23,6 +23,7 @@
   <a href="https://github.com/Joeal64/scout/releases"><img src="https://img.shields.io/github/downloads/Joeal64/scout/total?color=111111" alt="Downloads"></a>
   <a href="https://github.com/Joeal64/scout/actions/workflows/ci.yml"><img src="https://github.com/Joeal64/scout/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-black" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Windows-10%2B-black" alt="Windows 10 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT licence"></a>
 </p>
 
@@ -88,6 +89,13 @@ You can also press ⌘J to ask it a question while a scan is running. Your quest
 The [setup page](https://usescout.pages.dev/setup) has a short video for each step.
 
 You need macOS 14 or later, on Apple silicon or Intel. Scout updates itself after that.
+
+### Windows
+
+1. From the [latest release](https://github.com/Joeal64/scout/releases/latest), download `windows-x64-Setup.exe`. On an ARM laptop, get `windows-arm64-Setup.exe`.
+2. Open it. If Windows says it protected your PC, click **More info**, then **Run anyway**.
+
+You need Windows 10 or 11. The code is in [`Windows/`](Windows).
 
 ## Browser extension
 

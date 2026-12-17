@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.3] - 2026-12-17
+
+- Scout for Windows. Same app, for Windows 10 and 11 on Intel, AMD and ARM PCs. It sits in the system tray and updates itself.
+- Today shows new roles first. Applications closing soon are further down.
+
 ## [0.4.2] - 2026-12-15
 
 - Places work however they're written. "United Kingdom" now also finds "Sheffield, UK", and "Western Europe" covers its countries. "Dublin" no longer finds Dublin, California.
