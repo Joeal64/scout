@@ -33,7 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         application.addItem(withTitle:"Settings…",action:#selector(openSettings),keyEquivalent:",").target = self
         application.addItem(.separator())
         application.addItem(withTitle:"Hide Scout",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
-        application.addItem(withTitle:"Quit Scout",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        application.addItem(withTitle:"Close Scout",action:#selector(hideToMenuBar),keyEquivalent:"q").target = self
         let edit = NSMenu(title:"Edit")
         bar.addItem(withTitle:"Edit",action:nil,keyEquivalent:"").submenu = edit
         for (title,action,key) in [("Undo","undo:","z"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")] {
@@ -57,9 +57,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updateItem = menu.addItem(withTitle: "Check for updates…", action: #selector(checkUpdates), keyEquivalent: "")
         updateItem?.target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Scout", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Scout", action: #selector(quitForReal), keyEquivalent: "")
         item.menu = menu
 
+        // Scout lives in the menu bar. The Dock icon only shows while one of its windows is open.
+        NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { n in
+            if (n.object as? NSWindow)?.styleMask.contains(.titled) == true, NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        }
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { n in
+            let closing = n.object as? NSWindow
+            DispatchQueue.main.async {
+                if !NSApp.windows.contains(where: { $0 !== closing && $0.isVisible && $0.styleMask.contains(.titled) }) { NSApp.setActivationPolicy(.accessory) }
+            }
+        }
         model.refresh(); render()
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { _ in
             self.model.refresh(); self.render()
@@ -228,6 +238,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windows.main = windows.show(DashboardView(m: model), title: "Scout", keepMain: true, size: NSSize(width: 980, height: 680))
     }
     @objc func openSettings() { model.page = "settings"; openMain() }
+    /// Closes every Scout window and keeps it running in the menu bar, so the morning scan still happens.
+    @objc func hideToMenuBar() {
+        for w in NSApp.windows where w.isVisible && w.styleMask.contains(.titled) { w.close() }
+        NSApp.setActivationPolicy(.accessory)
+    }
+    @objc func quitForReal() { Quit.allowed = true; NSApp.terminate(nil) }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if Quit.allowed { return .terminateNow }
+        // Logging out, restarting and shutting down still quit Scout.
+        if NSAppleEventManager.shared().currentAppleEvent?.attributeDescriptor(forKeyword: kAEQuitReason) != nil { return .terminateNow }
+        // ⌘Q or Quit in the Dock: keep running in the menu bar.
+        hideToMenuBar()
+        return .terminateCancel
+    }
     @objc func runNow() {
         if model.store.isFirstRun { windows.popup?.makeKeyAndOrderFront(nil); return }
         model.page = "today"
@@ -281,7 +305,7 @@ if ProcessInfo.processInfo.environment["SCOUT_DATA"] == nil, let id = Bundle.mai
 }
 
 let app = NSApplication.shared
-app.setActivationPolicy(.regular)
+app.setActivationPolicy(.accessory)
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()

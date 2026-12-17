@@ -8,6 +8,9 @@
 import SwiftUI
 import CryptoKit
 
+/// Set before a real quit (menu bar Quit, updates). Anything else just closes Scout to the menu bar.
+enum Quit { static var allowed = false }
+
 struct UpdateInfo {
     var version: String; var notes: String; var published: String
     var zipURL: URL?; var sumsURL: URL?; var pageURL: URL
@@ -124,7 +127,7 @@ final class Updater: ObservableObject {
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/bash"); p.arguments = [path]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         try p.run()
-        DispatchQueue.main.async { NSApp.terminate(nil) }
+        DispatchQueue.main.async { Quit.allowed = true; NSApp.terminate(nil) }
     }
 
     private func fail(_ message: String) { DispatchQueue.main.async { self.state = .failed(message) } }
