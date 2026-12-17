@@ -25,7 +25,6 @@ import {
   PanelTopOpen,
   Globe,
   UserCircle,
-  ChevronRight,
 } from "lucide-react";
 import {
   day,
@@ -1605,7 +1604,7 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
   const [tab, set] = useState("To do");
   const list = tasks.filter(
     (t) =>
-      isOA(t) === assess &&
+      (assess ? isOA(t) : true) &&
       tracker.completed.includes(taskKey(t)) === (tab === "Completed"),
   );
   if (!assess && !list.length) return null;
@@ -1633,7 +1632,7 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
           </Btn>
         </div>
       ) : (
-        <h2>Applications closing soon</h2>
+        <h2>Due soon</h2>
       )}
       {!list.length && (
         <p className="muted">
@@ -1666,7 +1665,12 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
                       : days + "d"}
               </b>
               <div>
-                <strong>{t.company}</strong>
+                <strong>{t.company}</strong>{" "}
+                {!assess && (
+                  <span className="kind">
+                    {isOA(t) ? "Assessment" : "Application"}
+                  </span>
+                )}
                 <div className="muted">{t.what}</div>
               </div>
               <i />
@@ -2043,15 +2047,6 @@ function App() {
             </Btn>
             {r && <Roles {...props} roles={roles} />}
             <Tasks {...props} tasks={tasks} c={c} />
-            {tasks.some(
-              (t) => isOA(t) && !tracker.completed.includes(taskKey(t)),
-            ) && (
-              <p>
-                <Btn onClick={() => navigate("Assessments")}>
-                  View assessments <ChevronRight />
-                </Btn>
-              </p>
-            )}
           </>
         );
       case "Applications":

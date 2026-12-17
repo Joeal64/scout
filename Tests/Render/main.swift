@@ -42,6 +42,7 @@ for dark in [false,true] {
     for page in ["today","applications","assessments","report","history","kit","settings","feedback","about","setup"] {
         model.page = page
         try render(DashboardView(m:model),page,860,640,dark)
+        if page == "today" { try render(DashboardView(m:model),"today-tall",860,1100,dark) }
     }
     for i in 0...5 {
         let o = OnboardingModel(store:model.store)

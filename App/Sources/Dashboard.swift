@@ -185,7 +185,7 @@ struct TodayPage: View {
         let matches = s?.roles ?? []
         // A failed AI check isn't a missing job board.
         let onlyReview = !warnings.isEmpty && warnings.allSatisfy { $0.hasPrefix("Codex ") || $0.hasPrefix("Claude Code ") }
-        let closing = tracker.tasks(m.config).filter { !$0.isAssessment && !tracker.data.completed.contains($0.id) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
+        let closing = tracker.tasks(m.config).filter { !tracker.data.completed.contains($0.id) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
         VStack(spacing:0) {
             HStack(spacing:14) {
                 VStack(alignment:.leading,spacing:4) {
@@ -231,7 +231,7 @@ struct TodayPage: View {
                     if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
                     if !closing.isEmpty {
                         VStack(alignment:.leading,spacing:12) {
-                            Text("Applications closing soon").font(.title3.bold())
+                            Text("Due soon").font(.title3.bold())
                             ForEach(closing) { task in
                                 Divider()
                                 DeadlineRow(d:task)

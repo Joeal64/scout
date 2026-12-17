@@ -62,6 +62,8 @@ async function launch() {
 const button = (name) => p.getByRole("button", { name, exact: true }).first();
 const click = (name) => button(name).click();
 const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
+const top = async (t) =>
+  (await p.getByText(t, { exact: true }).first().boundingBox())?.y;
 const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
 (async () => {
   await launch();
@@ -105,6 +107,16 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await p.getByLabel("Company", { exact: true }).fill("Test Labs");
   await p.getByLabel("Test or interview").fill("Coding test");
   await click("Save assessment");
+  await click("Today");
+  await see("Due soon");
+  await see("Test Labs");
+  await see("Assessment");
+  assert.ok(
+    (await top("Graduate Software Engineer")) < (await top("Due soon")),
+    "New roles should come before Due soon",
+  );
+  await shot("due-soon");
+  await click("Assessments");
   await click("Mark complete");
   await click("Completed");
   await see("Coding test");
@@ -143,7 +155,16 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await click("Scan log");
   await see("Clear chat");
   await click("Close");
-  for (const name of ["Applications", "Assessments", "Application Kit", "Setup", "AI", "Settings", "Feedback", "About"]) {
+  for (const name of [
+    "Applications",
+    "Assessments",
+    "Application Kit",
+    "Setup",
+    "AI",
+    "Settings",
+    "Feedback",
+    "About",
+  ]) {
     await click(name);
     await p.locator("h1").filter({ hasText: name }).waitFor();
     await shot("page-" + name.toLowerCase());
@@ -153,12 +174,9 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await see("Install and restart");
   await shot("update");
   await click("Today");
-  const top = async (t) =>
-    (await p.getByText(t, { exact: true }).first().boundingBox())?.y;
-  if (await p.getByText("Applications closing soon").count())
+  if (await p.getByText("Due soon").count())
     assert.ok(
-      (await top("Graduate Software Engineer")) <
-        (await top("Applications closing soon")),
+      (await top("Graduate Software Engineer")) < (await top("Due soon")),
       "New roles should come before closing soon",
     );
   await click("Run Scan Again");
