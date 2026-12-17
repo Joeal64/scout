@@ -95,16 +95,16 @@ for name in ['index', 'setup', 'updates']:
 # What search engines and link previews read. One address per page, so the old GitHub copy doesn't compete with this one.
 SITE = 'https://usescout.pages.dev'
 SEO = {
-    'index': ('', 'Scout Jobs: free Mac app that checks job boards every morning', "Scout is a free Mac menu bar app for your job search. It checks job boards and company career pages every morning and shows you only the new jobs that fit."),
-    'setup': ('setup', 'Install Scout on your Mac · Scout Jobs', 'How to install Scout, connect Claude Code or Codex, add the browser extension and run your first job scan, with a short video for each step.'),
-    'updates': ('updates', "What's new in Scout · Scout Jobs", 'Release notes and downloads for Scout, the free job search app for Mac.'),
+    'index': ('', 'Scout Jobs: free Mac and Windows app that checks job boards every morning', "Scout is a free Mac and Windows app for your job search. It checks job boards and company career pages every morning and shows you only the new jobs that fit."),
+    'setup': ('setup', 'Install Scout on your Mac or PC · Scout Jobs', 'How to install Scout, connect Claude Code or Codex, add the browser extension and run your first job scan, with a short video for each step.'),
+    'updates': ('updates', "What's new in Scout · Scout Jobs", 'Release notes and downloads for Scout, the free job search app for Mac and Windows.'),
     'help': ('help', 'Help · Scout Jobs', "Fixes for common problems with Scout: your Mac won't open it, the daily scan didn't run, or a job board couldn't be read."),
     'graduate-jobs-ireland': ('graduate-jobs-ireland', 'Where to find graduate software jobs in Ireland (2027) · Scout Jobs', 'The best places to find graduate software, data and IT jobs in Ireland, what to check in each posting, and which job titles to search for. Written by a final-year student in Dublin.'),
     'privacy': ('privacy', 'Privacy · Scout Jobs', 'Scout has no account and no tracking. See what stays on your Mac and every site Scout connects to.'),
     'permissions': ('permissions', 'Permissions · Scout Jobs', 'The Mac and browser permissions Scout asks for, and what each one is for.'),
 }
 APP = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Scout","alternateName":["Scout Jobs","ScoutJobsApp"],"applicationCategory":"BusinessApplication",'
-       '"operatingSystem":"macOS 14 or later","url":"' + SITE + '/","downloadUrl":"' + RELEASE + '","image":"' + SITE + '/assets/icon.png","description":"' + SEO['index'][2] + '",'
+       '"operatingSystem":"macOS 14 or later, Windows 10 or later","url":"' + SITE + '/","downloadUrl":"' + RELEASE + '","image":"' + SITE + '/assets/icon.png","description":"' + SEO['index'][2] + '",'
        '"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/Joeal64/scout","https://x.com/ScoutJobsApp","https://www.youtube.com/@ScoutJobsApp"]}</script>')
 for name, (path, title, about) in SEO.items():
     f = docs / f'{name}.html'; s = f.read_text(); url = f'{SITE}/{path}'

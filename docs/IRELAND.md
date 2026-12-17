@@ -43,4 +43,4 @@ Write down where you applied, the date, and when any online test is due. Tests o
 
 ## Checking them every day
 
-I was doing all of this by hand every morning, so I built [Scout](./). It's a free Mac app that checks these job boards and company pages once a day and shows you only what's new. It reads the posting as well, so it can warn you about the graduation date.
+I was doing all of this by hand every morning, so I built [Scout](./). It's a free Mac and Windows app that checks these job boards and company pages once a day and shows you only what's new. It reads the posting as well, so it can warn you about the graduation date.
