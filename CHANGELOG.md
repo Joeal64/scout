@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.4.4] - 2026-12-17
+
+- LinkedIn waits when it gets too many requests and tries again, instead of giving up. If it still blocks Scout and you use Claude Code or Codex, your AI searches LinkedIn instead.
+- LinkedIn follows your "Posted within" setting. On Windows, the separate "Days" box is gone.
+- Discord, X and YouTube links on the About page.
+
 ## [0.4.3] - 2026-12-17
 
 - Scout for Windows. Same app, for Windows 10 and 11 on Intel, AMD and ARM PCs. It sits in the system tray and updates itself.
