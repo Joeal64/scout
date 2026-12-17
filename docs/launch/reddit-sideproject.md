@@ -1,14 +1,15 @@
-# Reddit · r/SideProject
+# r/SideProject
 
-Read the rules first: https://www.reddit.com/r/SideProject/about/rules. Don't post on the same day as r/macapps.
-Attach `../assets/scout-promo.mp4`.
+Title:
+I built a free app that checks job boards every morning and only shows the new jobs
 
-**Title:** I got tired of checking the same career pages every day, so I built an app to do it
+Body:
+I was opening the same 30 career pages every morning during my graduate job search. Most days nothing had changed, so I built Scout to do it for me.
 
-I'm in my final year of computer science and looking for a graduate job. Every morning I'd open the same pages, find nothing new, and sometimes miss the one day something did come up.
+It checks Greenhouse, Lever, Ashby, Workday and a few hundred company job boards once a day. It keeps track of what you've already seen and only shows new roles that fit your filters, with the reason each one matched and what it ruled out.
 
-Scout checks them once a day and shows only what's new. The part that took the longest was cutting the list down. "Graduate" in a title doesn't mean much when the posting asks for three years of experience, so it reads the description too, and shows you what it ruled out and why.
+How it's built: Swift for the Mac app, Electron for Windows. AI is optional. It can use your own Claude Code or Codex plan to double-check matches, but it works fine without it. No account, and your history stays on your computer.
 
-It's a free Mac app and the code is open: https://usescout.pages.dev
+Free and open source: https://usescout.pages.dev
 
-What takes up the most time in your job search? For me it was checking. I'd like to know what to work on next.
+I'd love feedback, especially on what's confusing when you first set it up.
