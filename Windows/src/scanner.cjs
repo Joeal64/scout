@@ -151,9 +151,11 @@ async function scan({
         errors.push(
           board.name +
             " · " +
-            (e.message.startsWith("HTTP")
-              ? e.message
-              : "Could not read this source. Try again later."),
+            (board.ats === "linkedin" && /HTTP (429|999)/.test(e.message)
+              ? "LinkedIn blocked the scan for now. Try again later."
+              : e.message.startsWith("HTTP")
+                ? e.message
+                : "Could not read this source. Try again later."),
         );
       }
       state.done++;

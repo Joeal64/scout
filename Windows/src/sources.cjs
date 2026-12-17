@@ -338,7 +338,9 @@ async function collect(
           const params = new URLSearchParams({
             keywords: [c.title_include[0], query].filter(Boolean).join(" "),
             location: c.sources.linkedin_location,
-            f_TPR: "r" + c.sources.linkedin_days * 86400,
+            ...(c.posted_within_days > 0 && {
+              f_TPR: "r" + c.posted_within_days * 86400,
+            }),
             start,
           });
           const html = await get(

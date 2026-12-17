@@ -337,7 +337,7 @@ enum ScanEngine {
     static func linkedin(_ c: Config) throws -> [Posting] {
         let level = c.title_include.first ?? ""
         let queries = (c.field_keywords.isEmpty ? ["software engineer"] : Array(c.field_keywords.prefix(3))).map { "\(level) \($0)".trimmingCharacters(in: .whitespaces) }
-        let tpr = [1: "r86400", 7: "r604800", 30: "r2592000"][c.posted_within_days].map { "&f_TPR=\($0)" } ?? ""
+        let tpr = c.posted_within_days > 0 ? "&f_TPR=r\(c.posted_within_days * 86400)" : ""
         var out: [Posting] = [], seen = Set<String>(), limited = 0
         for q in queries {
             for start in [0, 25] {

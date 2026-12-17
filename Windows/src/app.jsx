@@ -547,21 +547,13 @@ function Search({ c, change, brief, step }) {
       {c.sources.linkedin && (
         <>
           <small>
-            Uses public listings only. Check LinkedIn’s terms. Requests can be
-            limited.
+            LinkedIn doesn’t allow apps to read its jobs, so use it at your own
+            risk. It sometimes blocks Scout for a while.
           </small>
           <Field
             label="LinkedIn location"
             value={c.sources.linkedin_location}
             set={(linkedin_location) => src({ linkedin_location })}
-          />
-          <Field
-            type="number"
-            min={1}
-            max={30}
-            label="Days"
-            value={c.sources.linkedin_days}
-            set={(linkedin_days) => src({ linkedin_days })}
           />
         </>
       )}

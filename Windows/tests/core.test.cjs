@@ -301,3 +301,26 @@ test("workspace: syncs prefs with backup, runs morning.sh, reads summary", async
   assert.equal(fs.readdirSync(path.join(dir, "runs", "archive")).length, 2);
   fs.rmSync(dir, { recursive: true });
 });
+test("linkedin follows Posted within and needs no AI", async () => {
+  const { collect } = require("../src/sources.cjs");
+  const { config } = require("../src/core.cjs");
+  for (const [days, want] of [
+    [7, "f_TPR=r604800"],
+    [0, null],
+  ]) {
+    const c = config({ posted_within_days: days, ai: { mode: "none" } });
+    c.sources.linkedin = true;
+    const urls = [];
+    await collect(
+      { ats: "linkedin", name: "LinkedIn" },
+      c,
+      async (u) => (urls.push(u), ""),
+      async () => {},
+      async () => {},
+    );
+    assert.ok(urls.length > 0);
+    for (const u of urls)
+      assert.equal(u.includes("f_TPR"), !!want) ||
+        (want && assert.ok(u.includes(want)));
+  }
+});
