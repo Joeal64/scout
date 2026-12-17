@@ -2179,9 +2179,6 @@ function App() {
               <Link url="https://github.com/Joeal64/scout/releases">
                 Releases
               </Link>
-              <Link url="https://discord.gg/znR86vvJeS">Discord</Link>
-              <Link url="https://x.com/ScoutJobsApp">X</Link>
-              <Link url="https://www.youtube.com/@ScoutJobsApp">YouTube</Link>
             </p>
           </>
         );
@@ -2211,7 +2208,6 @@ function App() {
                 </button>
               ),
             )}
-            {page !== "Today" && run}
           </aside>
           <main>
             {d.update && (
@@ -2247,16 +2243,12 @@ function App() {
                 <div className="muted">{titles[page]}</div>
               </div>
               <i />
-              {page === "Today" && (
-                <>
-                  {r && (
-                    <Btn className="pill" onClick={() => navigate("Report")}>
-                      View report
-                    </Btn>
-                  )}
-                  {run}
-                </>
+              {page === "Today" && r && (
+                <Btn className="pill" onClick={() => navigate("Report")}>
+                  View report
+                </Btn>
               )}
+              {run}
             </header>
             <article key={page}>{content()}</article>
             {["Settings", "Setup", "AI"].includes(page) && (

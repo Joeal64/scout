@@ -140,9 +140,6 @@ struct DashboardView: View {
                 SidebarButton(id: "settings", title: "Settings", icon: "slider.horizontal.3", m: m)
                 SidebarButton(id: "feedback", title: "Feedback", icon: "bubble.left", m: m)
                 SidebarButton(id: "about", title: "About", icon: "info.circle", m: m)
-                if m.page != "today" {
-                    ScanControl(model:m)
-                }
                 if let u = m.update {
                     Button { Updater.shared.present?() } label: {
                         Label("Update to \(u)", systemImage: "arrow.down.circle.fill").font(.system(size: 12, weight: .semibold))
@@ -170,6 +167,10 @@ struct DashboardView: View {
                 default: TodayPage(m: m)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Run Scan sits in the same top-right spot on every page. Today draws its own, next to View report.
+            .overlay(alignment: .topTrailing) {
+                if m.page != "today" { ScanControl(model: m).padding(.top, 29).padding(.trailing, 18) }
+            }
         }
         .frame(minWidth: 820, minHeight: 590)
     }
@@ -301,11 +302,6 @@ struct AboutPage: View {
                 Button("Website") { openURL("https://usescout.pages.dev/") }
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
-            }
-            HStack {
-                Button("Discord") { openURL("https://discord.gg/znR86vvJeS") }
-                Button("X") { openURL("https://x.com/ScoutJobsApp") }
-                Button("YouTube") { openURL("https://www.youtube.com/@ScoutJobsApp") }
             }
             Text("No account and no tracking.\nMIT licence · © 2026 Joeal Joseph")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
