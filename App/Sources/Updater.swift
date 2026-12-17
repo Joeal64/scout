@@ -44,7 +44,7 @@ final class Updater: ObservableObject {
                     assets.first { match($0["name"] as? String ?? "") }.flatMap { URL(string: $0["browser_download_url"] as? String ?? "") }
                 }
                 let info = UpdateInfo(version: version, notes: j["body"] as? String ?? "", published: String((j["published_at"] as? String ?? "").prefix(10)),
-                                      zipURL: asset { $0.hasPrefix("Scout-") && $0.hasSuffix(".zip") },
+                                      zipURL: asset { $0.hasPrefix("Scout-") && $0.hasSuffix(".zip") && !$0.contains("windows") },
                                       sumsURL: asset { $0.hasPrefix("SHA256SUMS") },
                                       pageURL: URL(string: j["html_url"] as? String ?? "") ?? Self.site)
                 if version.compare(Self.current, options: .numeric) == .orderedDescending {

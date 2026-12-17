@@ -223,6 +223,11 @@ struct TodayPage: View {
                         Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
                         Button("Review search preferences") { m.page = "settings" }.buttonStyle(InkLink())
                     }
+                    if !matches.isEmpty {
+                        CVLaunch(studio:m.kit.studio,kit:m.kit,roles:matches)
+                        RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
+                    }
+                    if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
                     if !closing.isEmpty {
                         VStack(alignment:.leading,spacing:12) {
                             Text("Applications closing soon").font(.title3.bold())
@@ -232,11 +237,6 @@ struct TodayPage: View {
                             }
                         }
                     }
-                    if !matches.isEmpty {
-                        CVLaunch(studio:m.kit.studio,kit:m.kit,roles:matches)
-                        RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
-                    }
-                    if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
                     if matches.isEmpty && s != nil && !m.busy {
                         HStack {
                             Button("Adjust search filters") { m.page = "settings" }

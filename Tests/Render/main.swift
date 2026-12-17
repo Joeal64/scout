@@ -12,7 +12,7 @@ let model = AppModel()
 let store = Tracker.shared
 let demo = [Role(company:"North Quay",title:"Graduate Software Engineer",location:"Dublin, Ireland",url:"https://example.org/1"),Role(company:"Larch Studio",title:"Junior Data Analyst",location:"Cork, Ireland",url:"https://example.org/2"),Role(company:"Fieldwork",title:"Associate Developer",location:"London, UK",url:"https://example.org/3")]
 let task = Deadline(company:"North Quay",what:"Coding assessment",due:today(),url:"https://example.org/test")
-let summary = Summary(date:today(),headline:"Three new roles and one assessment",roles:demo,deadlines:[task])
+let summary = Summary(date:today(),headline:"Three new roles and one assessment",roles:demo,deadlines:[task,Deadline(company:"Harbour Bank",what:"Graduate programme applications close",due:today(),url:"https://example.org/close")])
 let dir = URL(fileURLWithPath:RunStore.folder(for:today(),model.config))
 try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
 try JSONEncoder().encode(summary).write(to:dir.appendingPathComponent("SUMMARY.json"))
