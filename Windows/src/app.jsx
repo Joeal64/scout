@@ -181,9 +181,9 @@ function Toggle({ label, value, set }) {
     </label>
   );
 }
-function Select({ label, options, value, set }) {
+function Select({ label, options, value, set, inline }) {
   return (
-    <label className="field">
+    <label className={inline ? "field inline" : "field"}>
       {label && <span>{label}</span>}
       <select
         aria-label={label}
@@ -483,8 +483,8 @@ function AI({ c, change, brief, full = false, usage = [] }) {
 function Search({ c, change, brief, step }) {
   const profile = (k, v) => change({ profile: { ...c.profile, [k]: v } });
   const src = (v) => change({ sources: { ...c.sources, ...v } });
-  const list = (k, label, area) => (
-    <ListField {...{ k, label, area, obj: c, change }} />
+  const list = (k, label, area, placeholder = "None") => (
+    <ListField {...{ k, label, area, placeholder, obj: c, change }} />
   );
   const level = (
     <Select
@@ -606,11 +606,13 @@ function Search({ c, change, brief, step }) {
         {level}
         <Field
           label="Graduating"
+          placeholder="e.g. May 2027"
           value={c.profile.graduation}
           set={(v) => profile("graduation", v)}
         />
         <Field
           label="Available from"
+          placeholder="e.g. June 2027"
           value={c.profile.available_from}
           set={(v) => profile("available_from", v)}
         />
@@ -1851,6 +1853,7 @@ function Feedback() {
   return (
     <>
       <Select
+        inline
         label="Topic"
         value={subject}
         set={choose}

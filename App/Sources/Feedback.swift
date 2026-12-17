@@ -42,9 +42,13 @@ struct FeedbackPage: View {
         VStack(spacing:0) {
             Header(title:"Feedback",subtitle:"Share an idea or report a problem",icon:"bubble.left")
             VStack(alignment:.leading,spacing:14) {
-                Picker("Topic",selection:$draft.topic) {
-                    ForEach(FeedbackModel.topics,id:\.self) { Text($0) }
-                }.frame(maxWidth:350)
+                HStack(spacing:10) {
+                    Text("Topic").font(.headline)
+                    Picker("Topic",selection:$draft.topic) {
+                        ForEach(FeedbackModel.topics,id:\.self) { Text($0) }
+                    }.labelsHidden().fixedSize()
+                    Spacer()
+                }
                 Text("What would you like to tell us?").font(.headline)
                 TextEditor(text:$draft.text).font(.body).padding(6)
                     .overlay(RoundedRectangle(cornerRadius:5).stroke(Color.secondary.opacity(0.35)))
@@ -69,7 +73,7 @@ struct FeedbackPage: View {
                     }
                 }
                 Text(draft.status).font(.callout).foregroundStyle(.secondary)
-            }.padding(20).onAppear { draft.refresh() }
+            }.padding(.horizontal,24).padding(.vertical,20).onAppear { draft.refresh() }
         }
     }
 }

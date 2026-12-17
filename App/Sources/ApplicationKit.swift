@@ -215,7 +215,7 @@ struct ApplicationKit: View {
                         if let profile = try? KitProfile.payload(kit.values) { kit.copy(profile) }
                     }.disabled(!kit.values.values.contains { !$0.isEmpty }).buttonStyle(InkButton())
                     Text(kit.status)
-                }.padding(20)
+                }.padding(.horizontal,24).padding(.vertical,20)
             }
         }
     }

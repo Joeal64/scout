@@ -143,9 +143,10 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await click("Scan log");
   await see("Clear chat");
   await click("Close");
-  for (const name of ["Setup", "AI", "Settings", "Feedback", "About"]) {
+  for (const name of ["Applications", "Assessments", "Application Kit", "Setup", "AI", "Settings", "Feedback", "About"]) {
     await click(name);
     await p.locator("h1").filter({ hasText: name }).waitFor();
+    await shot("page-" + name.toLowerCase());
   }
   await click("Check for updates");
   await see("Scout 9.9.9 is available");

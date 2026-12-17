@@ -9,7 +9,7 @@ struct ReportPage: View {
                 Button("Today") { m.showReport(today()) }.disabled(m.reportDay == today())
                 Button("Browse past scans") { m.page = "history" }
                 Spacer()
-            }.padding(.horizontal)
+            }.padding(.horizontal,24)
             ScrollView {
                 if let raw = try? String(contentsOfFile: m.reportPath(m.reportDay), encoding: .utf8),
                    !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -25,7 +25,7 @@ struct ReportPage: View {
                                     .font(heading ? .headline : .body).padding(.top, heading ? 8 : 0)
                             }
                         }
-                    }.textSelection(.enabled).padding(20)
+                    }.textSelection(.enabled).padding(.horizontal,24).padding(.vertical,20)
                     .environment(\.openURL, OpenURLAction { url in
                         ["https","http"].contains(url.scheme?.lowercased() ?? "") ? .systemAction : .discarded
                     })

@@ -549,3 +549,7 @@ details {
   max-height: 160px;
   overflow: auto;
 }
+.field.inline > span {
+  min-width: 0;
+  margin-right: 5px;
+}
