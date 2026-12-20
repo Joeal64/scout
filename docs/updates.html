@@ -74,7 +74,7 @@ const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',
 function md(text) {
   const out = []; let list = false;
   for (const raw of (text || '').split('\n')) {
-    let line = esc(raw.trim());
+    let line = esc(raw.trim()).replace(/\[([^\]]+)\]\((https:\/\/usescout\.pages\.dev\/[a-z-]+)\)/g, '<a href="$2">$1</a>');
     line = line.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
     if (line.startsWith('- ')) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + line.slice(2) + '</li>'); continue; }
     if (list) { out.push('</ul>'); list = false; }
@@ -90,12 +90,15 @@ fetch('https://api.github.com/repos/Joeal64/scout/releases?per_page=30')
     const list = document.getElementById('list');
     if (!Array.isArray(releases) || !releases.length) { list.innerHTML = '<p class="msg">No releases yet.</p>'; return; }
     list.innerHTML = releases.filter(r => !r.draft).map((r, i) => {
-      const dmg = (r.assets || []).find(a => a.name.endsWith('.dmg'));
+      const downloads = [['.dmg','Mac'],['-windows-x64-Setup.exe','Windows x64'],['-windows-arm64-Setup.exe','Windows ARM64']].map(([suffix,label]) => {
+        const file = (r.assets || []).find(a => a.name.endsWith(suffix) && a.browser_download_url.startsWith('https://github.com/Joeal64/scout/releases/download/'));
+        return file ? `<a class="dl" href="${esc(file.browser_download_url)}">Download for ${label}</a>` : '';
+      }).join(' ');
       const date = (r.published_at || '').slice(0, 10);
       return `<article class="release${i === 0 ? ' latest' : ''}">
         <div class="head"><h2>${esc(r.name || r.tag_name)}${i === 0 ? '<span class="tag">Latest</span>' : ''}</h2><span class="date">${esc(date)}</span></div>
         <div class="notes">${md(r.body)}</div>
-        ${dmg ? `<a class="dl" href="${esc(dmg.browser_download_url)}">Download ${esc(r.tag_name)}</a>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:10px">${downloads}</div>
       </article>`;
     }).join('');
   })
