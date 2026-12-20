@@ -56,7 +56,7 @@ enum ScanEngine {
     static func plain(_ html: String?) -> String {
         var s = html ?? ""
         s = s.replacingOccurrences(of: "<[^>]+>", with: " ", options: .regularExpression)
-        for (a, b) in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&nbsp;", " ")] { s = s.replacingOccurrences(of: a, with: b) }
+        for (a, b) in [("&amp;", "&"), ("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&#39;", "'"), ("&nbsp;", " "), ("&pound;", "£"), ("&euro;", "€"), ("&ndash;", "–"), ("&mdash;", "—"), ("&rsquo;", "’")] { s = s.replacingOccurrences(of: a, with: b) }
         return s.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
     }
 
@@ -649,7 +649,7 @@ enum ScanEngine {
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
                 ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan", "closes": p.closes ?? "",
-                 "jobTerms": CVTailor.tokens(p.description).sorted(), "contact": Guides.contact(p.description) ?? "", "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
+                 "jobTerms": CVTailor.tokens(p.description).sorted(), "contact": Guides.contact(p.description) ?? "", "facts": (try? JSONSerialization.jsonObject(with: JSONEncoder().encode(JobFacts.read(p.description, location: p.location)))) ?? [:], "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
                  "provider": p.provider, "provider_url": p.provider_url,
                  "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (p.closes.map { ["closes \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
                           + (p.provider == "LinkedIn" ? ["description not checked"] : []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },

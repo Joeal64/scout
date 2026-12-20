@@ -27,6 +27,7 @@ struct RoleCard: View {
                     }
                     Text(r.company ?? "Unknown company").font(.body)
                     if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
+                    if let f = r.facts, !f.isEmpty { Label(f.all.prefix(2).joined(separator: " · "), systemImage: f.pay != nil ? "banknote" : "building.2").font(.callout).foregroundColor(.secondary) }
                 }.modifier(OpensRole(role: r))
                 InterestRow(r:r)
                 if r.unchecked == true { Label("Not checked by AI",systemImage:"exclamationmark.circle").font(.caption).foregroundStyle(.orange) }

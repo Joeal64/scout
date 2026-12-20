@@ -382,6 +382,7 @@ function match(p, c, today = day()) {
     flags,
     jobTerms: tokens(d),
     contact: require("./guides.cjs").contact(d),
+    facts: require("./facts.cjs").facts(d, l),
     note: [
       "via " + p.provider,
       p.posted && "posted " + p.posted,

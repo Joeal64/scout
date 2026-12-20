@@ -273,3 +273,23 @@ let queue = ["2026-12-14","2026-12-20","2026-12-21","2026-12-29","2026-12-31","2
 precondition(DueSoon.top(queue.reversed(),from:"2026-12-20").map(\.due) == ["2026-12-20","2026-12-21","2026-12-29"],"Today shows the three soonest, nothing overdue")
 precondition(DueSoon.top([queue[0]],from:"2026-12-20").isEmpty)
 print("Applications page and Due soon passed")
+
+// Pay, office days, contract and holiday, from the post only.
+struct FactFile: Decodable { struct Case: Decodable { var text, location: String; var expect: JobFacts }; var cases: [Case] }
+let factFile = try JSONDecoder().decode(FactFile.self,from:Data(contentsOf:URL(fileURLWithPath:"Tests/facts.json")))
+for c in factFile.cases { let got = JobFacts.read(c.text,location:c.location); if got != c.expect { print("✖",c.text,"| got",got.all) }; precondition(got == c.expect) }
+let ld = #"<html><script type="application/ld+json">{"@type":"JobPosting","description":"&lt;p&gt;Come in 2 days a week in the office&lt;/p&gt;","baseSalary":{"currency":"GBP","value":{"minValue":28000,"maxValue":32000,"unitText":"YEAR"}}}</script></html>"#
+precondition(JobFacts.page(ld,location:"Leeds, UK") == JobFacts(pay:"£28,000 to £32,000",office:"2 days a week in the office"))
+precondition(JobFacts.closed("https://www.linkedin.com/jobs/view/1") && JobFacts.closed("https://ie.indeed.com/x") && !JobFacts.closed("https://jobs.lever.co/a/1") && !JobFacts.closed("https://jobs.ashbyhq.com/a/1"))
+print("\(factFile.cases.count) job facts passed")
+
+// Interview prep from your own CV, with nothing that identifies you sent on.
+let sampleCV = "Alex Example\nalex@example.org | +44 7700 900123\nLeeds LS1 4AP\nExperience\n- Built a Python API with automated testing for a library app\n- Organised the summer fair for two hundred people\n- Wrote SQL reports in Excel for the finance team"
+let shown = Guides.anonymous(sampleCV)
+precondition(!shown.contains("Alex") && !shown.contains("@") && !shown.contains("7700") && !shown.contains("LS1") && shown.contains("Built a Python API"))
+let picks = Guides.fromCV(sampleCV,role:Role(company:"X",title:"Backend Engineer",jobTerms:["python","api","sql"]),guide:nil)
+precondition(picks.first?.line.hasPrefix("Built a Python API") == true && picks.first!.shared.contains("python") && !picks.contains { $0.line.contains("summer fair") })
+precondition(Guides.fromCV("",role:Role(company:"X",title:"Nurse"),guide:nil).isEmpty)
+func origin(_ by:String,_ n:Int?) -> String { InterviewGuide(by:by,year:2026,reports:n).origin }
+precondition(origin("candidates",2) == "Reported by 2 candidates · 2026" && origin("candidates",1) == "Reported by 1 candidate · 2026" && origin("candidates",nil) == "Reported by candidates · 2026" && origin("candidates",0) == "Reported by candidates · 2026" && origin("employer",5) == "From the employer · 2026")
+print("Interview prep from your CV passed")

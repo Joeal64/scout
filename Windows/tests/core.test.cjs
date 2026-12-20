@@ -510,3 +510,63 @@ test("one page, three lists, and the three soonest on Today", () => {
     ["2026-12-20", "2026-12-21", "2026-12-29"],
   );
 });
+
+test("pay, office days, contract and holiday come only from the post", () => {
+  const { facts, page, closed } = require("../src/facts.cjs");
+  for (const c of JSON.parse(
+    fs.readFileSync(path.join(__dirname, "../../Tests/facts.json")),
+  ).cases)
+    assert.deepEqual(facts(c.text, c.location), c.expect, c.text);
+  const html =
+    '<script type="application/ld+json">{"@type":"JobPosting","description":"&lt;p&gt;Come in 2 days a week in the office&lt;/p&gt;","baseSalary":{"currency":"GBP","value":{"minValue":28000,"maxValue":32000,"unitText":"YEAR"}}}</script>';
+  assert.deepEqual(page(html, "Leeds, UK"), {
+    pay: "£28,000 to £32,000",
+    office: "2 days a week in the office",
+  });
+  assert(
+    closed("https://www.linkedin.com/jobs/view/1") &&
+      !closed("https://jobs.lever.co/a/1"),
+  );
+});
+
+test("interview prep uses the CV without contact details", () => {
+  const g = require("../src/guides.cjs"),
+    { tokens } = require("../src/core.cjs");
+  const cv =
+    "Alex Example\nalex@example.org | +44 7700 900123\nLeeds LS1 4AP\nExperience\n- Built a Python API with automated testing for a library app\n- Organised the summer fair for two hundred people\n- Wrote SQL reports in Excel for the finance team";
+  const sent = g.anonymous(cv);
+  for (const x of ["Alex", "@", "7700", "LS1"]) assert(!sent.includes(x), x);
+  assert(sent.includes("Built a Python API"));
+  const picks = g.fromCV(
+    cv,
+    { title: "Backend Engineer", jobTerms: ["python", "api", "sql"] },
+    null,
+    tokens,
+  );
+  assert(
+    picks[0].line.startsWith("Built a Python API") &&
+      !picks.some((p) => p.line.includes("summer fair")),
+  );
+  assert.equal(
+    g.origin({ by: "candidates", reports: 2, year: 2026 }),
+    "Reported by 2 candidates · 2026",
+  );
+  assert.equal(
+    g.origin({ by: "candidates", reports: 1 }),
+    "Reported by 1 candidate",
+  );
+  assert.equal(
+    g.origin({ by: "candidates", year: 2026 }),
+    "Reported by candidates · 2026",
+  );
+  assert.equal(
+    g.clean("interview", { stages: [["Call", ""]], reports: "lots" }).reports,
+    undefined,
+  );
+  assert.deepEqual(
+    g.clean("prep", {
+      yours: [["Library app", "Explain the design"], ["bad"]],
+    }),
+    { yours: [["Library app", "Explain the design"]] },
+  );
+});

@@ -33,6 +33,7 @@ import {
   roleKey,
   taskKey,
   isOA,
+  tokens,
   category,
   dueSoon,
   inList,
@@ -1532,6 +1533,11 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
             <div className="muted">
               <MapPin size={13} /> {r.location || "Location not listed"}
             </div>
+            {factList(r.facts).length > 0 && (
+              <div className="muted">
+                {factList(r.facts).slice(0, 2).join(" · ")}
+              </div>
+            )}
             <Interest r={r} s={sources} tracker={tracker} track={track} />
             {r.unchecked && <small>Not checked by AI</small>}
             {r.flags?.length > 0 && <div className="warning">{r.flags[0]}</div>}
@@ -1579,16 +1585,110 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
     </>
   );
 }
+const factNames = {
+  pay: "Pay",
+  office: "Where you work",
+  contract: "Contract",
+  holiday: "Time off",
+};
+const factList = (f) => Object.keys(factNames).flatMap((k) => f?.[k] || []);
+// What the post says about pay, office days, contract and time off.
+function JobFacts({ r }) {
+  const [f, set] = useState(factList(r.facts).length ? r.facts : null);
+  useEffect(() => {
+    if (!f) call("facts", r).then(set, () => set({}));
+  }, []);
+  return (
+    <div className="panel facts">
+      {!f ? (
+        <p className="muted">Reading the job post…</p>
+      ) : factList(f).length ? (
+        Object.entries(factNames).map(
+          ([k, name]) =>
+            f[k] && (
+              <div className="row" key={k}>
+                <span className="muted">{name}</span>
+                <span>{f[k]}</span>
+              </div>
+            ),
+        )
+      ) : (
+        <p className="muted">The post doesn’t give pay or office days.</p>
+      )}
+      {f && !f.pay && r.company && (
+        <p>
+          <Link
+            url={google(
+              'site:glassdoor.com "' +
+                r.company +
+                '" ' +
+                (r.title || "") +
+                " salary",
+            )}
+          >
+            Salaries people report on Glassdoor
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+}
+import guideTools from "./guides.cjs";
+// Which of your own projects to talk about. Matching lines are picked on this PC; the AI only writes when asked.
+function FromCV({ r, g, cv, has, ai, saved, busy, look }) {
+  const picks = guideTools.fromCV(cv, r, g, tokens);
+  return (
+    <div className="panel">
+      <p>
+        <b>From your CV</b>
+      </p>
+      {saved ? (
+        saved.yours.map(([what, how]) => (
+          <p key={what}>
+            <b>Talk about {what}</b>
+            <br />
+            <span className="muted">{how}</span>
+          </p>
+        ))
+      ) : picks.length ? (
+        picks.map((p) => (
+          <p key={p.line}>
+            Talk about: {p.line}
+            <br />
+            <small>Matches {p.shared.join(", ")}</small>
+          </p>
+        ))
+      ) : (
+        <p className="muted">
+          {has
+            ? "Nothing in your CV clearly matches yet."
+            : "Import your CV in Application Kit to see which of your projects to talk about."}
+        </p>
+      )}
+      {has && ai && (
+        <p>
+          <Btn disabled={!!busy} onClick={() => look("prep", g)}>
+            {busy === "prep"
+              ? "Writing…"
+              : saved
+                ? "Rewrite with AI"
+                : "Help me tell it with AI"}
+          </Btn>{" "}
+          <small>
+            Your AI gets your CV without your name or contact details.
+          </small>
+        </p>
+      )}
+    </div>
+  );
+}
 // The stages of an interview process, what to prepare, and who says so.
 function InterviewSteps({ g, title }) {
   return (
     <div className="guide">
       <p>
         {title && <b>{title} </b>}
-        <span className="kind">
-          {g.by === "employer" ? "From the employer" : "Reported by candidates"}
-          {g.year ? " · " + g.year : ""}
-        </span>
+        <span className="kind">{guideTools.origin(g)}</span>
       </p>
       {g.takes && <p className="muted">{g.takes}</p>}
       <ol>
@@ -1624,20 +1724,33 @@ function InterviewSteps({ g, title }) {
   );
 }
 // Company, interview and recruiter info. The ready-made guide shows at once, and the AI only looks further when asked.
-function CompanyTabs({ r, c, school, start = "Company" }) {
+function CompanyTabs({ r: role, c, cv = "", school, start = "Company" }) {
+  const [terms, learn] = useState(role.jobTerms || []),
+    r = { ...role, jobTerms: terms };
   const [tab, go] = useState(start),
     [d, set] = useState(),
     [busy, wait] = useState(""),
     [error, fail] = useState("");
   useEffect(() => {
     call("guide", r).then(set, (e) => fail(e.message));
+    // Roles saved without their text: read the post once for the skills it asks for.
+    if (!terms.length)
+      call("facts", r).then(
+        (f) => f.terms && learn(f.terms),
+        () => {},
+      );
   }, []);
   const ai = ["claude", "codex"].includes(selected(c));
-  const look = async (kind) => {
+  const look = async (kind, g) => {
     wait(kind);
     fail("");
     try {
-      const v = await call("research", kind, r);
+      const v = await call(
+        "research",
+        kind,
+        g ? { ...r, stages: g.stages } : r,
+        kind === "prep" ? cv : "",
+      );
       set((x) => ({ ...x, found: { ...x.found, [kind]: v } }));
     } catch (e) {
       fail(e.message.replace(/^Error invoking.*?Error: /, ""));
@@ -1670,13 +1783,14 @@ function CompanyTabs({ r, c, school, start = "Company" }) {
   return (
     <>
       <Tabs
-        names={["Company", "Interview", "Recruiter"]}
+        names={["The job", "Company", "Interview", "Recruiter"]}
         value={tab}
         set={(t) => {
           go(t);
           fail("");
         }}
       />
+      {tab === "The job" && <JobFacts r={r} />}
       {tab === "Company" && (
         <>
           {co || g ? (
@@ -1715,6 +1829,12 @@ function CompanyTabs({ r, c, school, start = "Company" }) {
                 : "No interview guide for " + r.company + " yet."}
             </p>
           )}
+          <FromCV
+            {...{ r, cv, ai, busy, look }}
+            g={steps}
+            has={!!(cv || c.portfolio)}
+            saved={found.prep}
+          />
           {iv.others.map((o) => (
             <details key={o.role || "other"}>
               <summary>{o.role || "Other roles"}</summary>
@@ -1809,7 +1929,7 @@ function CompanyTabs({ r, c, school, start = "Company" }) {
     </>
   );
 }
-function Outreach({ item, tracker, track, c, close, school }) {
+function Outreach({ item, tracker, track, c, close, school, cv }) {
   const r = item.draft || item.research || item.role,
     k = roleKey(r);
   const [v, set] = useState(
@@ -1887,7 +2007,7 @@ function Outreach({ item, tracker, track, c, close, school }) {
           </div>
         </>
       ) : (
-        <CompanyTabs r={r} c={c} school={school} start={item.tab} />
+        <CompanyTabs r={r} c={c} cv={cv} school={school} start={item.tab} />
       )}
     </Dialog>
   );
@@ -2797,6 +2917,7 @@ function App() {
         <Outreach
           item={modal}
           school={kit.fields.university}
+          cv={kit.cv}
           {...{ tracker, track, c, close }}
         />
       )}

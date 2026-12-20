@@ -632,8 +632,27 @@ const api = {
       ),
     };
   },
+  // Pay and office days from the posting page, read once when a role is opened.
+  facts: async (r) => {
+    const f = require("./facts.cjs"),
+      saved = read("facts.json", {});
+    if (saved[r.url]) return saved[r.url];
+    if (!validURL(r.url) || f.closed(r.url)) return {};
+    const res = await fetch(r.url, {
+      headers: { "User-Agent": "Scout/" + app.getVersion() },
+      signal: AbortSignal.timeout(20000),
+    });
+    const html = res.ok ? await res.text() : "";
+    if (!html || html.length > 6000000) return {};
+    const v = {
+      ...f.page(html, r.location),
+      terms: require("./core.cjs").tokens(f.strip(html)),
+    };
+    write("facts.json", { ...read("facts.json", {}), [r.url]: v });
+    return v;
+  },
   // Looks further with the user's AI, only when they ask. The result is kept.
-  research: async (kind, r) => {
+  research: async (kind, r, cv = "") => {
     if (!guides.prompts[kind]) throw Error("Unknown request.");
     if (!agents.cli(selected(prefs.config)))
       throw Error(
@@ -648,7 +667,14 @@ const api = {
           role: r.title,
           location: r.location,
           posting: r.url,
-        }),
+          ...(kind === "prep" && { skills: r.jobTerms, stages: r.stages }),
+        }) +
+        (kind === "prep"
+          ? "\nCV:\n" +
+            guides.anonymous(cv) +
+            "\nProjects: " +
+            (prefs.config.portfolio || "none listed")
+          : ""),
     );
     const v = guides.clean(kind, agents.json(answer));
     if (!v) throw Error("Your AI couldn't find anything reliable.");

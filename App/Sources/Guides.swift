@@ -9,6 +9,13 @@ struct InterviewGuide: Codable, Hashable {
     var year: Int?; var takes: String?
     var stages: [[String]]?         // [name, detail]
     var prepare: [String]?; var sources: [String]?
+    var reports: Int?               // how many separate candidate accounts were read
+    var yours: [[String]]?          // [what to talk about, how to tell it], from the user's own CV
+
+    var origin: String {
+        let who = by == "employer" ? "From the employer" : reports.map { $0 > 0 ? "Reported by \($0) candidate\($0 == 1 ? "" : "s")" : "Reported by candidates" } ?? "Reported by candidates"
+        return who + (year.map { " · \(String($0))" } ?? "")
+    }
 }
 struct CompanyGuide: Codable {
     var names: [String]; var boards: [String]?; var summary: String?; var website: String?; var jobs: String?
@@ -67,6 +74,26 @@ enum Guides {
             try? data.write(to: URL(fileURLWithPath: saved), options: .atomic)
             DispatchQueue.main.async { d.set(today(), forKey: "guidesChecked"); reload() }
         }.resume()
+    }
+
+    // MARK: your own CV
+
+    /// Lines of the CV that fit this job best, picked on this computer. Each comes with the skills it shares.
+    static func fromCV(_ cv: String, role: Role, guide: InterviewGuide?) -> [(line: String, shared: [String])] {
+        let wanted = Set(role.jobTerms ?? []).union(CVTailor.tokens(([role.title ?? ""] + (guide?.prepare ?? []) + (guide?.stages ?? []).flatMap { $0 }).joined(separator: " ")))
+        let dull: Set<String> = ["communication", "leadership", "management", "project", "product", "research", "support", "customer", "engineering", "software", "data", "machine", "learning", "testing", "analysis", "design"]
+        return cv.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { l in ["-", "•", "*", "–"].contains { l.hasPrefix($0) } && l.count > 30 }
+            .map { l -> (line: String, shared: [String], score: Int) in
+                let s = CVTailor.tokens(l).intersection(wanted)
+                return (l.trimmingCharacters(in: CharacterSet(charactersIn: "-•*– ")), s.sorted(), s.reduce(0) { $0 + (dull.contains($1) ? 1 : 3) })
+            }.filter { $0.score > 0 }.sorted { $0.score > $1.score }.prefix(3).map { ($0.line, $0.shared) }
+    }
+    /// The CV as the AI gets it: no name, email, phone, links or address lines.
+    static func anonymous(_ cv: String) -> String {
+        var lines = cv.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if let first = lines.first, first.count < 60, !first.contains(":") { lines.removeFirst() }
+        return lines.filter { $0.range(of: #"@|https?://|www\.|linkedin\.com|github\.com|\+?\d[\d ()-]{8,}\d|\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b"#, options: .regularExpression) == nil }.joined(separator: "\n").prefix(9000).description
     }
 
     // MARK: links that work for any company

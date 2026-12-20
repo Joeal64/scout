@@ -77,6 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         Updater.shared.present = { [weak self] in self?.showUpdate() }
         RoleDetailWindow.config = { [weak self] in self?.model.config ?? Config() }
+        RoleDetailWindow.cv = { [weak self] in self?.model.kit.studio.text ?? "" }
         if ProcessInfo.processInfo.environment["SCOUT_UPDATE_API"] != nil && CommandLine.arguments.contains("--test-update-install") {
             Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
         }

@@ -22,6 +22,8 @@ Your settings, the roles it finds, your deadlines and the run history are saved 
 |---|---|---|
 | Company job boards on Greenhouse, Lever, Ashby, SmartRecruiters, Workable and Workday (from your company lists) | every scan | an ordinary web request with the `Scout` User-Agent. No personal data. |
 | GradIreland, Arbeitnow, Remotive, RemoteOK, Himalayas, Jobicy, Working Nomads | only the boards you turn on | the same. No personal data. |
+| Claude Code or Codex, **only when you press Help me tell it, or Find interview info** | to match your own projects to an interview | the role, plus the CV you imported, without your name, email, phone, links or postcode |
+| The job post's own page | when you open a role that was saved without its text | an ordinary page request, to read the pay and office days |
 | usescout.pages.dev | once a day, to get newer company and interview guides | only the request for the file. Nothing about you or your search. |
 | raw.githubusercontent.com (Simplify new-grad list) | only if you turn it on | the same. No personal data. |
 | LinkedIn's public job search | only if you turn it on | your search keywords and locations, with no sign-in. Scout waits between pages. LinkedIn may still limit or block these requests. |

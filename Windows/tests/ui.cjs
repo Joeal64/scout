@@ -28,7 +28,8 @@ async function launch() {
               {
                 title: "Graduate Credit Analyst",
                 absolute_url: "https://example.org/credit",
-                content: "Finance, analysis and Excel",
+                content:
+                  "Finance, analysis and Excel. Salary £30,000 - £35,000. 2 days a week in the office.",
                 location: { name: "London, UK" },
               },
             ],
@@ -116,6 +117,10 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
     .first()
     .waitFor();
   await shot("guide-company");
+  await click("The job");
+  await see("£30,000 to £35,000");
+  await see("2 days a week in the office");
+  await shot("job-facts");
   await click("Interview");
   await see("Credit and risk");
   await see("From the employer · 2026");
@@ -140,6 +145,7 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
             company: "Monzo",
             location: "London, UK",
             url: "https://example.org/credit",
+            jobTerms: ["excel", "finance"],
             linkedinUrl: "https://www.linkedin.com/jobs/view/123",
             why: [],
             flags: [],
@@ -235,8 +241,20 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await p
     .getByLabel("CV text")
     .fill(
-      "Example User\nSkills: Excel, analysis, finance\nExperience\n- Built Excel models",
+      "Example User\nSkills: Excel, analysis, finance\nExperience\n- Built Excel models for a student loan credit project",
     );
+  // With a CV in, the Interview tab says which of your own work to talk about.
+  await click("Today");
+  await click("Company & interview");
+  await click("Interview");
+  await p
+    .getByText(
+      "Talk about: Built Excel models for a student loan credit project",
+    )
+    .waitFor();
+  await shot("guide-cv");
+  await click("Close");
+  await click("Application Kit");
   await click("Tailor CV");
   await see("Tailored draft");
   await click("Export PDF");

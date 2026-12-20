@@ -7,6 +7,7 @@ struct Role: Codable, Identifiable, Hashable {
     var linkedinUrl: String? = nil; var interest: LinkedInInterest? = nil
     var jobTerms: [String]? = nil
     var contact: String? = nil      // a person named in the job post
+    var facts: JobFacts? = nil      // pay, office days, contract and holiday from the post
     var unchecked: Bool? = nil
     var why: [String]? = nil        // reasons it matched, grounded in the posting
     var flags: [String]? = nil      // possible dealbreakers to check (graduation window, work authorisation…)

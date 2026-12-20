@@ -636,3 +636,9 @@ details {
   padding: 0;
   display: inline;
 }
+.facts {
+  margin: 12px 0;
+}
+.facts .row > .muted {
+  min-width: 130px;
+}

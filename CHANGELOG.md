@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 - **Company and interview info is ready when you open a role.** Guides for 254 companies, 28 of them with the interview stages and how to prepare. No AI needed. If a company has no guide, your AI can look it up when you ask, and Scout keeps the answer.
 - **One Applications page**, split into applications, assessments and interviews. Click any of them, including ones you've already applied for, to see the company, its interviews and who to contact.
+- **Interview prep from your CV.** The Interview tab shows which of your own projects to talk about. Your AI can suggest how to tell each one, using only what your CV says.
+- **Pay and office days.** When a job post gives the pay, days in the office, contract or holiday, Scout shows it on the role. If the post doesn't say, Scout doesn't guess.
 - Today shows the three things due soonest. Right-click one to mark it complete or dismiss it.
 - Fixed: "3d" and "TODAY" labels now change at midnight.
 - Works for any job. New installs start blank, job titles match more ways they're written ("Primary Teacher" finds "Primary School Teacher"), "Staff Nurse" is no longer skipped as senior, and places in the US and Canada are recognised.

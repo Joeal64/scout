@@ -1,0 +1,160 @@
+{
+ "about": "What Scout should read from a job post. The Mac and Windows tests both use this file.",
+ "cases": [
+  {
+   "text": "The annual salary range for this role is £30,000 - £35,000.",
+   "location": "London, UK",
+   "expect": {
+    "pay": "£30,000 to £35,000"
+   }
+  },
+  {
+   "text": "Salary: €45k–€55k plus bonus",
+   "location": "Berlin, Germany",
+   "expect": {
+    "pay": "€45k to €55k"
+   }
+  },
+  {
+   "text": "You'll earn £14.50 per hour",
+   "location": "Manchester, UK",
+   "expect": {
+    "pay": "£14.50 an hour"
+   }
+  },
+  {
+   "text": "The San Francisco, CA base pay range for this role is $163,000-$204,000.",
+   "location": "London, UK",
+   "expect": {}
+  },
+  {
+   "text": "The San Francisco, CA base pay range for this role is $163,000-$204,000.",
+   "location": "San Francisco, CA",
+   "expect": {
+    "pay": "$163,000 to $204,000"
+   }
+  },
+  {
+   "text": "US base salary $150,000 to $188,000. UK base salary £90,000 to £110,000.",
+   "location": "London, UK",
+   "expect": {
+    "pay": "£90,000 to £110,000"
+   }
+  },
+  {
+   "text": "Zone A pay $108,000 — $173,000 USD. Zone B pay $95,000 — $152,000 USD.",
+   "location": "United States",
+   "expect": {
+    "pay": "$108,000 to $173,000 USD (varies)"
+   }
+  },
+  {
+   "text": "We raised $120 million and have a $2,000 learning budget.",
+   "location": "New York, NY",
+   "expect": {}
+  },
+  {
+   "text": "Up to £1,000 referral bonus. We manage £45,000 worth of stock.",
+   "location": "Leeds, UK",
+   "expect": {}
+  },
+  {
+   "text": "Salary of CA$62,000 a year",
+   "location": "Toronto, ON",
+   "expect": {
+    "pay": "CA$62,000"
+   }
+  },
+  {
+   "text": "Our 30,000 customers trust us with $250bn a day",
+   "location": "London, UK",
+   "expect": {}
+  },
+  {
+   "text": "You will come in 3 days a week in the office in Leeds.",
+   "location": "Leeds",
+   "expect": {
+    "office": "3 days a week in the office"
+   }
+  },
+  {
+   "text": "This hybrid position requires 2/3 days per week in the office",
+   "location": "London",
+   "expect": {
+    "office": "2 to 3 days a week in the office"
+   }
+  },
+  {
+   "text": "We ask everyone to be in our London office at least two days per week.",
+   "location": "London",
+   "expect": {
+    "office": "2 days a week in the office"
+   }
+  },
+  {
+   "text": "The role is fully on-site (5 days a week)",
+   "location": "Hull",
+   "expect": {
+    "office": "5 days a week in the office"
+   }
+  },
+  {
+   "text": "A flexible, remote-first culture",
+   "location": "London",
+   "expect": {}
+  },
+  {
+   "text": "This role is fully remote within the UK",
+   "location": "London",
+   "expect": {
+    "office": "Remote"
+   }
+  },
+  {
+   "text": "This is a hybrid role based in Cardiff",
+   "location": "Cardiff",
+   "expect": {
+    "office": "Hybrid"
+   }
+  },
+  {
+   "text": "You have 3 days of training in your first week and we talk about office life",
+   "location": "Cardiff",
+   "expect": {}
+  },
+  {
+   "text": "This is a 12-month fixed term contract with 25 days' holiday.",
+   "location": "York",
+   "expect": {
+    "contract": "12-month contract",
+    "holiday": "25 days' holiday"
+   }
+  },
+  {
+   "text": "Enjoy 28 days of paid leave plus public holidays",
+   "location": "Berlin",
+   "expect": {
+    "holiday": "28 days' holiday"
+   }
+  },
+  {
+   "text": "We offer unlimited PTO",
+   "location": "Austin, TX",
+   "expect": {
+    "holiday": "Unlimited holiday"
+   }
+  },
+  {
+   "text": "Reply within 30 days. Friendly nurse wanted.",
+   "location": "Leeds",
+   "expect": {}
+  },
+  {
+   "text": "Salary: GBP 68000 to GBP 92000",
+   "location": "London",
+   "expect": {
+    "pay": "£68,000 to £92,000"
+   }
+  }
+ ]
+}

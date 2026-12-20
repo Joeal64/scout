@@ -83,8 +83,9 @@ const prompts = {
     "Research this company for a job applicant, using the web. Return ONLY a JSON object with keys summary (2-3 plain sentences on what it does), builds (main products), website (official homepage URL), careers (official careers page URL), sources (array of URLs you used). Use official sources first. " +
     safe,
   interview:
-    'Find out how this company interviews for this kind of job, using the web. Return ONLY a JSON object with keys stages (array of [name, short detail] pairs in order), takes (how long it usually takes, or ""), prepare (array of 2-4 short tips for this role), by ("employer" if the company itself describes the process, otherwise "candidates"), year (year of the newest source, a number), sources (array of URLs you used). Look at the company\'s own careers pages first, then public candidate reports. Summarise in your own words, don\'t copy reviews. If you find nothing solid, return empty stages. ' +
+    'Find out how this company interviews for this kind of job, using the web. Return ONLY a JSON object with keys stages (array of [name, short detail] pairs in order), takes (how long it usually takes, or ""), prepare (array of 2-4 short tips for this role), by ("employer" if the company itself describes the process, otherwise "candidates"), reports (how many separate candidate accounts you actually read, a number, or null if you cannot count them), year (year of the newest source, a number), sources (array of URLs you used). Look at the company\'s own careers pages first, then public candidate reports. Summarise in your own words, don\'t copy reviews. If you find nothing solid, return empty stages. ' +
     safe,
+  prep: "Help an applicant prepare for an interview. No web search is needed. Return ONLY a JSON object with key yours: an array of 2-4 [talk_about, how] pairs. talk_about names one project or job from the CV and the interview stage or skill it suits. how is 1-2 short sentences on how to tell it: the problem, what they did, and the decision or trade-off to explain. Use ONLY what is written in the CV or projects. Name the project or job. Never add skills, numbers or results that aren't there.",
   recruiter:
     'Help a job applicant reach the right recruiter, using the web. Return ONLY a JSON object with keys name, title, profile_url (a PUBLIC profile page), source (the page where you found them), confidence ("confirmed", "unconfirmed" or "none", and with "none" leave the name empty), dm (a polite message under 90 words the applicant can send themselves). Never invent people or include private contact details. ' +
     safe,
@@ -110,6 +111,18 @@ function clean(kind, d) {
     };
     return v.summary ? v : null;
   }
+  if (kind === "prep") {
+    const yours = (Array.isArray(d.yours) ? d.yours : [])
+      .filter(
+        (p) =>
+          Array.isArray(p) &&
+          p.length === 2 &&
+          p.every((x) => typeof x === "string" && x),
+      )
+      .map((p) => p.map((x) => x.slice(0, 700)))
+      .slice(0, 5);
+    return yours.length ? { yours } : null;
+  }
   if (kind === "interview") {
     const stages = (Array.isArray(d.stages) ? d.stages : [])
       .filter((s) => Array.isArray(s) && typeof s[0] === "string" && s[0])
@@ -121,6 +134,10 @@ function clean(kind, d) {
           takes: text(d.takes, 200),
           prepare: list(d.prepare, 6),
           by: d.by === "employer" ? "employer" : "candidates",
+          reports:
+            Number.isInteger(d.reports) && d.reports > 0
+              ? d.reports
+              : undefined,
           year: Number.isInteger(d.year) ? d.year : undefined,
           sources: list(d.sources),
         }
@@ -137,6 +154,63 @@ function clean(kind, d) {
     dm: text(d.dm),
   };
 }
+// "Reported by 2 candidates · 2026", with the number only when the AI could count them.
+const origin = (g) =>
+  (g.by === "employer"
+    ? "From the employer"
+    : g.reports > 0
+      ? "Reported by " + g.reports + " candidate" + (g.reports === 1 ? "" : "s")
+      : "Reported by candidates") + (g.year ? " · " + g.year : "");
+// The CV as the AI gets it: no name, email, phone, links or address lines.
+function anonymous(cv = "") {
+  const lines = cv
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines[0]?.length < 60 && !lines[0].includes(":")) lines.shift();
+  return lines
+    .filter(
+      (l) =>
+        !/@|https?:\/\/|www\.|linkedin\.com|github\.com|\+?\d[\d ()-]{8,}\d|\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/.test(
+          l,
+        ),
+    )
+    .join("\n")
+    .slice(0, 9000);
+}
+const dull = new Set(
+  "communication leadership management project product research support customer engineering software data machine learning testing analysis design".split(
+    " ",
+  ),
+);
+// Lines of the CV that fit this job best, picked on this computer.
+function fromCV(cv, r, g, tokens) {
+  const wanted = new Set([
+    ...(r.jobTerms || []),
+    ...tokens(
+      [r.title || "", ...(g?.prepare || []), ...(g?.stages || []).flat()].join(
+        " ",
+      ),
+    ),
+  ]);
+  return (cv || "")
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => /^[-•*–]/.test(l) && l.length > 30)
+    .map((l) => {
+      const shared = tokens(l)
+        .filter((t) => wanted.has(t))
+        .sort();
+      return {
+        line: l.replace(/^[-•*– ]+/, ""),
+        shared,
+        score: shared.reduce((n, t) => n + (dull.has(t) ? 1 : 3), 0),
+      };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
 const slot = (kind, r) =>
   kind +
   "|" +
@@ -152,4 +226,7 @@ module.exports = {
   prompts,
   clean,
   slot,
+  origin,
+  anonymous,
+  fromCV,
 };

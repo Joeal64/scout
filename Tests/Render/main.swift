@@ -10,7 +10,7 @@ let app = NSApplication.shared
 app.applicationIconImage = NSImage(contentsOfFile:"App/Resources/AppIcon.icns")
 let model = AppModel()
 let store = Tracker.shared
-let demo = [Role(company:"Monzo",title:"Graduate Credit Analyst",location:"London, UK",url:"https://example.org/1"),Role(company:"Larch Studio",title:"Junior Data Analyst",location:"Toronto, ON",url:"https://example.org/2"),Role(company:"Fieldwork",title:"Associate Nurse",location:"Leeds, UK",url:"https://example.org/3")]
+let demo = [Role(company:"Monzo",title:"Graduate Credit Analyst",location:"London, UK",url:"https://example.org/1",facts:JobFacts(pay:"£30,000 to £35,000",office:"2 to 3 days a week in the office",holiday:"25 days' holiday")),Role(company:"Larch Studio",title:"Junior Data Analyst",location:"Toronto, ON",url:"https://example.org/2"),Role(company:"Fieldwork",title:"Associate Nurse",location:"Leeds, UK",url:"https://example.org/3")]
 func inDays(_ n:Int) -> String { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from:Date().addingTimeInterval(Double(n)*86400)) }
 let task = Deadline(company:"North Quay",what:"Online numeracy test",due:today(),url:"https://example.org/test")
 let extra = [Deadline(company:"Larch Studio",what:"First interview with the hiring manager",due:inDays(1),url:"https://example.org/call"),Deadline(company:"Harbour Health",what:"Assessment centre exercise",due:inDays(9),url:"https://example.org/day"),Deadline(company:"Old Mill",what:"Online test",due:inDays(-6),url:"https://example.org/old")]
@@ -61,11 +61,12 @@ for dark in [false,true] {
 let cards = AgentsModel()
 cards.list = [AgentStatus(key:"claude",name:"Claude Code",path:"/x",version:"2.1.347",signed:false),AgentStatus(key:"codex",name:"Codex",path:"/x",version:"0.177.4",signed:true,limit:"Out of usage until 4:14 PM")]
 Guides.bundled = "Engine/guides.json"
+RoleDetailWindow.cv = { "Alex Example\nExperience\n- Built an Excel model that forecast credit risk for a student loan project\n- Helped customers with finance questions in a bank branch" }
 for dark in [false,true] {
-    for (name,tab,r) in [("company","company",demo[0]),("interview","interview",demo[0]),("recruiter","recruiter",demo[0]),("noguide","interview",demo[1])] {
+    for (name,tab,r) in [("job","apply",demo[0]),("company","company",demo[0]),("interview","interview",demo[0]),("recruiter","recruiter",demo[0]),("noguide","interview",demo[1])] {
         var r = r; if name == "recruiter" { r.contact = "sam.lee@example.org" }
         let m = RoleDetailModel(role:r); m.tab = tab
-        try render(RoleDetailView(m:m,config:Config()),"role-" + name,560,name == "interview" ? 760 : 560,dark)
+        try render(RoleDetailView(m:m,config:Config()),"role-" + name,560,name == "interview" ? 900 : 560,dark)
     }
 }
 var codexAI = Config.AI(); codexAI.mode = "codex"
