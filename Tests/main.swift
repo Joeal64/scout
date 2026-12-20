@@ -331,3 +331,28 @@ tracker.mark(role, .offer)
 precondition(tracker.data.entries[role.key]?.stage == .offer)
 tracker.undoStage()
 precondition(tracker.data.entries[role.key]?.stage == previousStage)
+
+struct PaceCase: Decodable { var name: String, runs: [PaceRun], mark: Double, inMark: Double, elapsed: Double, shown: Int?, left: Double?, percent: Int?, late: Bool?, words: String? }
+let paceCases = try! JSONDecoder().decode([PaceCase].self, from: Data(contentsOf: URL(fileURLWithPath: "Tests/pace.json")))
+for c in paceCases {
+    let e = Pace.estimate(c.runs, mark: c.mark, inMark: c.inMark, elapsed: c.elapsed, shown: c.shown ?? 0)
+    precondition(e?.left == c.left && e?.percent == c.percent && e?.late == c.late && e.map(Pace.words) == c.words, "\(c.name): \(String(describing: e))")
+}
+// A whole scan: quick sources, then one that takes nine of the ten minutes. The second time round the bar follows the clock.
+let paceFile = NSTemporaryDirectory() + UUID().uuidString, paceStart = Date(timeIntervalSince1970: 0)
+func paceScan(_ w: PaceWatch, id: String, from: Int = 0, pausedAt: Int = -1) -> [Int: PaceEstimate?] {
+    var seen = [Int: PaceEstimate?](), clock = from
+    for t in stride(from: from, through: 600, by: 2) {
+        if t == pausedAt { for _ in 0..<50 { clock += 2; _ = w.observe(id: id, key: "k", mark: 90, paused: true, stopping: false, now: paceStart + Double(clock)) } }
+        seen[t] = w.observe(id: id, key: "k", mark: t < 60 ? Double(t * 3 / 2) : 90, paused: false, stopping: false, now: paceStart + Double(clock)); clock += 2
+    }
+    return seen
+}
+let watch1 = PaceWatch(file: paceFile)
+precondition(paceScan(watch1, id: "a")[300]! == nil); watch1.finish(ok: true)
+let watch2 = PaceWatch(file: paceFile), second = paceScan(watch2, id: "b", pausedAt: 200)
+for t in [100, 200, 300, 400, 500] { precondition(abs(second[t]!!.percent - t / 6) <= 2 && abs(second[t]!!.left - Double(600 - t)) <= 5, "\(t): \(second[t]!!)") }
+watch2.finish(ok: false); precondition(watch2.saved["k"]!.count == 1)
+let joined = paceScan(PaceWatch(file: paceFile), id: "c", from: 300)
+precondition(abs(joined[300]!!.left - 540) < 5, "opened halfway: \(joined[300]!!)")
+print("Time left follows the clock")

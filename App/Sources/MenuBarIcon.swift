@@ -8,7 +8,7 @@ func scoutMenuBarImage(_ s: LiveState, failed: Bool, seen: Bool = false) -> NSIm
     case s.phase == "idle": label = ""
     case s.stats.state == "paused": label = "Ⅱ"
     case s.isDone: label = seen ? "" : failed ? "!" : "✓"
-    case s.isReview: label = "review"
+    case s.isReview && s.pace == nil: label = "review"
     default: label = "\(s.percent)%"
     }
     let font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)

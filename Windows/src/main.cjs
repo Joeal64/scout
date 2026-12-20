@@ -27,7 +27,8 @@ const agents = require("./agents.cjs"),
 const workspace = require("./workspace.cjs"),
   updater = require("./updater.cjs"),
   guides = require("./guides.cjs"),
-  cvs = require("./cv.cjs");
+  cvs = require("./cv.cjs"),
+  pace = require("./pace.cjs");
 let trustedFolder;
 const at = (f) => path.join(__dirname, f);
 if (process.env.SCOUT_DATA)
@@ -201,11 +202,37 @@ function saveRun({ summary: r, seen }) {
 async function start(retry = false, manual = false) {
   if (current) return;
   const c = structuredClone(prefs.config);
-  current = session((l) => {
-    live = l;
+  const timings = read("timings.json", {}),
+    kind = c.workspace
+      ? "workspace"
+      : [
+          "scan",
+          selected(c),
+          c.ai.second_check && "twice",
+          c.sources.linkedin && "linkedin",
+        ]
+          .filter(Boolean)
+          .join(" "),
+    timer = pace.watch(timings[kind]);
+  let cut = retry;
+  const show = (l) => {
+    const p = retry
+      ? null
+      : timer.observe(
+          l.percent + (l.reviewing ? 100 : 0),
+          l.paused,
+          l.stopped || l.skipped,
+        );
+    if (l.stopped || l.skipped) cut = true;
+    live = { ...l, pace: p && { ...p, words: pace.words(p) } };
     send({ live });
-    if (tray) tray.setToolTip("Scout · " + l.message.slice(0, 90));
-  });
+    if (tray)
+      tray.setToolTip(
+        "Scout · " + (p ? pace.words(p) + " · " : "") + l.message.slice(0, 60),
+      );
+  };
+  current = session(show);
+  const tick = setInterval(() => live.running && show(current.state), 2000);
   try {
     const r = c.workspace
       ? {
@@ -222,6 +249,12 @@ async function start(retry = false, manual = false) {
           ask: (k, p, signal, web) => query(k, "Scan", c.ai, p, signal, web),
         });
     saveRun(r);
+    const took = cut ? null : timer.finish();
+    if (took)
+      write("timings.json", {
+        ...timings,
+        [kind]: [...(timings[kind] || []), took].slice(-5),
+      });
     if (
       !retry &&
       !live.stopped &&
@@ -277,6 +310,7 @@ async function start(retry = false, manual = false) {
     if (c.notify.error_popup)
       notify("Scan could not finish", "Open Scout for details.");
   } finally {
+    clearInterval(tick);
     current = null;
     live = { ...live, running: false };
     send({ summary, history, live });
@@ -652,7 +686,8 @@ const api = {
     });
     if (!res.ok) throw Error("Scout couldn’t read the job post.");
     const html = await res.text();
-    if (!html || html.length > 6000000) throw Error("Scout couldn’t read the job post.");
+    if (!html || html.length > 6000000)
+      throw Error("Scout couldn’t read the job post.");
     const v = {
       ...f.page(html, r.location),
       terms: require("./core.cjs").tokens(f.strip(html)),

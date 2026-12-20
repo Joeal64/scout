@@ -81,6 +81,7 @@ extension AppModel {
         return !config.usesWorkspace || ((try? String(contentsOfFile:config.workspace+"/morning.sh",encoding:.utf8))?.contains("_morning.skip") == true && !FileManager.default.fileExists(atPath:skipFile))
     }
     func skipReview() {
+        pace.spoil()
         if !config.usesWorkspace { control("skip") }
         else if FileManager.default.createFile(atPath:skipFile,contents:nil) { refresh() }
         else { launchError = "Couldn’t skip the review. Check that the workspace folder is available." }
@@ -107,14 +108,17 @@ struct LiveScan: View {
             .onChange(of:model.reviewing) { _,_ in pending = nil }
             .onChange(of:model.launchError) { _,_ in if !model.launchError.isEmpty { pending = nil } }
             if let pending { Text(pending).font(.callout).foregroundStyle(.secondary) }
-            if model.config.usesWorkspace && (model.live.raw.contains("DONE (exit ") || model.live.isReview || model.live.percent == 0) {
+            if let p = model.live.pace {
+                BarView(fraction:Double(p.percent)/100,label:"\(p.percent)%")
+                Text(Pace.words(p)).monospacedDigit()
+            } else if model.config.usesWorkspace && (model.live.raw.contains("DONE (exit ") || model.live.isReview || model.live.percent == 0) {
                 ProgressView().progressViewStyle(.linear)
             } else if model.config.usesWorkspace {
                 ProgressView(value:Double(model.live.percent),total:100).progressViewStyle(.linear)
-                Text("About \(model.live.percent)% of the scan is complete.").foregroundStyle(.secondary).font(.callout)
             } else {
                 BarView(fraction:Double(model.live.percent)/100,label:"\(model.live.percent)%")
             }
+            if model.live.pace == nil, !model.launching { Text("Time left will show from your next scan.").foregroundStyle(.secondary).font(.callout) }
             if !model.config.usesWorkspace {
                 Text("\(s.done) of \(s.total) sources    ·    \(s.found_so_far) postings    ·    \(s.matches_so_far) matches").monospacedDigit()
                 ScrollView { VStack(alignment:.leading,spacing:5) {

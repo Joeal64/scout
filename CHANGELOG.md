@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.3] - 2026-12-20
+
+### Added
+- **See how long a scan has left.** Scout remembers how long your last few scans took and shows the time left beside the bar, in the menu bar or system tray tip, and in Ask agent.
+
+### Changed
+- The progress bar follows the time, not the number of sources checked, so it no longer sits at 90% for half the scan. Your next scan sets the timings.
+
 ## [0.5.2] - 2026-12-20
 
 - Settings drafts stay available as you navigate. Scans use the saved configuration.

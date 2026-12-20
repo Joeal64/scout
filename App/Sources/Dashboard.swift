@@ -23,10 +23,11 @@ final class AppModel: ObservableObject {
         let c = config, day = scanDay
         DispatchQueue.global().async {
             let l = RunStore.live(c, day:day), h = RunStore.history(c), e = RunStore.errors(c)
-            DispatchQueue.main.async { guard !self.launching, day == self.scanDay else { return }; self.live = l; self.history = h; self.errors = e; self.console.configure(self.config); self.console.observe(l) }
+            DispatchQueue.main.async { guard !self.launching, day == self.scanDay else { return }; let l = l.timed(self.pace, c, day: day, failed: !self.launchError.isEmpty); self.live = l; self.history = h; self.errors = e; self.console.configure(self.config); self.console.observe(l) }
         }
     }
 
+    let pace = PaceWatch(file: Paths.support + "/timings.json")
     @Published var launching = false
     @Published var launchError = ""
     var busy: Bool { launching || (!live.isDone && live.phase != "idle") }
@@ -84,7 +85,7 @@ final class AppModel: ObservableObject {
                 }
             }
             try p.run()
-            activeScanDay = day
+            activeScanDay = day; pace.reset()
             live = LiveState(percent:0,phase:"scanning",detail:"Starting scan…")
             errors = []
             if repeatRun {

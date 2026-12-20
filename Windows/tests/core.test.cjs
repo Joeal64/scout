@@ -632,3 +632,38 @@ test("Word CVs keep their bullets", () => {
     "Ordered stock",
   ]);
 });
+
+test("time left follows the clock, not the number of sources", () => {
+  const pace = require("../src/pace.cjs");
+  for (const t of require("../../Tests/pace.json")) {
+    const e = pace.estimate(t.runs, t.mark, t.inMark, t.elapsed, t.shown);
+    assert.deepEqual(
+      e && { ...e, words: pace.words(e) },
+      t.left === null
+        ? null
+        : { left: t.left, percent: t.percent, late: t.late, words: t.words },
+      t.name,
+    );
+  }
+  let now = 0;
+  const run = (w) => {
+    const seen = {};
+    for (now = 0; now <= 600; now += 2)
+      seen[now] = w.observe(now < 60 ? now * 1.5 : 90);
+    return seen;
+  };
+  const first = pace.watch(undefined, () => now);
+  assert.equal(run(first)[300], null);
+  const again = run(pace.watch([first.finish()], () => now));
+  for (const t of [100, 300, 500])
+    assert(
+      Math.abs(again[t].percent - t / 6) <= 2 &&
+        Math.abs(again[t].left - (600 - t)) <= 5,
+    );
+  const stopped = pace.watch(undefined, () => now);
+  now = 0;
+  stopped.observe(0);
+  now = 50;
+  stopped.observe(40, false, true);
+  assert.equal(stopped.finish(), null);
+});

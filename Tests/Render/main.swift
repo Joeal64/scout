@@ -114,3 +114,7 @@ model.store.config.workspace = folder.path
 let sampleStatus = "[############........] 63% | 1991/3124 actions | stages 19/19 ok | LinkedIn 11/40 pages | DONE (all stages ok)"
 model.live = LiveState(raw:sampleStatus,percent:63,phase:"scanning",detail:RunStore.workspaceMessage(sampleStatus,phase:"scanning"))
 try render(LiveScan(model:model),"workspace",680,140,true)
+
+// A running scan with the time left.
+model.live = LiveState(stats:ScanStats(current:"Reading LinkedIn listings",done:41,total:46,found_so_far:8120,matches_so_far:23,recent:["Example Bank · 212 postings"]),percent:60,phase:"scanning",pace:PaceEstimate(left:250,percent:60,late:false))
+for dark in [false,true] { try! render(LiveScan(model:model).padding(20),"time-left",700,300,dark) }

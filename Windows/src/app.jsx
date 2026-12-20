@@ -1188,8 +1188,10 @@ function Chat({ close, c, live }) {
               "Let it read this scan" +
               (live.running
                 ? " · " +
-                  live.percent +
-                  "% complete · " +
+                  (live.pace
+                    ? live.pace.words.toLowerCase()
+                    : live.percent + "% complete") +
+                  " · " +
                   live.matches +
                   " matches"
                 : "")
@@ -2472,13 +2474,18 @@ function Progress({ l, chat }) {
         <Clock />
         <strong>{l.paused ? "Scan paused" : l.message}</strong>
         <i />
-        {l.percent}%
+        {l.pace?.percent ?? l.percent}%
       </div>
       <progress
         aria-label="Scan progress"
         max="100"
-        value={l.total || l.workspace ? l.percent : undefined}
+        value={
+          l.pace?.percent ?? (l.total || l.workspace ? l.percent : undefined)
+        }
       />
+      <p>
+        {l.pace ? l.pace.words : "Time left will show from your next scan."}
+      </p>
       <p>
         {l.workspace ? (
           "Workspace scan"

@@ -85,7 +85,7 @@ final class AgentConsole:ObservableObject {
         let phase = live.isDone ? "Scan complete" : live.isReview ? "Review in progress" : live.stats.state == "paused" ? "Scan paused" : "Scanning"
         let counts = live.stats.total > 0 ? " · \(live.stats.done)/\(live.stats.total) sources · \(live.stats.matches_so_far) matches" : ""
         let safePhase = live.raw.isEmpty ? phase : RunStore.workspaceMessage(live.raw,phase:live.phase)
-        let percent = live.isReview || live.isDone || live.percent == 0 ? "" : " · about \(live.percent)% complete"
+        let percent = live.pace.map { " · " + Pace.words($0).lowercased() } ?? (live.isReview || live.isDone || live.percent == 0 ? "" : " · about \(live.percent)% complete")
         let current = live.phase == "idle" ? "No scan running." : safePhase + percent + counts
         if current != snapshot { snapshot = current }
         let detail = live.raw.isEmpty ? live.stats.current : live.raw

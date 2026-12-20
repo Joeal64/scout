@@ -1,0 +1,11 @@
+[
+ {"name":"first scan, nothing to compare with","runs":[],"mark":50,"inMark":0,"elapsed":100,"left":null},
+ {"name":"90% of sources done, but the slow one is left","runs":[{"points":[[0,0],[45,30],[90,60]],"total":600}],"mark":90,"inMark":0,"elapsed":60,"left":540,"percent":10,"late":false,"words":"About 9 min left"},
+ {"name":"same source, five minutes later","runs":[{"points":[[0,0],[45,30],[90,60]],"total":600}],"mark":90,"inMark":300,"elapsed":360,"left":240,"percent":60,"late":false,"words":"About 4 min left"},
+ {"name":"nearly over","runs":[{"points":[[0,0],[90,60]],"total":600}],"mark":90,"inMark":510,"elapsed":570,"left":30,"percent":95,"late":false,"words":"Less than a minute left"},
+ {"name":"over time never says 100%","runs":[{"points":[[0,0],[90,60]],"total":600}],"mark":90,"inMark":700,"elapsed":760,"left":0,"percent":99,"late":true,"words":"Taking longer than usual"},
+ {"name":"stuck early, with more still to come","runs":[{"points":[[0,0],[10,60],[20,120]],"total":720}],"mark":10,"inMark":200,"elapsed":260,"left":600,"percent":30,"late":true,"words":"Taking longer than usual · about 10 min left"},
+ {"name":"one odd scan doesn't skew it","runs":[{"points":[[0,0],[50,300]],"total":600},{"points":[[0,0],[50,9000]],"total":19000},{"points":[[0,0],[50,320]],"total":640}],"mark":50,"inMark":0,"elapsed":300,"left":320,"percent":48,"late":false,"words":"About 5 min left"},
+ {"name":"long scans are in hours","runs":[{"points":[[0,0]],"total":4500}],"mark":0,"inMark":0,"elapsed":0,"left":4500,"percent":0,"late":false,"words":"About 1 hr 15 min left"},
+ {"name":"the bar never goes backwards","runs":[{"points":[[0,0],[90,60]],"total":600}],"mark":90,"inMark":0,"elapsed":60,"shown":40,"left":540,"percent":40,"late":false,"words":"About 9 min left"}
+]

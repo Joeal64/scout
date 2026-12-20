@@ -147,7 +147,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         item.button?.image = scoutMenuBarImage(model.live, failed: failed, seen: model.live.isDone && seen)
         item.button?.toolTip = failed ? "Scout: today's scan didn't finish. Open Scout to see what went wrong."
             : model.live.isDone && !model.errors.isEmpty ? "Scout: done. Some job boards couldn't be read today."
-            : "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail)
+            : "Scout: " + (model.live.detail.isEmpty ? model.live.phase : model.live.detail) + (model.live.pace.map { ". " + Pace.words($0) } ?? "")
         popupsIfNeeded()
     }
 

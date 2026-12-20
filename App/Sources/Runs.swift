@@ -50,6 +50,7 @@ struct LiveState: Equatable {
     var percent = 0
     var phase = "idle"      // idle, scanning, review…, done, done with errors
     var detail = ""         // engine step or progress line
+    var pace: PaceEstimate? // time left; `percent` then follows the clock
     var isDone: Bool { phase.hasPrefix("done") }
     var isReview: Bool { phase.contains("review") }
 }
@@ -62,6 +63,22 @@ struct RunInfo: Identifiable, Hashable {
     var deadlines: Int
     var errors: Int
     var headline: String
+}
+
+extension LiveState {
+    /// How far the scan has got, in order: searching, then the AI review, then a second review.
+    var mark: Double { Double(percent) + (phase.hasPrefix("quick") ? 200 : isReview || stats.reviewing == true ? 100 : 0) }
+    /// Fills in the time left while a scan runs, and remembers its timings at the end.
+    func timed(_ watch: PaceWatch, _ c: Config, day: String, failed: Bool = false) -> LiveState {
+        var s = self
+        if phase == "idle" { return s }
+        if isDone { watch.finish(ok: !failed && stats.current != "Stopped early"); return s }
+        let key = c.usesWorkspace ? "workspace" : ["scan", c.ai.mode, c.ai.second_check ? "twice" : "", c.sources.linkedin ? "linkedin" : ""].filter { !$0.isEmpty }.joined(separator: " ")
+        let state = stats.state
+        s.pace = watch.observe(id: day, key: key, mark: mark, paused: state == "paused", stopping: state == "stopping")
+        if let p = s.pace { s.percent = p.percent }
+        return s
+    }
 }
 
 enum RunStore {
