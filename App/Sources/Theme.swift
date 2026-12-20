@@ -115,11 +115,11 @@ struct Header: View {
     }
 }
 
-func daysUntil(_ due: String?) -> Int? {
+func daysUntil(_ due: String?, from day: String = today()) -> Int? {
     guard let d = due?.prefix(10) else { return nil }
     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
-    guard let date = f.date(from: String(d)) else { return nil }
-    return Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: Date()), to: date).day
+    guard let date = f.date(from: String(d)), let start = f.date(from: day) else { return nil }
+    return Calendar.current.dateComponents([.day], from: start, to: date).day
 }
 
 func openURL(_ s: String?) { if let s, let u = URL(string: s), ["http","https"].contains(u.scheme?.lowercased() ?? ""), u.host != nil { NSWorkspace.shared.open(u) } }

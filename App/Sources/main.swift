@@ -81,8 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Updater.shared.check(manual: false) { info in if info != nil { Updater.shared.install() } }
         }
         // Look for updates at launch, then once a day (also caught on wake or when you come back to Scout).
-        autoCheckUpdates(force: true)
-        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in self.autoCheckUpdates() }
+        autoCheckUpdates(force: true); Guides.refresh()
+        Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { _ in self.autoCheckUpdates(); Guides.refresh() }
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in self.autoCheckUpdates() }
 
@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if tracker.data.reminders && windows.popup?.isVisible != true && windows.main?.attachedSheet == nil {
             let due = tracker.tasks(c).filter { task in
                 guard let days = daysUntil(task.due), (0...1).contains(days) else { return false }
-                return !tracker.data.completed.contains(task.id) && !tracker.data.reminded.contains(day + task.id)
+                return !tracker.isDone(task) && !tracker.data.reminded.contains(day + task.id)
             }
             if !due.isEmpty && tracker.edit({ records in
                 records.reminded = records.reminded.filter { $0.hasPrefix(day) }
@@ -168,7 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 windows.popup = windows.show(VStack(alignment:.leading) {
                     Text("Due today or tomorrow").font(.headline)
                     ScrollView { ForEach(due) { DeadlineRow(d:$0) } }.frame(height:150)
-                    Button("View assessments") { self.windows.popup?.close(); self.model.page = "assessments"; self.openMain() }
+                    Button("See all") { self.windows.popup?.close(); TrackTab.shared.tab = due.first?.category ?? .assessment; self.model.page = "applications"; self.openMain() }
                 }.padding().frame(width:480),title:"Scout reminders")
                 return
             }

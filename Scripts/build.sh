@@ -23,6 +23,7 @@ cp App/Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
 
 cp Engine/run.sh "$app/Contents/Resources/Engine/run.sh"
 cp Engine/packs.json "$app/Contents/Resources/Engine/packs.json"
+cp Engine/guides.json "$app/Contents/Resources/Engine/guides.json"
 chmod +x "$app/Contents/Resources/Engine/run.sh"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -39,7 +40,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><false/>
   <key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
-  <key>NSHumanReadableCopyright</key><string>© 2026 Joeal Joseph. MIT licence.</string>
+  <key>NSHumanReadableCopyright</key><string>Free and open source. MIT licence.</string>
 </dict></plist>
 PLIST
 

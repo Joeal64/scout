@@ -6,13 +6,13 @@ import AppKit
 
 // ---------- sample data (public roles; example deadlines) ----------
 let sampleRoles: [Role] = [
-    Role(company: "Stripe", title: "Software Engineer, New Grad", location: "Dublin", url: "", note: "via Greenhouse · starts 2027", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In Dublin"]),
-    Role(company: "Palantir", title: "Software Engineer, New Grad – Infrastructure", location: "London", url: "", note: "via Lever", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In London"]),
-    Role(company: "Databricks", title: "Software Engineer – New Grad (2027 Start)", location: "London", url: "", note: "via Greenhouse", source: nil, why: ["Title mentions \"new grad\" and \"software\"", "In London"], flags: ["Graduation window: \"graduate between autumn 2026\""]),
+    Role(company: "Harbour Health", title: "Staff Nurse, Children's Ward", location: "Manchester", url: "", note: "posted today", source: nil, why: ["Title mentions \"nurse\"", "In Manchester"]),
+    Role(company: "Larch Studio", title: "Junior Marketing Executive", location: "Berlin", url: "", note: "closes 9 January", source: nil, why: ["Title mentions \"junior\" and \"marketing\"", "In Berlin"]),
+    Role(company: "North Quay", title: "Trainee Accountant", location: "London", url: "", note: "posted yesterday", source: nil, why: ["Title mentions \"trainee\" and \"accountant\"", "In London"], flags: ["Right to work: \"we can't sponsor visas\""]),
 ]
-let sampleDeadlines: [(String, String, Int)] = [("Example Co", "Online coding assessment", 2), ("Example Bank", "Graduate programme application", 8)]
-let sampleRuled: [(String, String, String)] = [("Senior Platform Engineer", "Example Ltd · Dublin", "Asks for 5+ years of experience"),
-                                               ("Graduate Developer", "Example GmbH · Munich", "Not in your locations")]
+let sampleDeadlines: [(String, String, Int)] = [("Example Co", "Video interview", 2), ("Example Bank", "Trainee programme application", 8)]
+let sampleRuled: [(String, String, String)] = [("Finance Manager", "Example Ltd · London", "Asks for 5+ years of experience"),
+                                               ("Marketing Trainee", "Example GmbH · Munich", "Not in your locations")]
 
 let navy = Color(white: 0.04), navy2 = Color(white: 0.13)
 let orange = Color(white: 0.72), ivory = Color(white: 0.96)      // "orange" is the soft highlight, now grey to match the icon
@@ -51,7 +51,7 @@ struct SidebarMock: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             TrafficLights().padding(.bottom, 18)
-            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Assessments", "calendar"), ("Application Kit", "person.text.rectangle"), ("Ask agent", "terminal"), ("History", "clock.arrow.circlepath"), ("Setup", "checklist"), ("AI", "sparkles")], id: \.0) { n, i in
+            ForEach([("Today", "sunrise"), ("Applications", "briefcase"), ("Application Kit", "person.text.rectangle"), ("Ask agent", "terminal"), ("History", "clock.arrow.circlepath"), ("Setup", "checklist"), ("AI", "sparkles")], id: \.0) { n, i in
                 HStack(spacing: 9) { Image(systemName: i).frame(width: 18); Text(n).font(.system(size: 13.5)) ; Spacer() }
                     .padding(.horizontal, 10).padding(.vertical, 7)
                     .background(n == selected ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 7))
@@ -88,7 +88,7 @@ struct RoleRow: View {
             }
             Spacer()
             HStack(spacing: 8) {
-                Text("Company & recruiter").font(.system(size: 12.5)).padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
+                Text("Company & interview").font(.system(size: 12.5)).padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
                 Text("Apply ↗").font(.system(size: 12.5, weight: .semibold)).foregroundColor(navy).padding(.horizontal, 12).padding(.vertical, 5).background(ivory, in: RoundedRectangle(cornerRadius: 6))
             }
         }.padding(.vertical, 12).overlay(alignment: .bottom) { Rectangle().fill(line).frame(height: 1) }
@@ -126,7 +126,7 @@ struct TodayMock: View {
                 Rectangle().fill(line).frame(height: 1)
                 VStack(alignment: .leading, spacing: 18) {
                     if idle { Text("Run a scan to check your job boards.").foregroundColor(sub) } else if scan < 1 {
-                        VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading Stripe listings").bold(); Spacer(); Text("Pause"); Text("Stop").foregroundColor(.red) }
+                        VStack(alignment: .leading, spacing: 10) { HStack { Text("Reading North Quay listings").bold(); Spacer(); Text("Pause"); Text("Stop").foregroundColor(.red) }
                             Text("Postings and matches update as each board finishes").foregroundColor(sub)
                              Bar(fraction: scan, label: "\(Int(scan * 100))%") }
                     } else {
@@ -172,35 +172,30 @@ struct DetailMock: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 6) {
                 TrafficLights().padding(.bottom, 8)
-                Text("Software Engineer, New Grad").font(.system(size: 22, weight: .bold))
-                Text("Stripe · Dublin").foregroundColor(sub)
+                Text("Trainee Accountant").font(.system(size: 22, weight: .bold))
+                Text("North Quay · London").foregroundColor(sub)
                 HStack(spacing: 0) {
-                    ForEach(["Apply", "About Company", "Contact Recruiter"], id: \.self) { t in
-                        Text(t).font(.system(size: 12.5, weight: t == "Contact Recruiter" ? .semibold : .regular)).frame(maxWidth: .infinity).padding(.vertical, 5)
-                            .background(t == "Contact Recruiter" ? Color.white.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 6))
+                    ForEach(["Apply", "Company", "Interview", "Recruiter"], id: \.self) { t in
+                        Text(t).font(.system(size: 12.5, weight: t == "Interview" ? .semibold : .regular)).frame(maxWidth: .infinity).padding(.vertical, 5)
+                            .background(t == "Interview" ? Color.white.opacity(0.16) : .clear, in: RoundedRectangle(cornerRadius: 6))
                     }
                 }.padding(3).background(Color.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 8)).padding(.top, 8)
             }.padding(22)
             Rectangle().fill(line).frame(height: 1)
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack { Text("Recruiter name").font(.system(size: 15, weight: .semibold)); Text("unconfirmed").font(.system(size: 10.5, weight: .semibold)).foregroundColor(.orange).padding(.horizontal, 7).padding(.vertical, 2).background(Color.orange.opacity(0.18), in: Capsule()) }
-                        Text("Early Careers Recruiter").foregroundColor(sub).font(.system(size: 13))
+                HStack(spacing: 10) { Text("Trainees").font(.system(size: 15, weight: .semibold)); Text("From the employer · 2026").font(.system(size: 11, weight: .semibold)).foregroundColor(.green) }
+                ForEach([("Online application", "Reviewed in the order they arrive."), ("Online test, 40 minutes", "Numbers and reading. You can practise first."),
+                         ("Video interview", "Set questions about why you want the role."), ("Assessment centre, half a day", "A group task, a case study and an interview.")].indices, id: \.self) { i in
+                    let s = [("Online application", "Reviewed in the order they arrive."), ("Online test, 40 minutes", "Numbers and reading. You can practise first."),
+                             ("Video interview", "Set questions about why you want the role."), ("Assessment centre, half a day", "A group task, a case study and an interview.")][i]
+                    HStack(alignment: .top, spacing: 10) {
+                        Text("\(i + 1)").font(.system(size: 11, weight: .bold)).frame(width: 21, height: 21).background(Color.white.opacity(0.10), in: Circle())
+                        VStack(alignment: .leading, spacing: 2) { Text(s.0).font(.system(size: 13.5, weight: .semibold)); Text(s.1).font(.system(size: 12.5)).foregroundColor(sub) }
                     }
-                    Spacer(); Text("Open profile ↗").font(.system(size: 12.5)).padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 6))
-                }.padding(12).background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
-                Text("Project ideas to show you're a fit").font(.system(size: 15, weight: .semibold))
-                ForEach([("Payments webhook tester", "A small tool that replays test webhooks and shows retries.", "3–4 hours"),
-                         ("Fraud-flag dashboard", "Flags odd test transactions with a simple rule set.", "4–5 hours")], id: \.0) { p in
-                    VStack(alignment: .leading, spacing: 3) {
-                        HStack { Text(p.0).font(.system(size: 13.5, weight: .semibold)); Spacer(); Text(p.2).font(.system(size: 11.5)).foregroundColor(sub) }
-                        Text(p.1).font(.system(size: 12.5)).foregroundColor(sub)
-                    }.padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
                 }
-                Text("Message draft (you send it yourself)").font(.system(size: 13, weight: .semibold))
-                Text("Hi, I've applied for the New Grad role in Dublin and built a small webhook tester to learn your API: [your project link]. Would love to hear what the team works on.")
-                    .font(.system(size: 12.5)).padding(10).background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 8))
+                Text("How to prepare").font(.system(size: 15, weight: .semibold)).padding(.top, 6)
+                ForEach(["Have one example ready for each of the company's values.", "Do a timed practice test the day before.", "Prepare two questions to ask them."], id: \.self) { Text("•  " + $0).font(.system(size: 12.5)) }
+                Text("Sample guide").font(.system(size: 11)).foregroundColor(sub).padding(.top, 4)
             }.padding(22)
             Spacer(minLength: 0)
         }
@@ -250,7 +245,7 @@ struct FeatureMock: View {
     let index:Int
     let titles = ["Company lists", "Who runs the scan?", "AI"]
     let rows = [
-        [("Ireland", "11 boards"), ("Big tech", "38 boards"), ("AI companies", "24 boards"), ("Simplify new-grad list", "Optional")],
+        [("Big tech", "38 boards"), ("Fintech and banking", "18 boards"), ("Large European employers", "20 boards"), ("Simplify new-grad list", "Optional")],
         [("No AI", "Use my filters"), ("Claude Code", "Use my plan"), ("Codex", "Use my plan")],
         [("Claude Code", "Signed in"), ("Codex", "Signed in"), ("Recent requests", "Example scan"), ("Run the scan", "1.2k tokens · 18 s")]
     ]
@@ -317,7 +312,7 @@ func videoFrame(_ s: Double) -> some View {
                 let a = seg(s, 26.4, 27.1)
                 VStack(spacing: 20) {
                     AppIcon(size: 160)
-                    Caption(title: "Download Scout. It's free.", subtitle: "Open source · no account · made for Mac", opacity: a)
+                    Caption(title: "Download Scout. It's free.", subtitle: "Open source · no account · Mac and Windows", opacity: a)
                 }.opacity(a)
             }
         }

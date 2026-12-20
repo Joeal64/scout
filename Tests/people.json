@@ -1,0 +1,652 @@
+{
+ "about": "Made-up job seekers used to test matching before each release. The Mac and Windows tests both read this file. Every name, search and listing is invented.",
+ "people": [
+  {
+   "name": "Nurse in Manchester",
+   "level": "any",
+   "titles": [
+    "Nurse",
+    "Nursing"
+   ],
+   "locations": [
+    "Manchester"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Staff Nurse, Emergency Department",
+     "location": "Manchester, England"
+    },
+    {
+     "title": "Senior Community Nurse",
+     "location": "Manchester, UK"
+    },
+    {
+     "title": "Nursing Associate",
+     "location": "Salford; Manchester, UK"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Staff Nurse",
+     "location": "Manchester, NH"
+    },
+    {
+     "title": "Nursery Manager",
+     "location": "Manchester, UK"
+    },
+    {
+     "title": "Staff Nurse",
+     "location": "Leeds, UK"
+    }
+   ],
+   "cv": {
+    "skills": "nursing patient clinical",
+    "job": {
+     "title": "Staff Nurse",
+     "location": "Manchester, UK",
+     "description": "Clinical nursing role with patient care and safeguarding"
+    }
+   }
+  },
+  {
+   "name": "Newly qualified nurse in Birmingham",
+   "level": "graduate",
+   "titles": [
+    "Nurse"
+   ],
+   "locations": [
+    "Birmingham"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Graduate Staff Nurse",
+     "location": "Birmingham, UK"
+    },
+    {
+     "title": "Junior Nurse",
+     "location": "Birmingham, West Midlands"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Graduate Nurse",
+     "location": "Birmingham, AL"
+    },
+    {
+     "title": "Lead Nurse",
+     "location": "Birmingham, UK"
+    }
+   ]
+  },
+  {
+   "name": "Primary teacher in Leeds",
+   "level": "any",
+   "titles": [
+    "Primary Teacher",
+    "Teaching Assistant"
+   ],
+   "locations": [
+    "Leeds"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Primary School Teacher (Year 4)",
+     "location": "Leeds, England"
+    },
+    {
+     "title": "SEN Teaching Assistant",
+     "location": "Leeds, UK"
+    },
+    {
+     "title": "Teacher, Primary and Early Years",
+     "location": "Leeds"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Secondary Maths Teacher",
+     "location": "Leeds, UK"
+    },
+    {
+     "title": "Primary School Teacher",
+     "location": "Bradford, UK"
+    }
+   ]
+  },
+  {
+   "name": "Junior accountant in Toronto",
+   "level": "junior",
+   "titles": [
+    "Accountant",
+    "Bookkeeper"
+   ],
+   "locations": [
+    "Toronto"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Junior Accountant",
+     "location": "Toronto, ON"
+    },
+    {
+     "title": "Associate Accountant",
+     "location": "Toronto, Ontario, Canada"
+    },
+    {
+     "title": "Staff Accountant, Entry Level",
+     "location": "Toronto, ON"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Senior Accountant",
+     "location": "Toronto, ON"
+    },
+    {
+     "title": "Junior Accountant",
+     "location": "Ottawa, ON"
+    },
+    {
+     "title": "Junior Accountant",
+     "location": "Toronto, ON",
+     "description": "You need 6+ years of experience"
+    }
+   ],
+   "cv": {
+    "skills": "bookkeeping payroll tax",
+    "job": {
+     "title": "Junior Accountant",
+     "location": "Toronto, ON",
+     "description": "Bookkeeping, payroll and tax returns in QuickBooks"
+    }
+   }
+  },
+  {
+   "name": "Marketing graduate in Berlin",
+   "level": "graduate",
+   "titles": [
+    "Marketing",
+    "Content",
+    "Social Media"
+   ],
+   "locations": [
+    "Berlin"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Marketing Trainee (m/w/d)",
+     "location": "Berlin, Germany"
+    },
+    {
+     "title": "Junior Content Creator",
+     "location": "Berlin"
+    },
+    {
+     "title": "Graduate Social Media Executive",
+     "location": "Berlin, DE"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Marketing Trainee",
+     "location": "Munich, Germany"
+    },
+    {
+     "title": "Head of Marketing",
+     "location": "Berlin"
+    },
+    {
+     "title": "Graduate Software Engineer",
+     "location": "Berlin"
+    }
+   ],
+   "cv": {
+    "skills": "marketing seo copywriting",
+    "job": {
+     "title": "Marketing Trainee",
+     "location": "Berlin",
+     "description": "Write SEO articles, copywriting and advertising"
+    }
+   }
+  },
+  {
+   "name": "Chef in Barcelona",
+   "level": "any",
+   "titles": [
+    "Chef",
+    "Cook"
+   ],
+   "locations": [
+    "Barcelona"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Sous Chef",
+     "location": "Barcelona, Spain"
+    },
+    {
+     "title": "Line Cook",
+     "location": "Barcelona"
+    },
+    {
+     "title": "Chef de Partie, Kitchen Staff",
+     "location": "Barcelona, ES"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Chef",
+     "location": "Madrid, Spain"
+    },
+    {
+     "title": "Kitchen Porter",
+     "location": "Barcelona, Spain"
+    }
+   ]
+  },
+  {
+   "name": "Mechanical engineer in Munich",
+   "level": "mid",
+   "titles": [
+    "Mechanical Engineer",
+    "Design Engineer"
+   ],
+   "locations": [
+    "Munich",
+    "Stuttgart"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Mechanical Design Engineer",
+     "location": "Munich, Germany"
+    },
+    {
+     "title": "Mechanical Engineer, Vacuum Systems",
+     "location": "Stuttgart, Germany"
+    },
+    {
+     "title": "Engineer, Mechanical",
+     "location": "Munich",
+     "description": "3+ years of experience"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Senior Mechanical Engineer",
+     "location": "Munich"
+    },
+    {
+     "title": "Software Engineer",
+     "location": "Munich"
+    },
+    {
+     "title": "Mechanical Engineer",
+     "location": "Munich",
+     "description": "At least 8 years of experience"
+    }
+   ],
+   "cv": {
+    "skills": "cad solidworks manufacturing",
+    "job": {
+     "title": "Mechanical Engineer",
+     "location": "Munich",
+     "description": "CAD design in SolidWorks for manufacturing"
+    }
+   }
+  },
+  {
+   "name": "Warehouse worker in Rotterdam",
+   "level": "any",
+   "titles": [
+    "Warehouse",
+    "Forklift",
+    "Order Picker"
+   ],
+   "locations": [
+    "Rotterdam"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Warehouse Operative",
+     "location": "Rotterdam, Netherlands"
+    },
+    {
+     "title": "Forklift Driver (nights)",
+     "location": "Rotterdam"
+    },
+    {
+     "title": "Order Picker, Warehouse Staff",
+     "location": "Rotterdam, NL"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Warehouse Operative",
+     "location": "Tilburg, Netherlands"
+    },
+    {
+     "title": "Store Assistant",
+     "location": "Rotterdam"
+    }
+   ]
+  },
+  {
+   "name": "Senior designer, remote only",
+   "level": "senior",
+   "titles": [
+    "Product Designer",
+    "UX Designer"
+   ],
+   "locations": [
+    "Remote"
+   ],
+   "remote_ok": true,
+   "show": [
+    {
+     "title": "Senior Product Designer",
+     "location": "Remote",
+     "remote": true
+    },
+    {
+     "title": "Staff UX Designer",
+     "location": "Anywhere",
+     "remote": true
+    },
+    {
+     "title": "Lead Product Designer",
+     "location": "Worldwide",
+     "remote": true
+    }
+   ],
+   "hide": [
+    {
+     "title": "Junior Product Designer",
+     "location": "Remote",
+     "remote": true
+    },
+    {
+     "title": "Senior Product Designer",
+     "location": "Remote, US only",
+     "remote": true
+    },
+    {
+     "title": "Senior Product Designer",
+     "location": "Paris, France"
+    }
+   ]
+  },
+  {
+   "name": "Law trainee in London",
+   "level": "graduate",
+   "titles": [
+    "Solicitor",
+    "Legal",
+    "Paralegal"
+   ],
+   "locations": [
+    "London"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Trainee Solicitor 2028",
+     "location": "London, UK"
+    },
+    {
+     "title": "Graduate Paralegal",
+     "location": "London, England"
+    },
+    {
+     "title": "Entry Level Legal Assistant",
+     "location": "London"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Trainee Solicitor",
+     "location": "London, ON"
+    },
+    {
+     "title": "Legal Director",
+     "location": "London, UK"
+    },
+    {
+     "title": "Trainee Solicitor",
+     "location": "Bristol, UK"
+    }
+   ]
+  },
+  {
+   "name": "Retail student in Austin",
+   "level": "student",
+   "titles": [
+    "Retail",
+    "Sales",
+    "Store"
+   ],
+   "locations": [
+    "Austin"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Retail Internship, Summer",
+     "location": "Austin, TX"
+    },
+    {
+     "title": "Student Sales Associate",
+     "location": "Austin, Texas, United States"
+    },
+    {
+     "title": "Store Intern",
+     "location": "Austin, TX, USA"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Retail Internship",
+     "location": "Dallas, TX"
+    },
+    {
+     "title": "Store Manager",
+     "location": "Austin, TX"
+    },
+    {
+     "title": "Retail Sales Associate",
+     "location": "Austin, TX"
+    }
+   ]
+  },
+  {
+   "name": "Junior data analyst in Singapore",
+   "level": "junior",
+   "titles": [
+    "Data Analyst",
+    "Business Intelligence"
+   ],
+   "locations": [
+    "Singapore"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Junior Data Analyst",
+     "location": "Singapore"
+    },
+    {
+     "title": "Associate, Data & Insights Analyst",
+     "location": "Singapore, Singapore"
+    },
+    {
+     "title": "Graduate Business Intelligence Analyst",
+     "location": "Singapore"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Senior Data Analyst",
+     "location": "Singapore"
+    },
+    {
+     "title": "Junior Data Analyst",
+     "location": "Kuala Lumpur, Malaysia"
+    }
+   ]
+  },
+  {
+   "name": "Career changer, anywhere",
+   "level": "any",
+   "titles": [
+    "Administrator",
+    "Customer Service",
+    "Receptionist"
+   ],
+   "locations": [],
+   "remote_ok": true,
+   "show": [
+    {
+     "title": "Customer Service Advisor",
+     "location": "Cardiff, Wales"
+    },
+    {
+     "title": "Receptionist",
+     "location": "Sydney, Australia"
+    },
+    {
+     "title": "Office Administrator",
+     "location": "Cape Town, South Africa"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Electrician",
+     "location": "Cardiff, Wales"
+    }
+   ]
+  },
+  {
+   "name": "Graduate manager in the UK",
+   "level": "graduate",
+   "titles": [
+    "Manager",
+    "Management"
+   ],
+   "locations": [
+    "United Kingdom"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Graduate Area Manager",
+     "location": "Leicester, UK"
+    },
+    {
+     "title": "Retail Management Trainee",
+     "location": "Glasgow, Scotland"
+    },
+    {
+     "title": "Trainee Store Manager",
+     "location": "Cardiff, Wales"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Area Manager",
+     "location": "Leicester, UK"
+    },
+    {
+     "title": "Graduate Recruitment Manager",
+     "location": "London, UK"
+    },
+    {
+     "title": "Graduate Area Manager",
+     "location": "Dublin, Ireland"
+    }
+   ]
+  },
+  {
+   "name": "Sales graduate in the United States",
+   "level": "graduate",
+   "titles": [
+    "Sales",
+    "Lead Generation"
+   ],
+   "locations": [
+    "United States"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "Entry Level Sales Representative",
+     "location": "Denver, CO"
+    },
+    {
+     "title": "Graduate Lead Generation Executive",
+     "location": "Boston, MA"
+    },
+    {
+     "title": "Associate, Sales Development",
+     "location": "New York, United States"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Associate, Sales",
+     "location": "Bengaluru, IN"
+    },
+    {
+     "title": "Associate, Sales",
+     "location": "Toronto, ON"
+    },
+    {
+     "title": "Sales Lead",
+     "location": "Denver, CO"
+    }
+   ]
+  },
+  {
+   "name": "Software graduate in Canada",
+   "level": "graduate",
+   "titles": [
+    "Software",
+    "Developer"
+   ],
+   "locations": [
+    "Canada"
+   ],
+   "remote_ok": false,
+   "show": [
+    {
+     "title": "New Grad Software Engineer",
+     "location": "Vancouver, BC"
+    },
+    {
+     "title": "Junior Developer",
+     "location": "Montreal, QC, Canada"
+    }
+   ],
+   "hide": [
+    {
+     "title": "Staff Software Engineer",
+     "location": "Toronto, ON"
+    },
+    {
+     "title": "New Grad Software Engineer",
+     "location": "Seattle, WA"
+    },
+    {
+     "title": "Graduate Civil Engineer",
+     "location": "Calgary, AB"
+    }
+   ]
+  }
+ ]
+}

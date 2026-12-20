@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import {
   Network,
   BriefcaseBusiness,
-  CalendarDays,
   Contact,
   FileText,
   SquareTerminal,
@@ -34,6 +33,12 @@ import {
   roleKey,
   taskKey,
   isOA,
+  category,
+  dueSoon,
+  inList,
+  without,
+  taskKeys,
+  levelPreset,
   validURL,
   rank,
   tailor,
@@ -74,7 +79,7 @@ const boards = {
   simplify: "Simplify’s new-grad list (graduate roles, worldwide)",
   gradireland: "GradIreland (graduate jobs in Ireland)",
   arbeitnow: "Arbeitnow (jobs across Europe)",
-  remotive: "Remotive (remote software jobs)",
+  remotive: "Remotive (remote jobs)",
   remoteok: "RemoteOK (remote jobs)",
   himalayas: "Himalayas (remote jobs)",
   jobicy: "Jobicy (remote jobs)",
@@ -90,7 +95,7 @@ const labels = {
   phone: "Phone",
   address: "Address",
   city: "City / town",
-  postcode: "Postcode / Eircode",
+  postcode: "Postcode",
   country: "Country",
   linkedin: "LinkedIn",
   github: "GitHub",
@@ -105,7 +110,6 @@ const labels = {
 const nav = [
   ["Today", Network],
   ["Applications", BriefcaseBusiness],
-  ["Assessments", CalendarDays],
   ["Application Kit", Contact],
   ["Scans"],
   ["Report", FileText],
@@ -198,7 +202,7 @@ function Select({ label, options, value, set, inline }) {
     </label>
   );
 }
-function Tabs({ names, value, set }) {
+function Tabs({ names, value, set, counts = {} }) {
   return (
     <div className="tabs">
       {names.map((n) => (
@@ -208,6 +212,7 @@ function Tabs({ names, value, set }) {
           onClick={() => set(n)}
         >
           {n}
+          {counts[n] > 0 && <small>{counts[n]}</small>}
         </button>
       ))}
     </div>
@@ -491,22 +496,7 @@ function Search({ c, change, brief, step }) {
       options={levels}
       value={c.profile.level}
       set={(level) => {
-        const preset = {
-          student: ["intern,internship,placement,student", 1],
-          graduate: [config().title_include.join(","), 2],
-          junior: ["junior,associate,entry,graduate", 3],
-          mid: ["", 5],
-          senior: ["senior,lead,staff,principal", 30],
-          any: ["", 50],
-        }[level];
-        change({
-          profile: { ...c.profile, level },
-          title_include: split(preset[0]),
-          title_exclude: ["any", "senior"].includes(level)
-            ? []
-            : config().title_exclude,
-          max_years_experience: preset[1],
-        });
+        change({ profile: { ...c.profile, level }, ...levelPreset(level) });
       }}
     />
   );
@@ -576,6 +566,7 @@ function Search({ c, change, brief, step }) {
           )}
           <Field
             label="LinkedIn location"
+            placeholder="Your first location"
             value={c.sources.linkedin_location}
             set={(linkedin_location) => src({ linkedin_location })}
           />
@@ -588,12 +579,12 @@ function Search({ c, change, brief, step }) {
       <>
         {list("field_keywords", "Job titles or keywords", 2)}
         <small>
-          For example “Graduate Software Engineer”. Separate titles with commas.
+          For example “Primary Teacher”. Separate titles with commas.
         </small>
         <Field
           label="Describe your ideal role (optional)"
           area={2}
-          placeholder="I’d like a graduate software role in Dublin, ideally working on backend systems."
+          placeholder="I’d like to teach in a primary school in Leeds, ideally with younger children."
           value={c.profile.looking_for}
           set={(v) => profile("looking_for", v)}
         />
@@ -630,13 +621,13 @@ function Search({ c, change, brief, step }) {
         {level}
         <Field
           label="Graduating"
-          placeholder="e.g. May 2027"
+          placeholder="Month and year"
           value={c.profile.graduation}
           set={(v) => profile("graduation", v)}
         />
         <Field
           label="Available from"
-          placeholder="e.g. June 2027"
+          placeholder="Month and year"
           value={c.profile.available_from}
           set={(v) => profile("available_from", v)}
         />
@@ -699,7 +690,7 @@ function Brief({ c, change, close, cv }) {
       const p = await call(
         "ask",
         "Search",
-        'Suggest search filters based only on what the applicant requests and evidence in the CV. Return only JSON {"summary":"","titles":["software"],"locations":[],"level":"graduate","question":""}. Use short field keywords. Ask about missing location or field instead of guessing. Request: ' +
+        'Suggest search filters based only on what the applicant requests and evidence in the CV. Return only JSON {"summary":"","titles":["job title"],"locations":[],"level":"graduate","question":""}. Use short field keywords. Ask about missing location or field instead of guessing. Request: ' +
           text +
           "\nCV: " +
           resume,
@@ -1057,7 +1048,11 @@ function Onboard({ c, change, brief, finish }) {
           </Btn>
         )}
         {step === 5 && <Btn onClick={() => finish(false)}>Later</Btn>}
-        <Btn primary onClick={() => (step === 5 ? finish(true) : go(step + 1))}>
+        <Btn
+          primary
+          disabled={step === 3 && !c.field_keywords.length}
+          onClick={() => (step === 5 ? finish(true) : go(step + 1))}
+        >
           {step === 0
             ? "Get started"
             : step === 5
@@ -1306,7 +1301,7 @@ const google = (q) =>
 function Studio({ kit, update, roles, close }) {
   const { cv, drafts } = kit,
     [which, choose] = useState(""),
-    [school, uni] = useState(kit.fields.university || "TU Dublin");
+    [school, uni] = useState(kit.fields.university || "");
   const matches = rank(cv, roles),
     m = matches.find((x) => x.id === which) || matches[0];
   const draft = m ? (drafts[m.id] ?? tailor(cv, m)) : "";
@@ -1514,7 +1509,10 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
         return (
           <div key={k} className="role">
             <div className="row">
-              <button className="title" onClick={() => modal({ role: r })}>
+              <button
+                className="title"
+                onClick={() => modal(entry ? { research: r } : { role: r })}
+              >
                 {r.title}
               </button>
               <i />
@@ -1557,12 +1555,23 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
               </select>
               <Btn onClick={() => modal({ draft: r })}>Recruiter draft…</Btn>
               <i />
+              {entry?.stage === "Interview" && (
+                <Btn onClick={() => modal({ research: r, tab: "Interview" })}>
+                  Prepare
+                </Btn>
+              )}
               <Btn onClick={() => modal({ research: r })}>
-                Company & recruiter
+                Company & interview
               </Btn>
-              <Btn primary onClick={() => openURL(r.url)}>
-                Apply <ArrowUpRight size={13} />
-              </Btn>
+              {entry && entry.stage !== "Saved" ? (
+                <Btn onClick={() => openURL(r.url)}>
+                  Open posting <ArrowUpRight size={13} />
+                </Btn>
+              ) : (
+                <Btn primary onClick={() => openURL(r.url)}>
+                  Apply <ArrowUpRight size={13} />
+                </Btn>
+              )}
             </div>
           </div>
         );
@@ -1570,7 +1579,237 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
     </>
   );
 }
-function Outreach({ item, tracker, track, c, close }) {
+// The stages of an interview process, what to prepare, and who says so.
+function InterviewSteps({ g, title }) {
+  return (
+    <div className="guide">
+      <p>
+        {title && <b>{title} </b>}
+        <span className="kind">
+          {g.by === "employer" ? "From the employer" : "Reported by candidates"}
+          {g.year ? " · " + g.year : ""}
+        </span>
+      </p>
+      {g.takes && <p className="muted">{g.takes}</p>}
+      <ol>
+        {g.stages.map(([name, detail], i) => (
+          <li key={i}>
+            <b>{name}</b>
+            {detail && <div className="muted">{detail}</div>}
+          </li>
+        ))}
+      </ol>
+      {!!g.prepare?.length && (
+        <>
+          <b>How to prepare</b>
+          <ul>
+            {g.prepare.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </>
+      )}
+      <p className="sources">
+        <small>Sources</small>
+        {(g.sources || [])
+          .filter(validURL)
+          .slice(0, 4)
+          .map((u) => (
+            <Link key={u} url={u}>
+              {new URL(u).hostname.replace("www.", "")}
+            </Link>
+          ))}
+      </p>
+    </div>
+  );
+}
+// Company, interview and recruiter info. The ready-made guide shows at once, and the AI only looks further when asked.
+function CompanyTabs({ r, c, school, start = "Company" }) {
+  const [tab, go] = useState(start),
+    [d, set] = useState(),
+    [busy, wait] = useState(""),
+    [error, fail] = useState("");
+  useEffect(() => {
+    call("guide", r).then(set, (e) => fail(e.message));
+  }, []);
+  const ai = ["claude", "codex"].includes(selected(c));
+  const look = async (kind) => {
+    wait(kind);
+    fail("");
+    try {
+      const v = await call("research", kind, r);
+      set((x) => ({ ...x, found: { ...x.found, [kind]: v } }));
+    } catch (e) {
+      fail(e.message.replace(/^Error invoking.*?Error: /, ""));
+    } finally {
+      wait("");
+    }
+  };
+  const button = (kind, has, none, more = "Find out more with AI") =>
+    ai ? (
+      <Btn primary={!has} disabled={!!busy} onClick={() => look(kind)}>
+        {busy === kind
+          ? "Searching… this can take a minute or two"
+          : has
+            ? more
+            : none}
+      </Btn>
+    ) : (
+      !has && (
+        <p className="muted">
+          Choose Claude Code or Codex on the AI page and it can look this up.
+        </p>
+      )
+    );
+  const people = (q) => google('site:linkedin.com/in "' + r.company + '" ' + q);
+  if (!d) return <p className="muted">{error || "Loading…"}</p>;
+  const { guide: g, found, interviews: iv } = d,
+    co = found.company,
+    steps = found.interview || iv.best,
+    rec = found.recruiter;
+  return (
+    <>
+      <Tabs
+        names={["Company", "Interview", "Recruiter"]}
+        value={tab}
+        set={(t) => {
+          go(t);
+          fail("");
+        }}
+      />
+      {tab === "Company" && (
+        <>
+          {co || g ? (
+            <p>{co?.summary || g.summary}</p>
+          ) : (
+            <p className="muted">No guide for {r.company} yet.</p>
+          )}
+          {co?.builds && <p>{co.builds}</p>}
+          <div className="links">
+            {(co?.website || g?.website) && (
+              <Link url={co?.website || g.website}>Website</Link>
+            )}
+            {(co?.careers || g?.jobs) && (
+              <Link url={co?.careers || g.jobs}>All open jobs</Link>
+            )}
+            {!co && g?.credit && <Link url={g.credit}>From Wikipedia</Link>}
+            {!co && !g && (
+              <Link url={google('"' + r.company + '" company careers')}>
+                Search the web
+              </Link>
+            )}
+          </div>
+          {button("company", co || g, "Find company info with AI")}
+        </>
+      )}
+      {tab === "Interview" && (
+        <>
+          {steps ? (
+            <InterviewSteps g={steps} title={steps.role || "How it works"} />
+          ) : (
+            <p className="muted">
+              {iv.others.length
+                ? "No guide for this kind of role yet, but there’s one for others at " +
+                  r.company +
+                  "."
+                : "No interview guide for " + r.company + " yet."}
+            </p>
+          )}
+          {iv.others.map((o) => (
+            <details key={o.role || "other"}>
+              <summary>{o.role || "Other roles"}</summary>
+              <InterviewSteps g={o} />
+            </details>
+          ))}
+          <p>What candidates say</p>
+          <div className="links">
+            <Link
+              url={google(
+                'site:glassdoor.com/Interview "' +
+                  r.company +
+                  '" ' +
+                  (r.title || "") +
+                  " interview",
+              )}
+            >
+              Glassdoor
+            </Link>
+            <Link
+              url={google(
+                'site:reddit.com "' + r.company + '" interview process',
+              )}
+            >
+              Reddit
+            </Link>
+          </div>
+          {button("interview", steps, "Find interview info with AI")}
+        </>
+      )}
+      {tab === "Recruiter" && (
+        <>
+          {r.contact && (
+            <div className="row">
+              <div>
+                <b>{r.contact}</b>
+                <div className="muted">Named in the job post</div>
+              </div>
+              <i />
+              <Btn onClick={() => copy(r.contact)}>Copy</Btn>
+            </div>
+          )}
+          {rec && (
+            <>
+              {rec.confidence === "none" ? (
+                <p>Your AI couldn’t find a recruiter for this one.</p>
+              ) : (
+                <p>
+                  <b>{rec.name}</b>{" "}
+                  {rec.confidence === "unconfirmed" && (
+                    <span className="kind">Unconfirmed</span>
+                  )}
+                  <br />
+                  <span className="muted">{rec.title}</span>
+                </p>
+              )}
+              <div className="links">
+                {validURL(rec.profile_url) && (
+                  <Link url={rec.profile_url}>Open profile</Link>
+                )}
+                {validURL(rec.source) && (
+                  <Link url={rec.source}>Where this came from</Link>
+                )}
+              </div>
+              {rec.dm && (
+                <>
+                  <p>{rec.dm}</p>
+                  <Btn onClick={() => copy(rec.dm)}>Copy message</Btn>
+                </>
+              )}
+            </>
+          )}
+          <p>Find people at {r.company}</p>
+          <div className="links">
+            <Link url={people('(recruiter OR "talent acquisition")')}>
+              Recruiters
+            </Link>
+            <Link url={people('"hiring manager"')}>Hiring managers</Link>
+            {school && (
+              <Link url={people('"' + school + '"')}>{school} alumni</Link>
+            )}
+          </div>
+          {button(
+            "recruiter",
+            rec,
+            "Find a recruiter with AI",
+            "Search again with AI",
+          )}
+        </>
+      )}
+      {error && <p className="muted">{error}</p>}
+    </>
+  );
+}
+function Outreach({ item, tracker, track, c, close, school }) {
   const r = item.draft || item.research || item.role,
     k = roleKey(r);
   const [v, set] = useState(
@@ -1588,28 +1827,13 @@ function Outreach({ item, tracker, track, c, close }) {
       contacted: false,
     },
   );
-  const [result, show] = useState(""),
-    [busy, wait] = useState(false);
-  const search = async () => {
-    wait(true);
-    try {
-      show(
-        await call(
-          "ask",
-          "Research",
-          "Find public information about this company and hiring team, with source URLs. Do not invent contacts. If no web access, give research steps only. " +
-            JSON.stringify([r.company, r.title, r.location, r.url]),
-        ),
-      );
-    } finally {
-      wait(false);
-    }
-  };
   return (
     <Dialog title={r.company} close={close}>
       <h3>{r.title}</h3>
       <p>
-        {r.location} · <Link url={r.url}>Open job</Link>
+        {[r.location].filter(Boolean).join()}{" "}
+        {r.location && validURL(r.url) && "· "}
+        {validURL(r.url) && <Link url={r.url}>Open job</Link>}
       </p>
       {item.role ? (
         <>
@@ -1663,47 +1887,44 @@ function Outreach({ item, tracker, track, c, close }) {
           </div>
         </>
       ) : (
-        <>
-          <div className="stack">
-            <Link url={google(r.company + " careers")}>Company careers</Link>
-            <Link
-              url={google(
-                'site:linkedin.com/in "' +
-                  r.company +
-                  '" recruiter OR "hiring manager"',
-              )}
-            >
-              Hiring managers and recruiters
-            </Link>
-            <Link
-              url={google(
-                'site:linkedin.com/in "' + r.company + '" "TU Dublin"',
-              )}
-            >
-              TU Dublin alumni
-            </Link>
-          </div>
-          <p>
-            Research sends the role title, company, location and URL to your
-            selected agent. Verify any suggested contacts before reaching out.
-          </p>
-          <Btn disabled={busy || c.ai.mode === "none"} onClick={search}>
-            {busy ? "Researching…" : "Research with " + platforms[selected(c)]}
-          </Btn>
-          <p className="answer">{result}</p>
-        </>
+        <CompanyTabs r={r} c={c} school={school} start={item.tab} />
       )}
     </Dialog>
   );
 }
-function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
+function Tasks({ tasks, tracker, track, c, kind, modal, seeAll }) {
   const [tab, set] = useState("To do");
-  const list = tasks.filter(
-    (t) =>
-      (assess ? isOA(t) : true) &&
-      tracker.completed.includes(taskKey(t)) === (tab === "Completed"),
-  );
-  if (!assess && !list.length) return null;
+  const assess = kind === "Assessment" || kind === "Interview";
+  const mine = tasks.filter(
+      (t) =>
+        (!kind || category(t) === kind) &&
+        !inList(tracker.dismissed, t) &&
+        inList(tracker.completed, t) === (tab === "Completed"),
+    ),
+    list = kind ? mine : dueSoon(mine),
+    late = mine.filter((t) => t.due < day()).length;
+  const [last, remember] = useState(),
+    [menu, open] = useState();
+  useEffect(() => {
+    if (!menu) return;
+    const shut = (e) => (e.type !== "keydown" || e.key === "Escape") && open();
+    const events = ["click", "keydown", "scroll", "blur"];
+    events.forEach((n) => addEventListener(n, shut, n === "scroll"));
+    return () =>
+      events.forEach((n) => removeEventListener(n, shut, n === "scroll"));
+  }, [menu]);
+  const reopen = (t) => {
+    track({
+      completed: without(tracker.completed, t),
+      dismissed: without(tracker.dismissed, t),
+    });
+    remember();
+  };
+  const put = (field, t) => {
+    track({ [field]: [...without(tracker[field], t), ...taskKeys(t)] });
+    remember({ t, done: field === "completed" });
+  };
+  if (!assess && !mine.length && !last) return null;
   return (
     <section>
       {assess ? (
@@ -1719,20 +1940,39 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
                   due: day(),
                   url: "",
                   gmail: "",
-                  kind: "assessment",
+                  kind: kind.toLowerCase(),
                 },
               })
             }
           >
-            Add assessment…
+            Add {kind.toLowerCase()}…
           </Btn>
         </div>
       ) : (
-        <h2>Due soon</h2>
+        <div className="row">
+          <h2>{kind ? "Closing dates" : "Due soon"}</h2>
+          <i />
+          {!kind && mine.length > list.length && (
+            <Btn onClick={() => seeAll(category(list[0] || mine[0]) + "s")}>
+              See all {mine.length}
+              {late ? ", " + late + " overdue" : ""}
+            </Btn>
+          )}
+        </div>
       )}
-      {!list.length && (
+      {last && (
         <p className="muted">
-          No {tab === "Completed" ? "completed" : "upcoming"} assessments.
+          {last.t.company} {last.done ? "marked complete" : "dismissed"}{" "}
+          <Btn onClick={() => reopen(last.t)}>Undo</Btn>
+        </p>
+      )}
+      {assess && !list.length && (
+        <p className="muted">
+          {tab === "Completed"
+            ? "Nothing completed yet."
+            : "No " +
+              kind.toLowerCase() +
+              "s yet. Add one or check back after a scan."}
         </p>
       )}
       {list.map((t) => {
@@ -1745,7 +1985,22 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
             "/#search/" +
             encodeURIComponent(t.company + " " + t.what);
         return (
-          <div className="task" key={k}>
+          <div
+            className="task"
+            key={k}
+            tabIndex={0}
+            title="Right-click to mark complete or dismiss"
+            onContextMenu={(e) => {
+              e.preventDefault();
+              const box = e.currentTarget.getBoundingClientRect();
+              // The menu key has no pointer position, so open beside the row.
+              open({
+                t,
+                x: Math.min(e.clientX || box.left + 90, innerWidth - 170),
+                y: Math.min(e.clientY || box.top + 30, innerHeight - 125),
+              });
+            }}
+          >
             <div className="row">
               <b
                 className={
@@ -1761,18 +2016,43 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
                       : days + "d"}
               </b>
               <div>
-                <strong>{t.company}</strong>{" "}
-                {!assess && (
-                  <span className="kind">
-                    {isOA(t) ? "Assessment" : "Application"}
-                  </span>
-                )}
+                <button
+                  className="title"
+                  onClick={() =>
+                    modal({
+                      research: {
+                        company: t.company,
+                        title: t.what,
+                        url: t.url,
+                      },
+                    })
+                  }
+                >
+                  {t.company}
+                </button>{" "}
+                {!kind && <span className="kind">{category(t)}</span>}
                 <div className="muted">{t.what}</div>
               </div>
               <i />
               <div className="right">
                 {t.due}
                 <div className="row">
+                  {isOA(t) && t.company && (
+                    <Btn
+                      onClick={() =>
+                        modal({
+                          research: {
+                            company: t.company,
+                            title: t.what,
+                            url: t.url,
+                          },
+                          tab: "Interview",
+                        })
+                      }
+                    >
+                      Prepare
+                    </Btn>
+                  )}
                   <Link url={t.url}>Open link</Link>
                   <Link url={gmail}>
                     {t.gmail ? "Open Gmail" : "Search Gmail"}
@@ -1780,28 +2060,39 @@ function Tasks({ tasks, tracker, track, c, assess = false, modal }) {
                 </div>
               </div>
             </div>
-            {assess && (
-              <div className="row">
-                <Btn
-                  onClick={() =>
-                    track({
-                      completed:
-                        tab === "Completed"
-                          ? tracker.completed.filter((id) => id !== k)
-                          : [...tracker.completed, k],
-                    })
-                  }
-                >
-                  {tab === "Completed" ? "Reopen" : "Mark complete"}
-                </Btn>
-                {tracker.tasks[k] && (
-                  <Btn onClick={() => modal({ task: t })}>Edit</Btn>
-                )}
-              </div>
-            )}
           </div>
         );
       })}
+      {menu && (
+        <div className="menu" role="menu" style={{ left: menu.x, top: menu.y }}>
+          {(tab === "Completed"
+            ? [["Reopen", () => reopen(menu.t)]]
+            : [
+                ["Mark complete", () => put("completed", menu.t)],
+                ["Dismiss", () => put("dismissed", menu.t)],
+                ...(tracker.tasks[taskKey(menu.t)]
+                  ? [["Edit", () => modal({ task: menu.t })]]
+                  : []),
+              ]
+          ).map(([label, act], i) => (
+            <button role="menuitem" key={label} autoFocus={!i} onClick={act}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {assess && !!tracker.dismissed?.length && (
+        <p>
+          <Btn
+            onClick={() => {
+              track({ dismissed: [] });
+              remember();
+            }}
+          >
+            Restore everything you dismissed
+          </Btn>
+        </p>
+      )}
     </section>
   );
 }
@@ -1812,16 +2103,20 @@ function TaskForm({ t, tracker, track, close }) {
       k = taskKey(t);
     delete tasks[k];
     if (!remove) tasks[taskKey(v)] = v;
-    track({ tasks, completed: tracker.completed.filter((x) => x !== k) });
+    track({
+      tasks,
+      completed: tracker.completed.filter((x) => !taskKeys(t).includes(x)),
+    });
     close();
   }
   return (
-    <Dialog title="Assessment" close={close}>
+    <Dialog title={category(t)} close={close}>
       {Object.entries({
         company: "Company",
-        what: "Test or interview",
+        what:
+          t.kind === "interview" ? "Which interview" : "What you have to do",
         due: "Due date",
-        url: "Assessment URL",
+        url: "Link (optional)",
         gmail: "Gmail link (optional)",
       }).map(([k, label]) => (
         <Field
@@ -2004,9 +2299,16 @@ function App() {
     [modal, show] = useState(),
     [msg, say] = useState(""),
     [stage, filter] = useState("All"),
+    [part, setPart] = useState("Applications"),
     [past, browse] = useState(),
     [kit, kitSet] = useState({ cv: "", fields: {}, drafts: {} }),
-    [tip, setTip] = useState("");
+    [tip, setTip] = useState(""),
+    [, setToday] = useState(day());
+  // Scout stays open for days, so redraw when the date changes.
+  useEffect(() => {
+    const t = setInterval(() => setToday(day()), 30000);
+    return () => clearInterval(t);
+  }, []);
   const timer = useRef();
   toast = (m) => {
     say(m);
@@ -2072,13 +2374,12 @@ function App() {
     </Btn>
   );
   const titles = {
-    Today: new Date().toLocaleDateString("en-IE", {
+    Today: new Date().toLocaleDateString(undefined, {
       weekday: "long",
       day: "numeric",
       month: "long",
     }),
-    Applications: "Track progress and follow up with recruiters",
-    Assessments: "Tests, tasks and interviews to do",
+    Applications: "Everything you’ve applied for, and what’s next",
     "Application Kit": "Review your contact details before filling a form",
     Setup: "Get Scout ready",
     Settings: "What Scout looks for each morning",
@@ -2146,24 +2447,97 @@ function App() {
               <FilePenLine /> Tailor CV
             </Btn>
             {r && <Roles {...props} roles={roles} />}
-            <Tasks {...props} tasks={tasks} c={c} />
-          </>
-        );
-      case "Applications":
-        return (
-          <>
-            <Tabs names={["All", ...stages]} value={stage} set={filter} />
-            <Roles
+            <Tasks
               {...props}
-              roles={entries
-                .filter((e) => stage === "All" || e.stage === stage)
-                .map((e) => e.role)}
-              filter={false}
+              tasks={tasks}
+              c={c}
+              seeAll={(p) => {
+                setPart(p);
+                navigate("Applications");
+              }}
             />
           </>
         );
-      case "Assessments":
-        return <Tasks {...props} tasks={tasks} c={c} assess />;
+      case "Applications": {
+        const open = tasks.filter(
+            (t) =>
+              !inList(tracker.completed, t) && !inList(tracker.dismissed, t),
+          ),
+          n = (k) => open.filter((t) => category(t) === k).length,
+          // Roles at the Interview stage that don't have a date yet.
+          waiting = entries.filter(
+            (e) =>
+              e.stage === "Interview" &&
+              !tasks.some(
+                (t) =>
+                  category(t) === "Interview" &&
+                  (t.company || "").toLowerCase() ===
+                    (e.role.company || "").toLowerCase(),
+              ),
+          ),
+          counts = {
+            Applications: entries.length,
+            Assessments: n("Assessment"),
+            Interviews: n("Interview") + waiting.length,
+          };
+        return (
+          <>
+            <Tabs
+              names={Object.keys(counts)}
+              counts={counts}
+              value={part}
+              set={setPart}
+            />
+            {part === "Applications" ? (
+              <>
+                <Tasks
+                  key="a"
+                  {...props}
+                  tasks={tasks}
+                  c={c}
+                  kind="Application"
+                />
+                <Select
+                  inline
+                  label="Stage"
+                  options={Object.fromEntries(
+                    ["All", ...stages].map((x) => [x, x]),
+                  )}
+                  value={stage}
+                  set={filter}
+                />
+                <Roles
+                  {...props}
+                  roles={entries
+                    .filter((e) => stage === "All" || e.stage === stage)
+                    .map((e) => e.role)}
+                  filter={false}
+                />
+              </>
+            ) : (
+              <>
+                <Tasks
+                  key={part}
+                  {...props}
+                  tasks={tasks}
+                  c={c}
+                  kind={part.slice(0, -1)}
+                />
+                {part === "Interviews" && !!waiting.length && (
+                  <>
+                    <h2>No date yet</h2>
+                    <Roles
+                      {...props}
+                      roles={waiting.map((e) => e.role)}
+                      filter={false}
+                    />
+                  </>
+                )}
+              </>
+            )}
+          </>
+        );
+      }
       case "Application Kit":
         return <Kit {...kitProps} />;
       case "Settings":
@@ -2420,7 +2794,11 @@ function App() {
         />
       )}
       {(modal?.role || modal?.draft || modal?.research) && (
-        <Outreach item={modal} {...{ tracker, track, c, close }} />
+        <Outreach
+          item={modal}
+          school={kit.fields.university}
+          {...{ tracker, track, c, close }}
+        />
       )}
       {msg && (
         <button className="toast" onClick={() => say("")}>

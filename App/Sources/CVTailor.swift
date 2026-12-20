@@ -12,7 +12,7 @@ struct CVFit: Identifiable {
 enum CVTailor {
     // Match whole terms. Do not rank by names, addresses, schools or employers.
     static let skills = Set("""
-    python java javascript typescript kotlin swift rust golang ruby scala php c++ c# .net sql r matlab html css react angular vue node.js next.js express django flask spring graphql rest api microservices docker kubernetes git github terraform ansible linux unix azure aws gcp cloud devops networking security cybersecurity frontend backend fullstack android ios postgres postgresql mysql mongodb redis kafka spark hadoop tableau excel powerbi pandas numpy tensorflow pytorch machine learning analysis analytics data software engineering programming testing automation qa finance accounting sales marketing operations audit design figma ux ui communication leadership research agile scrum product project management customer support logistics recruitment legal compliance healthcare retail
+    python java javascript typescript kotlin swift rust golang ruby scala php c++ c# .net sql r matlab html css react angular vue node.js next.js express django flask spring graphql rest api microservices docker kubernetes git github terraform ansible linux unix azure aws gcp cloud devops networking security cybersecurity frontend backend fullstack android ios postgres postgresql mysql mongodb redis kafka spark hadoop tableau excel powerbi pandas numpy tensorflow pytorch machine learning analysis analytics data software engineering programming testing automation qa finance accounting sales marketing operations audit design figma ux ui communication leadership research agile scrum product project management customer support logistics recruitment legal compliance healthcare retail nursing patient clinical safeguarding caregiving teaching curriculum classroom payroll bookkeeping tax xero sage quickbooks invoicing budgeting forecasting reconciliation catering cooking kitchen hygiene haccp autocad solidworks cad manufacturing maintenance welding forklift warehouse inventory merchandising hospitality barista seo copywriting advertising crm salesforce hubspot photoshop illustrator indesign negotiation procurement scheduling administration reception litigation contracts
     """.split(separator:" ").map(String.init))
     static func tokens(_ text:String) -> Set<String> {
         let cleaned = text.lowercased()
@@ -96,7 +96,7 @@ enum CVTailor {
     static func people(_ company:String,school:String?) -> String? {
         guard !company.isEmpty else { return nil }
         var url = URLComponents(string:"https://www.google.com/search")
-        let focus = school.map { "\"\($0)\"" } ?? "(\"hiring manager\" OR \"engineering manager\" OR \"early careers recruiter\")"
+        let focus = school.map { "\"\($0)\"" } ?? "(\"hiring manager\" OR recruiter OR \"talent acquisition\")"
         url?.queryItems = [URLQueryItem(name:"q",value:"site:linkedin.com/in/ \"\(company)\" \(focus)")]
         return url?.url?.absoluteString
     }

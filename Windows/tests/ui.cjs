@@ -26,10 +26,10 @@ async function launch() {
           JSON.stringify({
             jobs: [
               {
-                title: "Graduate Software Engineer",
-                absolute_url: "https://example.org/software",
-                content: "Python, Java and software engineering",
-                location: { name: "Dublin, Ireland" },
+                title: "Graduate Credit Analyst",
+                absolute_url: "https://example.org/credit",
+                content: "Finance, analysis and Excel",
+                location: { name: "London, UK" },
               },
             ],
           }),
@@ -64,6 +64,8 @@ const click = (name) => button(name).click();
 const see = (text) => p.getByText(text, { exact: true }).first().waitFor();
 const top = async (t) =>
   (await p.getByText(t, { exact: true }).first().boundingBox())?.y;
+const tab = (name) =>
+  p.locator(".tabs button").filter({ hasText: name }).first();
 const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
 (async () => {
   await launch();
@@ -73,7 +75,14 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await see("AI setup (optional)");
   await click("Skip for now");
   await click("Skip for now");
+  // A new install starts blank and asks for a job title before it goes on.
+  await see("What are you looking for?");
+  assert.equal(await p.getByLabel("Job titles or keywords").inputValue(), "");
+  assert.equal(await button("Continue").isDisabled(), true);
+  await p.getByLabel("Job titles or keywords").fill("Credit Analyst, Nurse");
   await click("Continue");
+  assert.equal(await p.getByLabel("Locations").inputValue(), "");
+  await p.getByLabel("Locations").fill("United Kingdom, Berlin");
   await click("Continue");
   await click("Later");
   await click("Settings");
@@ -84,6 +93,9 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
     .all()
     .then((a) => a.reverse()))
     await box.uncheck();
+  await p.getByLabel("Company", { exact: true }).fill("Monzo");
+  await p.getByLabel("Board ID").fill("monzo");
+  await click("Add company");
   await p.getByLabel("Run once a day while Scout is open").uncheck();
   await p.getByLabel("Scan summary").uncheck();
   await click("Save");
@@ -95,8 +107,24 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await shot("paused");
   await click("Resume");
   await see("Scan complete");
-  await see("Graduate Software Engineer");
+  await see("Graduate Credit Analyst");
   await shot("today");
+  // The guide is there straight away, with no AI connected.
+  await click("Company & interview");
+  await p
+    .getByText(/Monzo.*bank/)
+    .first()
+    .waitFor();
+  await shot("guide-company");
+  await click("Interview");
+  await see("Credit and risk");
+  await see("From the employer · 2026");
+  await see("Case study, 60 minutes");
+  await shot("guide-interview");
+  await click("Recruiter");
+  await see("Find people at Monzo");
+  assert.equal(await p.getByText("TU Dublin").count(), 0);
+  await click("Close");
   await click("Settings");
   assert.equal(await p.getByLabel("Share usage totals").isChecked(), false);
   await p.getByLabel("LinkedIn (slower)", { exact: true }).check();
@@ -108,10 +136,10 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
       summary: {
         roles: [
           {
-            title: "Graduate Software Engineer",
-            company: "Stripe",
-            location: "Dublin, Ireland",
-            url: "https://example.org/software",
+            title: "Graduate Credit Analyst",
+            company: "Monzo",
+            location: "London, UK",
+            url: "https://example.org/credit",
             linkedinUrl: "https://www.linkedin.com/jobs/view/123",
             why: [],
             flags: [],
@@ -144,32 +172,70 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
     .waitFor({ state: "hidden" });
   await p.locator("select").first().selectOption("Applied");
   await click("Applications");
-  await see("Graduate Software Engineer");
+  await see("Graduate Credit Analyst");
   await click("Recruiter draft…");
   await click("Save draft");
-  await click("Assessments");
+  await click("Applications");
+  await tab("Assessments").click();
   await click("Add assessment…");
   await p.getByLabel("Company", { exact: true }).fill("Test Labs");
-  await p.getByLabel("Test or interview").fill("Coding test");
+  await p.getByLabel("What you have to do").fill("Coding test");
   await click("Save assessment");
   await click("Today");
   await see("Due soon");
   await see("Test Labs");
   await see("Assessment");
+  // A company with no guide says so and offers searches, never a guess.
+  await click("Prepare");
+  await see("No interview guide for Test Labs yet.");
+  await see(
+    "Choose Claude Code or Codex on the AI page and it can look this up.",
+  );
+  await shot("guide-missing");
+  await click("Close");
   assert.ok(
-    (await top("Graduate Software Engineer")) < (await top("Due soon")),
+    (await top("Graduate Credit Analyst")) < (await top("Due soon")),
     "New roles should come before Due soon",
   );
   await shot("due-soon");
-  await click("Assessments");
-  await click("Mark complete");
+  // Dismiss takes it off the list, and Undo brings it back.
+  const row = () => p.locator(".task").filter({ hasText: "Test Labs" });
+  const pick = async (name) => {
+    await row().click({ button: "right" });
+    await shot("right-click");
+    await p.getByRole("menuitem", { name }).click();
+  };
+  await pick("Dismiss");
+  await p.getByText("Test Labs dismissed").waitFor();
+  await row().waitFor({ state: "detached" });
+  await click("Undo");
+  await see("Coding test");
+  // An application you've already sent still opens the company, interview and recruiter info.
+  await click("Applications");
+  await tab("Applications").click();
+  await button("Open posting").waitFor();
+  await p
+    .locator("button.title")
+    .filter({ hasText: "Graduate Credit Analyst" })
+    .click();
+  await p
+    .getByText(/Monzo.*bank/)
+    .first()
+    .waitFor();
+  await click("Close");
+  await shot("applications-tab");
+  await tab("Interviews").click();
+  await see("No interviews yet. Add one or check back after a scan.");
+  await tab("Assessments").click();
+  await shot("assessments-tab");
+  await pick("Mark complete");
   await click("Completed");
   await see("Coding test");
   await click("Application Kit");
   await p
     .getByLabel("CV text")
     .fill(
-      "Example User\nSkills: Java, Python, software\nExperience\n- Built Python tools",
+      "Example User\nSkills: Excel, analysis, finance\nExperience\n- Built Excel models",
     );
   await click("Tailor CV");
   await see("Tailored draft");
@@ -184,12 +250,12 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   );
   assert.match(
     fs.readFileSync(root + "/Scout-CV.tex", "utf8"),
-    /Graduate Software Engineer/,
+    /Graduate Credit Analyst/,
   );
   await click("Clear CV and fields");
   await click("Import CV…");
   await p.waitForFunction(() =>
-    document.querySelector("textarea").value.includes("Python"),
+    document.querySelector("textarea").value.includes("Excel"),
   );
   await click("Report");
   await see("Matches");
@@ -202,7 +268,7 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await click("Close");
   for (const name of [
     "Applications",
-    "Assessments",
+
     "Application Kit",
     "Setup",
     "AI",
@@ -221,7 +287,7 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await click("Today");
   if (await p.getByText("Due soon").count())
     assert.ok(
-      (await top("Graduate Software Engineer")) < (await top("Due soon")),
+      (await top("Graduate Credit Analyst")) < (await top("Due soon")),
       "New roles should come before closing soon",
     );
   await click("Run Scan Again");
@@ -232,7 +298,7 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await launch();
   await see("Run Scan Again");
   await click("Applications");
-  await see("Graduate Software Engineer");
+  await see("Graduate Credit Analyst");
   await click("Application Kit");
   assert.equal(await p.getByLabel("CV text").inputValue(), "");
   assert.deepEqual(errors, []);

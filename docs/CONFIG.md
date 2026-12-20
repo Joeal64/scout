@@ -5,8 +5,8 @@ Settings live in `~/Library/Application Support/Scout/config.json`. The app edit
 ```json
 {
   "version": 1,
-  "profile": { "looking_for": "Graduate software roles", "level": "graduate", "graduation": "May 2027", "available_from": "June 2027" },
-  "locations": ["Dublin", "Ireland", "London"],
+  "profile": { "looking_for": "Primary teaching in Leeds", "level": "graduate", "graduation": "July 2028", "available_from": "September 2028" },
+  "locations": ["Leeds", "Manchester"],
   "exclude_locations": [],
   "remote_ok": true,
   "title_include": ["graduate", "junior", "entry", "new grad", "associate"],

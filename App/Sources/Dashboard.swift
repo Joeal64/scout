@@ -127,7 +127,6 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 4) {
                 SidebarButton(id: "today", title: "Today", icon: "sunrise", m: m)
                 SidebarButton(id: "applications", title: "Applications", icon: "briefcase", m: m)
-                SidebarButton(id: "assessments", title: "Assessments", icon: "calendar", m: m)
                 SidebarButton(id: "kit", title: "Application Kit", icon: "person.text.rectangle", m: m)
                 Text("Scans").font(.caption.bold()).foregroundStyle(.secondary).padding(.leading,10).padding(.top,14)
                 SidebarButton(id: "report", title: "Report", icon: "doc.text", m: m)
@@ -160,8 +159,7 @@ struct DashboardView: View {
             VStack(spacing:0) {
                 if !tracker.warning.isEmpty { Text(tracker.warning).foregroundStyle(.red).padding(8) }
                 switch m.page {
-                case "applications": ApplicationsPage()
-                case "assessments": AssessmentsPage(config:m.config)
+                case "applications": ApplicationsPage(config:m.config)
                 case "report": ReportPage(m: m)
                 case "history": HistoryPage(m: m)
                 case "kit": ApplicationKit(kit:m.kit,roles:RunStore.summary(for:today(),m.config)?.roles ?? [])
@@ -191,7 +189,7 @@ struct TodayPage: View {
         let matches = s?.roles ?? []
         // A failed AI check isn't a missing job board.
         let onlyReview = !warnings.isEmpty && warnings.allSatisfy { $0.hasPrefix("Codex ") || $0.hasPrefix("Claude Code ") }
-        let closing = tracker.tasks(m.config).filter { !tracker.data.completed.contains($0.id) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
+        let closing = tracker.tasks(m.config).filter { !tracker.isDone($0) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
         VStack(spacing:0) {
             HStack(spacing:14) {
                 VStack(alignment:.leading,spacing:4) {
@@ -235,15 +233,7 @@ struct TodayPage: View {
                         RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
                     }
                     if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
-                    if !closing.isEmpty {
-                        VStack(alignment:.leading,spacing:12) {
-                            Text("Due soon").font(.title3.bold())
-                            ForEach(closing) { task in
-                                Divider()
-                                DeadlineRow(d:task)
-                            }
-                        }
-                    }
+                    if !closing.isEmpty || tracker.lastTask != nil { DueSoon(tasks:closing) { m.page = "applications" } }
                     if matches.isEmpty && s != nil && !m.busy {
                         HStack {
                             Button("Adjust search filters") { m.page = "settings" }
@@ -252,6 +242,37 @@ struct TodayPage: View {
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading).padding(24)
             }.background(Color(nsColor:.textBackgroundColor))
+        }
+    }
+}
+
+/// Today only shows the three things due soonest. Everything else, overdue included, is on the Applications page.
+struct DueSoon: View {
+    let tasks: [Deadline]
+    var day = today()
+    let showAll: () -> Void
+    static func top(_ tasks: [Deadline], from day: String) -> [Deadline] {
+        Array(tasks.filter { (daysUntil($0.due, from: day) ?? -1) >= 0 }.sorted { daysUntil($0.due, from: day)! < daysUntil($1.due, from: day)! }.prefix(3))
+    }
+    var body: some View {
+        let next = Self.top(tasks, from: day), late = tasks.filter { (daysUntil($0.due, from: day) ?? 0) < 0 }
+        VStack(alignment:.leading,spacing:12) {
+            HStack {
+                Text("Due soon").font(.title3.bold())
+                Spacer()
+                if tasks.count > next.count {
+                    Button("See all \(tasks.count)" + (late.isEmpty ? "" : ", \(late.count) overdue")) {
+                        TrackTab.shared.tab = (next.first ?? late.first)?.category ?? .application
+                        showAll()
+                    }.buttonStyle(InkLink())
+                }
+            }
+            TaskUndo()
+            if next.isEmpty && !late.isEmpty { Text("Nothing coming up.").foregroundStyle(.secondary) }
+            ForEach(next) { task in
+                Divider()
+                DeadlineRow(d:task,day:day)
+            }
         }
     }
 }
@@ -309,7 +330,7 @@ struct AboutPage: View {
                 Button("GitHub") { openURL("https://github.com/Joeal64/scout") }
                 Button("Report a problem") { openURL("https://github.com/Joeal64/scout/issues/new/choose") }
             }
-            Text("No account needed.\nMIT licence · © 2026 Joeal Joseph")
+            Text("No account needed.\nFree and open source.")
                 .font(.system(size: 11)).foregroundColor(.secondary).multilineTextAlignment(.center)
             Spacer()
         }.frame(maxWidth: .infinity)

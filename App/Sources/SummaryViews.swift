@@ -1,18 +1,33 @@
 // Roles, deadlines and the summary / error popups.
 import SwiftUI
 
+/// Opens the role window when you click the text, with a pointing hand so it reads as clickable.
+struct OpensRole: ViewModifier {
+    let role: Role; var tab = "company"
+    func body(content: Content) -> some View {
+        content.contentShape(Rectangle())
+            .onTapGesture { RoleDetailWindow.open(role, tab: tab) }
+            .onHover { $0 ? NSCursor.pointingHand.push() : NSCursor.pop() }
+            .accessibilityAddTraits(.isButton).accessibilityAction { RoleDetailWindow.open(role, tab: tab) }
+    }
+}
+
 struct RoleCard: View {
     let r: Role
+    @ObservedObject var tracker = Tracker.shared
+    /// Applied, interviewing, offered or rejected: there's nothing left to apply for.
+    var stage: Stage? { tracker.data.entries[r.key]?.stage }
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(r.title ?? "Untitled role").font(.system(size:15,weight:.semibold))
-                    if let s = r.source, s == "reviewer" { Pill(text: "added by reviewer", color: violet) }
-                    Spacer()
-                }
-                Text(r.company ?? "Unknown company").font(.body)
-                if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack {
+                        Text(r.title ?? "Untitled role").font(.system(size:15,weight:.semibold))
+                        if let s = r.source, s == "reviewer" { Pill(text: "added by reviewer", color: violet) }
+                    }
+                    Text(r.company ?? "Unknown company").font(.body)
+                    if let loc = r.location, !loc.isEmpty { Label(loc, systemImage: "mappin").font(.callout).foregroundColor(.secondary) }
+                }.modifier(OpensRole(role: r))
                 InterestRow(r:r)
                 if r.unchecked == true { Label("Not checked by AI",systemImage:"exclamationmark.circle").font(.caption).foregroundStyle(.orange) }
                 if let n = r.note, !n.isEmpty { Text(n).font(.system(size: 11)).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true) }
@@ -35,10 +50,11 @@ struct RoleCard: View {
         .padding(.vertical, 12).overlay(alignment: .bottom) { Divider() }
     }
     @ViewBuilder var posting: some View {
-        if let link = r.url, !link.isEmpty {
-            HStack {
-                Button("Company & recruiter") { RoleDetailWindow.open(r) }.help("About the company, a recruiter to contact and project ideas")
-                Button("Apply ↗") { openURL(link) }.buttonStyle(InkButton()).help("Open the job posting to apply")
+        HStack {
+            Button(stage == .interview ? "Prepare for interview" : "Company & interview") { RoleDetailWindow.open(r, tab: stage == .interview ? "interview" : "company") }.help("About the company, how it interviews and who to contact")
+            if let link = r.url, !link.isEmpty {
+                if stage == nil || stage == .saved { Button("Apply ↗") { openURL(link) }.buttonStyle(InkButton()).help("Open the job posting to apply") }
+                else { Button("Open posting ↗") { openURL(link) } }
             }
         }
     }
@@ -46,8 +62,15 @@ struct RoleCard: View {
 
 struct DeadlineRow: View {
     let d: Deadline
+    var day = today()   // passed in so the row redraws when the date changes
+    var labelled = true // off where the whole list is one kind
+    /// The application this belongs to, when there's exactly one for that company.
+    var role: Role {
+        let mine = Tracker.shared.data.entries.values.filter { ($0.role.company ?? "").lowercased() == (d.company ?? "").lowercased() }
+        return mine.count == 1 ? mine.first!.role : Role(company: d.company, title: d.what, url: d.url)
+    }
     var body: some View {
-        let n = daysUntil(d.due)
+        let n = daysUntil(d.due, from: day)
         let color: Color = n.map { $0 <= 2 ? .red : ($0 <= 7 ? .orange : .secondary) } ?? .secondary
         HStack(spacing: 10) {
             Text(n.map { $0 < 0 ? "overdue" : $0 == 0 ? "TODAY" : $0 == 1 ? "1 day" : "\($0)d" } ?? "date?").font(.system(size: 12, weight: .heavy)).foregroundColor(color)
@@ -55,17 +78,30 @@ struct DeadlineRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(d.company ?? "").font(.headline)
-                    Text(d.isAssessment ? "Assessment" : "Application").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                        .padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: Capsule())
+                    if labelled {
+                        Text(d.category.rawValue).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                            .padding(.horizontal, 6).padding(.vertical, 1).background(Color.primary.opacity(0.07), in: Capsule())
+                    }
                 }
                 Text(d.what ?? "").font(.callout).foregroundColor(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
+            }.modifier(OpensRole(role: role, tab: d.category == .interview ? "interview" : "company"))
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(d.due ?? "").font(.system(size: 11, weight: .medium))
                 AssessmentActions(task:d)
             }
         }
+        .contentShape(Rectangle())
+        .contextMenu {
+            if Tracker.shared.isDone(d) { Button("Reopen") { Tracker.shared.reopen(d) } }
+            else {
+                Button("Mark complete") { Tracker.shared.finish(d) }
+                Button("Dismiss") { Tracker.shared.dismiss(d) }
+            }
+        }
+        .accessibilityAction(named: "Mark complete") { Tracker.shared.finish(d) }
+        .accessibilityAction(named: "Dismiss") { Tracker.shared.dismiss(d) }
+        .help("Right-click to mark complete or dismiss")
     }
 }
 
@@ -214,4 +250,17 @@ func checkedText(_ iso: String) -> String? {
     guard let d = ISO8601DateFormatter().date(from: iso) else { return nil }
     let f = DateFormatter(); f.dateFormat = Calendar.current.isDateInToday(d) ? "'today at' HH:mm" : "d MMM 'at' HH:mm"
     return "Open when checked " + f.string(from: d)
+}
+
+/// Shown after marking a deadline complete or dismissing it.
+struct TaskUndo: View {
+    @ObservedObject var tracker = Tracker.shared
+    var body: some View {
+        if let last = tracker.lastTask {
+            HStack {
+                Text("\(last.task.company ?? "Deadline") \(last.done ? "marked complete" : "dismissed")").foregroundStyle(.secondary)
+                Button("Undo") { tracker.reopen(last.task) }.buttonStyle(InkLink())
+            }.font(.callout)
+        }
+    }
 }

@@ -1,0 +1,316 @@
+{
+ "about": "Our own one-line descriptions, used where Wikipedia has no page or finds a different company with the same name. Checked against each company's website or job posts. 'skip' has no guide because we couldn't be sure which company it is.",
+ "skip": [
+  "Cleo",
+  "Lindus",
+  "Lighthouse",
+  "Relay",
+  "Wise Worksite Field Sales"
+ ],
+ "companies": {
+  "Toast": [
+   "Makes the tills, ordering and payment system that restaurants run on.",
+   "https://pos.toasttab.com"
+  ],
+  "Solaris": [
+   "German company that provides banking and payments behind other companies' apps.",
+   "https://www.solarisgroup.com"
+  ],
+  "IMC": [
+   "Trading firm that buys and sells on financial markets around the world, using its own technology.",
+   "https://www.imc.com"
+  ],
+  "Mako": [
+   "Options trading firm that keeps markets moving by always offering to buy and sell.",
+   "https://www.mako.com"
+  ],
+  "Continental": [
+   "German manufacturer best known for tyres.",
+   "https://www.continental.com/en"
+  ],
+  "HP": [
+   "Makes laptops, desktop PCs and printers.",
+   "https://www.hp.com"
+  ],
+  "General Assembly": [
+   "Runs courses in coding, data, design and other tech skills.",
+   "https://generalassemb.ly"
+  ],
+  "Lattice": [
+   "HR software for reviews, goals, pay and employee feedback.",
+   "https://lattice.com"
+  ],
+  "Miro": [
+   "Online whiteboard where teams plan and design together.",
+   "https://miro.com"
+  ],
+  "Proton": [
+   "Swiss company behind Proton Mail, Proton VPN and other privacy apps.",
+   "https://proton.me"
+  ],
+  "Resend": [
+   "Email sending service for developers.",
+   "https://resend.com"
+  ],
+  "Snowflake": [
+   "Cloud service where companies store and analyse large amounts of data.",
+   "https://www.snowflake.com"
+  ],
+  "The Fork": [
+   "Restaurant booking app used across Europe.",
+   "https://www.thefork.com"
+  ],
+  "Modal": [
+   "Cloud computing service for running AI and data jobs.",
+   "https://modal.com"
+  ],
+  "Runway": [
+   "Finance software that helps companies plan budgets and forecasts.",
+   "https://runway.com"
+  ],
+  "Figma": [
+   "Design tool that teams use together in the browser.",
+   "https://www.figma.com"
+  ],
+  "Fivetran": [
+   "Moves a company's data from all its apps into one place.",
+   "https://www.fivetran.com"
+  ],
+  "Baseten": [
+   "Runs AI models for other companies in the cloud.",
+   "https://www.baseten.co"
+  ],
+  "N8N": [
+   "German company behind a tool that connects apps and automates tasks.",
+   "https://n8n.io"
+  ],
+  "Pinecone": [
+   "Database that helps AI apps search and remember information.",
+   "https://www.pinecone.io"
+  ],
+  "Poolside": [
+   "Builds AI models, with a focus on writing software.",
+   "https://poolside.ai"
+  ],
+  "Sierra": [
+   "Builds AI agents that handle customer service for other companies.",
+   "https://sierra.ai"
+  ],
+  "Carta": [
+   "Software that tracks who owns shares in private companies.",
+   "https://carta.com"
+  ],
+  "Fireblocks": [
+   "Security and payments technology for businesses that use digital currencies.",
+   "https://www.fireblocks.com"
+  ],
+  "Aquatic Capital Management": [
+   "Investment firm that trades using maths, data and software.",
+   "https://aquatic.com"
+  ],
+  "Jane Street": [
+   "Trading firm known for its technology and collaborative problem solving.",
+   "https://www.janestreet.com"
+  ],
+  "Evervault": [
+   "Irish company that encrypts sensitive payment data for other businesses.",
+   "https://evervault.com"
+  ],
+  "Flipdish": [
+   "Irish company that makes online ordering, tills and kiosks for restaurants.",
+   "https://www.flipdish.com"
+  ],
+  "Nory": [
+   "Software that helps restaurants manage stock, staff and costs.",
+   "https://nory.ai"
+  ],
+  "Solidroad": [
+   "Trains sales and support teams using realistic practice conversations.",
+   "https://www.solidroad.com"
+  ],
+  "Tines": [
+   "Irish company whose software automates routine work for security and IT teams.",
+   "https://www.tines.com"
+  ],
+  "Wayflyer": [
+   "Irish company that lends to online shops and other growing businesses.",
+   "https://wayflyer.com"
+  ],
+  "Alan": [
+   "French health insurer that runs through an app.",
+   "https://alan.com"
+  ],
+  "Flix": [
+   "German company behind FlixBus, FlixTrain and Greyhound.",
+   "https://global.flixbus.com"
+  ],
+  "Typeform": [
+   "Online forms and surveys.",
+   "https://www.typeform.com"
+  ],
+  "Intuitive": [
+   "Makes robots that help surgeons operate, including the da Vinci system.",
+   "https://www.intuitive.com"
+  ],
+  "SIXT": [
+   "German car rental company.",
+   "https://www.sixt.com"
+  ],
+  "Guidewire": [
+   "Software that insurance companies run on.",
+   "https://www.guidewire.com"
+  ],
+  "Stryker": [
+   "American maker of medical equipment, such as implants and hospital beds.",
+   "https://www.stryker.com"
+  ],
+  "3Red Partners": [
+   "Trading firm based in Chicago that uses its own software and money.",
+   "https://3red.com"
+  ],
+  "Agicap": [
+   "French software that helps businesses track and plan their cash.",
+   "https://agicap.com"
+  ],
+  "Ankorstore": [
+   "Wholesale marketplace that connects independent shops with brands.",
+   "https://www.ankorstore.com"
+  ],
+  "Back Market": [
+   "Marketplace for refurbished phones, laptops and other tech.",
+   "https://www.backmarket.com"
+  ],
+  "Bird": [
+   "Messaging software that businesses use for email, texts and WhatsApp.",
+   "https://bird.com"
+  ],
+  "Tide": [
+   "Business banking app for small companies.",
+   "https://www.tide.co"
+  ],
+  "Collibra": [
+   "Belgian software that helps companies organise and control their data.",
+   "https://www.collibra.com"
+  ],
+  "Contentsquare": [
+   "Shows companies how people use their websites and apps.",
+   "https://contentsquare.com"
+  ],
+  "Doctolib": [
+   "App for booking doctors and managing health appointments in Europe.",
+   "https://about.doctolib.com"
+  ],
+  "DRW": [
+   "Trading firm based in Chicago that works across many markets.",
+   "https://www.drw.com"
+  ],
+  "Finn": [
+   "German car subscription service.",
+   "https://www.finn.com"
+  ],
+  "Five Rings": [
+   "Trading firm based in New York that uses its own money and technology.",
+   "https://fiverings.com"
+  ],
+  "Form3": [
+   "Payments technology used by banks and fintechs.",
+   "https://www.form3.tech"
+  ],
+  "Forto": [
+   "German freight company that moves goods around the world using its own software.",
+   "https://forto.com"
+  ],
+  "Frontify": [
+   "Swiss software where companies keep their brand guidelines and files.",
+   "https://www.frontify.com"
+  ],
+  "Jobandtalent": [
+   "Spanish company that matches people with temporary work.",
+   "https://www.jobandtalent.com"
+  ],
+  "Ledger": [
+   "French maker of devices that keep cryptocurrency safe.",
+   "https://www.ledger.com"
+  ],
+  "Malt": [
+   "French marketplace for hiring freelancers.",
+   "https://www.malt.com"
+  ],
+  "Matillion": [
+   "Software that gets company data ready for analysis.",
+   "https://www.matillion.com"
+  ],
+  "Mollie": [
+   "Dutch payments company for online and physical shops.",
+   "https://www.mollie.com"
+  ],
+  "Motorway": [
+   "UK site where people sell their car to dealers.",
+   "https://motorway.co.uk"
+  ],
+  "Notion": [
+   "App for notes, documents and projects.",
+   "https://www.notion.com"
+  ],
+  "Paddle": [
+   "Handles payments, tax and billing for software companies.",
+   "https://www.paddle.com"
+  ],
+  "Parloa": [
+   "German company that builds AI agents for customer service calls and chats.",
+   "https://www.parloa.com"
+  ],
+  "Pennylane": [
+   "French accounting software for small businesses and accountants.",
+   "https://www.pennylane.com"
+  ],
+  "Photoroom": [
+   "App that edits product photos for online sellers.",
+   "https://www.photoroom.com"
+  ],
+  "PolyAI": [
+   "Builds AI voice assistants that answer customer calls.",
+   "https://poly.ai"
+  ],
+  "Raisin": [
+   "German savings and investing platform.",
+   "https://www.raisin.com"
+  ],
+  "Satispay": [
+   "Italian app for paying in shops and sending money.",
+   "https://www.satispay.com"
+  ],
+  "Schonfeld": [
+   "Hedge fund based in New York.",
+   "https://www.schonfeld.com"
+  ],
+  "Shift Technology": [
+   "French software that helps insurers spot fraud and handle claims.",
+   "https://www.shift-technology.com"
+  ],
+  "Showpad": [
+   "Software that helps sales teams find and share the right material.",
+   "https://www.showpad.com"
+  ],
+  "Staffbase": [
+   "German company that makes apps for telling staff what's going on at work.",
+   "https://staffbase.com"
+  ],
+  "Supabase": [
+   "Database and other building blocks for people making apps.",
+   "https://supabase.com"
+  ],
+  "Swile": [
+   "French card and app for staff benefits, such as meal vouchers.",
+   "https://www.swile.co"
+  ],
+  "Lightspeed Commerce": [
+   "Canadian company that makes tills and payment systems for shops and restaurants.",
+   "https://www.lightspeedhq.com"
+  ],
+  "LightSpeed Build Technologies": [
+   "Builds robots and AI tools for the construction industry.",
+   ""
+  ]
+ }
+}

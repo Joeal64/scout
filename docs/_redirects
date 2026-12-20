@@ -1,3 +1,5 @@
 # Cloudflare drops ".html" from addresses, but Google needs this exact one.
 /google3e090596e76dbd3a.html /google-verify.txt 200
 /google7a0859d1dd825308.html /google-verify-scout.txt 200
+# The old Ireland guide
+/graduate-jobs-ireland / 301

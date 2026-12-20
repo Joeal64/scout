@@ -10,13 +10,15 @@ let app = NSApplication.shared
 app.applicationIconImage = NSImage(contentsOfFile:"App/Resources/AppIcon.icns")
 let model = AppModel()
 let store = Tracker.shared
-let demo = [Role(company:"North Quay",title:"Graduate Software Engineer",location:"Dublin, Ireland",url:"https://example.org/1"),Role(company:"Larch Studio",title:"Junior Data Analyst",location:"Cork, Ireland",url:"https://example.org/2"),Role(company:"Fieldwork",title:"Associate Developer",location:"London, UK",url:"https://example.org/3")]
-let task = Deadline(company:"North Quay",what:"Coding assessment",due:today(),url:"https://example.org/test")
-let summary = Summary(date:today(),headline:"Three new roles and one assessment",roles:demo,deadlines:[task,Deadline(company:"Harbour Bank",what:"Graduate programme applications close",due:today(),url:"https://example.org/close")])
+let demo = [Role(company:"Monzo",title:"Graduate Credit Analyst",location:"London, UK",url:"https://example.org/1"),Role(company:"Larch Studio",title:"Junior Data Analyst",location:"Toronto, ON",url:"https://example.org/2"),Role(company:"Fieldwork",title:"Associate Nurse",location:"Leeds, UK",url:"https://example.org/3")]
+func inDays(_ n:Int) -> String { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; return f.string(from:Date().addingTimeInterval(Double(n)*86400)) }
+let task = Deadline(company:"North Quay",what:"Online numeracy test",due:today(),url:"https://example.org/test")
+let extra = [Deadline(company:"Larch Studio",what:"First interview with the hiring manager",due:inDays(1),url:"https://example.org/call"),Deadline(company:"Harbour Health",what:"Assessment centre exercise",due:inDays(9),url:"https://example.org/day"),Deadline(company:"Old Mill",what:"Online test",due:inDays(-6),url:"https://example.org/old")]
+let summary = Summary(date:today(),headline:"Three new roles and one assessment",roles:demo,deadlines:extra + [task,Deadline(company:"Harbour Bank",what:"Graduate programme applications close",due:today(),url:"https://example.org/close")])
 let dir = URL(fileURLWithPath:RunStore.folder(for:today(),model.config))
 try FileManager.default.createDirectory(at:dir,withIntermediateDirectories:true)
 try JSONEncoder().encode(summary).write(to:dir.appendingPathComponent("SUMMARY.json"))
-try "# Today’s matches\n\nThree new roles.\n## Dublin\nGraduate Software Engineer".write(to:dir.appendingPathComponent("REPORT.md"),atomically:true,encoding:.utf8)
+try "# Today’s matches\n\nThree new roles.\n## London\nGraduate Credit Analyst".write(to:dir.appendingPathComponent("REPORT.md"),atomically:true,encoding:.utf8)
 store.mark(demo[0],.interview); store.mark(demo[1],.saved); store.mark(demo[2],.applied)
 model.live.phase = "done"; model.history = RunStore.history(model.config); model.selectedRun = today()
 let out = URL(fileURLWithPath:"build/render")
@@ -39,9 +41,13 @@ for dark in [false,true] {
         model.live.phase = phase
         try render(ScanControl(model:model),"button-" + phase,220,68,dark)
     }
-    for page in ["today","applications","assessments","report","history","kit","settings","feedback","about","setup"] {
+    for page in ["today","applications","report","history","kit","settings","feedback","about","setup"] {
         model.page = page
         try render(DashboardView(m:model),page,860,640,dark)
+        if page == "applications" {
+            for c in [Deadline.Category.assessment,.interview] { TrackTab.shared.tab = c; try render(DashboardView(m:model),"track-" + c.rawValue.lowercased(),860,640,dark) }
+            TrackTab.shared.tab = .application
+        }
         if page == "today" { try render(DashboardView(m:model),"today-tall",860,1100,dark) }
     }
     for i in 0...5 {
@@ -54,6 +60,14 @@ for dark in [false,true] {
 }
 let cards = AgentsModel()
 cards.list = [AgentStatus(key:"claude",name:"Claude Code",path:"/x",version:"2.1.347",signed:false),AgentStatus(key:"codex",name:"Codex",path:"/x",version:"0.177.4",signed:true,limit:"Out of usage until 4:14 PM")]
+Guides.bundled = "Engine/guides.json"
+for dark in [false,true] {
+    for (name,tab,r) in [("company","company",demo[0]),("interview","interview",demo[0]),("recruiter","recruiter",demo[0]),("noguide","interview",demo[1])] {
+        var r = r; if name == "recruiter" { r.contact = "sam.lee@example.org" }
+        let m = RoleDetailModel(role:r); m.tab = tab
+        try render(RoleDetailView(m:m,config:Config()),"role-" + name,560,name == "interview" ? 760 : 560,dark)
+    }
+}
 var codexAI = Config.AI(); codexAI.mode = "codex"
 for dark in [false,true] { try render(AgentSetup(agents:cards,ai:.constant(codexAI),quick:.constant(true)).padding(20),"agent-states",520,270,dark) }
 for dark in [false,true] {
@@ -81,7 +95,7 @@ BSc Computer Science
 """
 let studio = model.kit.studio
 studio.replace(testCV,source:nil)
-let cvRoles = [Role(company:"North Quay",title:"Graduate Software Engineer",url:"https://example.org/1",jobTerms:["python","sql","git","api"]),Role(company:"Example",title:"Junior Analyst",url:"https://example.org/2",jobTerms:["sql","excel"])]
+let cvRoles = [Role(company:"North Quay",title:"Junior Data Analyst",url:"https://example.org/1",jobTerms:["python","sql","git","api"]),Role(company:"Example",title:"Junior Analyst",url:"https://example.org/2",jobTerms:["sql","excel"])]
 studio.shortlist(cvRoles)
 while studio.ranking { RunLoop.current.run(until:Date().addingTimeInterval(0.1)) }
 var chatConfig = Config()

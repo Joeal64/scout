@@ -14,6 +14,7 @@ for (const [a, b] of Object.entries({
   "../LICENSE": "LICENSE",
   "../docs/assets/icon.png": "icon.png",
   "../Engine/packs.json": "packs.json",
+  "../Engine/guides.json": "guides.json",
   "src/index.html": "index.html",
   "src/styles.css": "styles.css",
   "src/preload.cjs": "preload.cjs",

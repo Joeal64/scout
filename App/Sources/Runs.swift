@@ -6,6 +6,7 @@ struct Role: Codable, Identifiable, Hashable {
     var company: String?; var title: String?; var location: String?; var url: String?; var note: String?; var source: String?
     var linkedinUrl: String? = nil; var interest: LinkedInInterest? = nil
     var jobTerms: [String]? = nil
+    var contact: String? = nil      // a person named in the job post
     var unchecked: Bool? = nil
     var why: [String]? = nil        // reasons it matched, grounded in the posting
     var flags: [String]? = nil      // possible dealbreakers to check (graduation window, work authorisation…)
@@ -17,11 +18,18 @@ struct Deadline: Codable, Identifiable, Hashable {
     var company: String?; var what: String?; var due: String?; var url: String?; var gmail: String?
     /// "assessment" or "application". Older reports leave it out, so it's guessed from the wording.
     var kind: String? = nil
-    var isAssessment: Bool {
-        if let kind { return kind == "assessment" }
-        let pattern = #"\b(assessments?|tests?|task|assignment|interviews?|call|hirevue|video|challenge|case study|codility|hackerrank|maptq|aptitude|psychometric|exercise|quiz)\b"#
-        return (what ?? "").range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
+    enum Category: String, CaseIterable { case application = "Application", assessment = "Assessment", interview = "Interview" }
+    /// Applications closing, tests to take, and interviews to attend. The wording decides when the report doesn't say.
+    var category: Category {
+        if kind == "interview" { return .interview }
+        if kind == "application" { return .application }
+        func has(_ p: String) -> Bool { (what ?? "").range(of: #"\b("# + p + #")\b"#, options: [.regularExpression, .caseInsensitive]) != nil }
+        if has("assessments?|tests?|task|assignment|challenge|case study|codility|hackerrank|maptq|aptitude|psychometric|exercise|quiz") { return .assessment }
+        if has("interviews?|call|follow[- ]?(?:on|up)|onsite|on-site|screening|superday|panel|hirevue|video") { return .interview }
+        return kind == "assessment" ? .assessment : .application
     }
+    /// Something you have to turn up for or complete, rather than a closing date.
+    var isAssessment: Bool { category != .application }
 }
 /// A role that was looked at and ruled out, with the reason, so the user can double-check it.
 struct Excluded: Codable, Identifiable, Hashable {

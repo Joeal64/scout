@@ -5,7 +5,7 @@
 <h1 align="center">Scout Jobs</h1>
 
 <p align="center">
-  Fresh job openings every morning, right in your Mac's menu bar.<br>
+  Fresh job openings every morning, on your Mac or PC.<br>
   Free and open source. No account required. Usage sharing is off by default.
 </p>
 
@@ -31,9 +31,9 @@
   <img src="docs/assets/today.png" width="640" alt="Today page after a scan, with new roles">
 </p>
 
-I was opening the same career pages every morning during my graduate job search to see if anything new had come up. Most days nothing had. So I built Scout to check them for me.
+Checking the same career pages every morning takes time, and most days nothing has changed. Scout checks them for you.
 
-It reads the job boards you pick once a day and shows only what's new, with links to apply. I built it for graduate roles, but you can set any level, field and location.
+It reads the job boards you pick once a day and shows only what's new, with links to apply. You set the job titles, level and places, so it works for a nurse in Manchester as well as a designer in Berlin.
 
 ## What it does
 
@@ -43,7 +43,8 @@ It reads the job boards you pick once a day and shows only what's new, with link
 - **Shows what it ruled out,** with the reason, so you can check it didn't get one wrong.
 - **Keeps track of applications.** Mark a role as saved, applied, interview, offer or rejected. Online assessments and closing dates show up before they're due.
 - **Helps you apply.** It can compare your CV with today's roles and make drafts you edit and export. A browser extension copies your contact details into forms.
-- **Helps you find someone to message.** It looks up the company, suggests a recruiter and writes a short draft.
+- **Tells you about the company and its interviews.** Guides for 250 companies open straight away, and 28 of them cover the interview stages and how to prepare. For any other company, your AI can look it up when you ask.
+- **Helps you find someone to message.** It shows a contact if the job post names one, and links to the company's recruiters. Your AI can suggest one and write a short draft.
 
 Scout never applies for a job or sends a message. You always do that part.
 
@@ -51,7 +52,7 @@ Scout never applies for a job or sends a message. You always do that part.
 
 | Source | What it covers | Default |
 |---|---|---|
-| Company job boards | 260 companies in lists you tick, like big tech, AI, fintech, trading, Ireland and large European employers. You can add your own too | on, 3 lists |
+| Company job boards | 260 companies in lists you tick, like big tech, banking, AI, startups and large European employers. You can add your own too | on, 3 lists |
 | [GradIreland](https://gradireland.com) | Graduate jobs in Ireland, with closing dates | on, if you search in Ireland |
 | [Arbeitnow](https://www.arbeitnow.com) | Jobs across Europe | on |
 | [Simplify's new-grad list](https://github.com/SimplifyJobs/New-Grad-Positions) | Graduate tech roles worldwide, updated by hand | off |
@@ -123,4 +124,4 @@ Found a problem or have an idea? [Open an issue](https://github.com/Joeal64/scou
 - `bash Tests/check.sh` runs the offline tests. `Tests/integration.sh` uses real public job boards. `Tests/live_agents.sh` uses your own Claude Code and Codex, so it uses a little of your plan.
 - You can point Scout at your own scanner folder in **Settings → Advanced**, and it shows that scanner's progress and results.
 
-[MIT licence](LICENSE). © 2026 Joeal Joseph.
+[MIT licence](LICENSE).

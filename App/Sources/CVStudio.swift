@@ -6,7 +6,7 @@ final class CVStudioModel:ObservableObject {
     @Published var results = [CVFit]()
     @Published var drafts = [String:String]()
     @Published var selected = ""
-    @Published var school = "TU Dublin"
+    @Published var school = ""
     @Published var message = ""
     @Published var presented = false
     @Published var ranking = false

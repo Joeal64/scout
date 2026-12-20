@@ -1,0 +1,892 @@
+{
+ "ALTEN": {
+  "extract": "ALTEN is a French multinational engineering and technology services consulting company founded in 1988, it has offices in 30 countries. ALTEN's stock is listed in compartment B of the Euronext Paris market (ISIN FR0000071946); it is part of the SBF 120, the IT CAC 50 index and MIDCAP 100, and is eligible for the Deferred Settlement Service (SRD).\nIn 2025, ALTEN had 57,400 employees and reported a revenue of 4.10 Bn euros. The French market accounts for 35% of the group's activity.",
+  "page": "https://en.wikipedia.org/wiki/ALTEN",
+  "site": "http://www.alten.com"
+ },
+ "AbbVie": {
+  "extract": "AbbVie Inc., also known as AbbVie, is an American pharmaceutical company headquartered in North Chicago, Illinois. AbbVie produces drugs to treat a wide range of medical issues.\nThe company is ranked sixth on the list of largest biomedical companies by revenue. It is ranked 77th on the Fortune 500 and 108th on the Forbes Global 2000. The name \"AbbVie\" is derived from a combination of \"Abbott\", the name of its former parent company, with \"vie\", intended as a reference to a Latin root meaning 'life'.",
+  "page": "https://en.wikipedia.org/wiki/AbbVie",
+  "site": "http://www.abbvie.com"
+ },
+ "Accenture": {
+  "extract": "Accenture plc is a technology consulting company headquartered in Dublin, Ireland. Founded in 1989 in the United States, Accenture provides information technology and management consulting services across 120 countries globally.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Accenture",
+  "site": "https://www.accenture.com/"
+ },
+ "Adobe": {
+  "extract": "Adobe Inc. (  ə-DOH-bee), formerly Adobe Systems Incorporated, is an American multinational computer software company based in San Jose, California. It offers a wide range of programs from web design tools, photo manipulation, and vector creation to video and audio editing, mobile app development, print layout and animation software.\nIt has historically specialized in software for the creation and publication of a wide range of content, including graphics, photography, illustration, animation, multimedia/video, motion pictures and print. Its flagship products include Adobe Photoshop image editing software; Adobe Illustrator vector-based illustration software; Adobe Acrobat and the Portable D",
+  "page": "https://en.wikipedia.org/wiki/Adobe_Inc.",
+  "site": "https://www.adobe.com/"
+ },
+ "Adyen": {
+  "extract": "Adyen is a Dutch payment company with the status of an acquiring bank that allows businesses to accept e-commerce, mobile, and point-of-sale payments. It is listed on the stock exchange Euronext Amsterdam.\nAdyen offers merchants online services to accept electronic payments. The technology platform acts as a payment gateway and a payment service provider.",
+  "page": "https://en.wikipedia.org/wiki/Adyen",
+  "site": "https://www.adyen.com/"
+ },
+ "Affirm": {
+  "extract": "Affirm Holdings, Inc. is an American financial technology company and a point-of-sale lender. Founded in 2012 by PayPal co-founder Max Levchin, it is the largest U.S. based buy now, pay later (BNPL) financier. As of 2026, Affirm reports nearly 28 million users and processes $50 billion in annual payments.\nAffirm offers unsecured installment loans at the point-of-sale through various methods. These include payment links at checkout, virtual or physical cards, and integration into third-party digital wallets and banking apps. The company generates revenue by applying a service fee to sellers, charging interest to borrowers, or both, and does not charge a late fee. Affirm also offers a savings ",
+  "page": "https://en.wikipedia.org/wiki/Affirm_Holdings",
+  "site": "https://www.affirm.com/"
+ },
+ "Airbnb": {
+  "extract": "Airbnb, Inc. ( AIR-bee-en-BEE, an abbreviation of its original name, \"Airbed and Breakfast\") is an American company operating an online marketplace for short-and-long-term homestays, experiences and services in various countries and regions. It acts as a broker and charges a commission from each booking. Airbnb was founded in 2008 by Brian Chesky, Nathan Blecharczyk, and Joe Gebbia.",
+  "page": "https://en.wikipedia.org/wiki/Airbnb",
+  "site": "https://www.airbnb.com/"
+ },
+ "Airtable": {
+  "extract": "Airtable is an American cloud collaboration service company headquartered in San Francisco. It was founded in 2012 by Howie Liu, Andrew Ofstad, and Emmett Nicholas. It provides spreadsheet, database, and AI agent services.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Airtable",
+  "site": "https://airtable.com"
+ },
+ "Akuna Capital": {
+  "extract": "Akuna Capital is an American proprietary trading firm headquartered in Chicago. It has additional offices in London, Shanghai, Sydney and Singapore.",
+  "page": "https://en.wikipedia.org/wiki/Akuna_Capital",
+  "site": ""
+ },
+ "Algolia": {
+  "extract": "Algolia is a French proprietary search-as-a-service platform, with its headquarters in San Francisco and offices in Paris and London. Its main product is a web search platform for individual websites.",
+  "page": "https://en.wikipedia.org/wiki/Algolia",
+  "site": "http://www.algolia.com"
+ },
+ "Allica Bank": {
+  "extract": "Allica Bank is a British challenger bank and fintech headquartered in London and Milton Keynes. It offers a range of lending, savings and current account products to established small and medium-sized businesses (SMEs) in the UK.\nAllica Bank acquired its banking licence from the Prudential Regulation Authority in 2019. In June 2024, it was revealed as the UK's fastest-growing private company in The Sunday Times 100, after having also been named as the UK's fastest-growing fintech ever in Deloitte's 2023 UK Tech Fast 50.",
+  "page": "https://en.wikipedia.org/wiki/Allica_Bank",
+  "site": ""
+ },
+ "Allstate": {
+  "extract": "The Allstate Corporation is an American insurance company, headquartered in Glenview, Illinois (with a Northbrook, Illinois address) since 2022. Founded in 1931 as part of Sears, Roebuck and Co., it was spun off in 1993, but was still partially owned by Sears until it became an independent company completely in June 1995. The company also has personal line insurance operations in Canada.\nWith 2018 revenues of $39.8 billion, Allstate ranked 79th in the 2019 Fortune 500 list of the largest United States corporations by total revenue. Its advertising campaign, in use since 1950, asks, \"Are you in good hands?\", and the logo portrays a pair of human hands.",
+  "page": "https://en.wikipedia.org/wiki/Allstate",
+  "site": "https://www.allstate.com/"
+ },
+ "Analog Devices": {
+  "extract": "Analog Devices, Inc. (ADI), also known simply as Analog, is an American multinational semiconductor company specializing in data conversion, signal processing, and power management technology, headquartered in Wilmington, Massachusetts.\nThe company manufactures analog, mixed-signal and digital signal processing (DSP) integrated circuits (ICs) used in electronic equipment. These technologies are used to convert, condition and process real-world phenomena, such as light, sound, temperature, motion, and pressure into electrical signals.\nAnalog Devices has approximately 100,000 customers in the following industries: communications, computer, instrumentation, military/aerospace, automotive, and c",
+  "page": "https://en.wikipedia.org/wiki/Analog_Devices",
+  "site": "https://www.analog.com/"
+ },
+ "Anthropic": {
+  "extract": "Anthropic, PBC is an American artificial intelligence (AI) public benefit corporation headquartered in San Francisco, California. Its flagship product is Claude, a series of proprietary large language models (LLMs). In January 2021, Anthropic was founded by former members of OpenAI over disagreements on AI safety, including siblings Daniela Amodei and Dario Amodei, who are president and CEO, respectively. Anthropic's initial public offering in November 2026 was the largest ever by amount raised, valuing it around $1.5 trillion, the world's most valuable AI pure play. \nAnthropic develops the LLM Claude in four tiers: Mythos/Fable, Opus, Sonnet, and Haiku. Claude is accessible via an online ch",
+  "page": "https://en.wikipedia.org/wiki/Anthropic",
+  "site": "https://www.anthropic.com/"
+ },
+ "Asana": {
+  "extract": "Asana, Inc. ( or ) is an American software company based in San Francisco, California whose flagship Asana service is a web and mobile \"work management\" platform designed to help teams organize, track, and manage their work. Asana, Inc. was founded in 2008 by Dustin Moskovitz and Justin Rosenstein. The product launched commercially in April 2012. In September 2020, the company was valued at $5.5 billion following its direct listing.",
+  "page": "https://en.wikipedia.org/wiki/Asana,_Inc.",
+  "site": "http://www.asana.com/"
+ },
+ "Autodesk": {
+  "extract": "Autodesk, Inc. is an American multinational software corporation that provides software products and services for the architecture, engineering, construction, manufacturing, media, education, and entertainment industries. Autodesk is headquartered in San Francisco, California, and has offices worldwide. Its U.S. offices are located in the states of California, Oregon, Colorado, Texas, Michigan,  New Hampshire and Massachusetts. Its Canadian offices are located in the provinces of Ontario, Quebec, Alberta, and British Columbia.\nThe company was founded in 1982 by John Walker, who was a co-author of the first versions of AutoCAD. AutoCAD is the company's flagship computer-aided design (CAD) sof",
+  "page": "https://en.wikipedia.org/wiki/Autodesk",
+  "site": "https://www.autodesk.com/"
+ },
+ "Babbel": {
+  "extract": "Babbel GmbH, operating as Babbel, is a German company operating a subscription-based language learning software and e-learning platform.\nWith 1000 employees, Babbel is headquartered in Berlin (Babbel GmbH) and has an office in New York City, operating as Babbel Inc. Babbel's app is available for web, iOS and Android offering lessons in 14 languages. The company develops its learning content in-house.",
+  "page": "https://en.wikipedia.org/wiki/Babbel",
+  "site": "https://babbel.com"
+ },
+ "Barclays": {
+  "extract": "Barclays PLC (, occasionally ) is a British multinational universal bank, headquartered in London, England. Barclays operates as five divisions: the UK Consumer Bank, UK Corporate Bank, Private Bank and Wealth Management (PBWM), Investment Bank, and the US Consumer Bank.\nBarclays traces its origins to the goldsmith banking business established in the City of London in 1690 by Quakers John Freame and Thomas Gould. James Barclay became a partner in the business in 1736. In 1896, twelve banks in London and the English provinces, including Goslings Bank, Backhouse's Bank and Gurney, Peckover and Company, united as a joint-stock bank under the name Barclays and Co. Over the following decades, Bar",
+  "page": "https://en.wikipedia.org/wiki/Barclays",
+  "site": "https://home.barclays/"
+ },
+ "Bitpanda": {
+  "extract": "Bitpanda GmbH is an Austrian company headquartered in Vienna. Bitpanda provides a cryptocurrency broker, commodities and securities trading, and ETFs via their website and mobile app. In 2021, Bitpanda achieved a valuation of over US$4 billion. The company was the first Austrian start-up to meet the criteria for unicorn status. The revenue was $98.66 million in 2022, and increased to $161.81 million the following year.",
+  "page": "https://en.wikipedia.org/wiki/Bitpanda",
+  "site": "https://www.bitpanda.com/"
+ },
+ "Bitvavo": {
+  "extract": "Bitvavo is a Dutch cryptocurrency exchange founded in 2018 by programmers Tim Baardse, Jelle de Boer and business administrator Mark Nuvelstijn.",
+  "page": "https://en.wikipedia.org/wiki/Bitvavo",
+  "site": "https://bitvavo.com/"
+ },
+ "BlaBlaCar": {
+  "extract": "BlaBlaCar is a French ridesharing company headquartered in Paris. It also operates BlaBlaCar Bus, an intercity bus service. The platform has 26 million active members and is available in Europe and Latin America.\nThe service is named for its rating scale for drivers' preferred level of chattiness in the car: \"Bla\" for not very chatty, \"BlaBla\" for someone who likes to talk, and \"BlaBlaBla\" for those who can't keep quiet.",
+  "page": "https://en.wikipedia.org/wiki/BlaBlaCar",
+  "site": "http://www.blablacar.com"
+ },
+ "Bloomreach": {
+  "extract": "Bloomreach is a cloud-based e-commerce experience platform and B2B service specializing in marketing automation, product discovery, and content management systems. The company, founded in 2009 by Raj De Datta and Ashutosh Garg, is headquartered in Mountain View, California.",
+  "page": "https://en.wikipedia.org/wiki/Bloomreach",
+  "site": "http://www.onehippo.org/"
+ },
+ "Bosch": {
+  "extract": "Robert Bosch GmbH (; German: [bɔʃ] ), commonly known as Bosch (styled BOSCH), is a German multinational engineering and technology company headquartered in Gerlingen, Baden-Württemberg, Germany. It is 94 per cent owned by the Robert Bosch Stiftung, a charitable institution. Although the charity is funded by owning the vast majority of shares, it has no voting rights and is involved in health and social causes unrelated to Bosch's business.\nThe company was founded by Robert Bosch in Stuttgart in 1886. In the late 1890s, Bosch started installing magneto ignition devices into vehicles; the automotive sector would be a key long term market for the firm. In 1901, Bosch opened its first factory in",
+  "page": "https://en.wikipedia.org/wiki/Bosch_(company)",
+  "site": "https://www.bosch.com/"
+ },
+ "Brevo": {
+  "extract": "Brevo is a cloud-based software company that provides tools for marketing and relationship marketing. The company was founded in 2012 by Armand Thiberge and offers a cloud-based marketing communication software suite with email marketing, transactional email, marketing automation, customer-relationship management, landing pages, retargeting ads, SMS marketing, and SMS messaging and customer relationship management (CRM), and Customer Data Platform (CDP).\nThe company has seven offices globally, which are located in Paris, Berlin, Noida, Austin, Sofia, Vienna, and Bengaluru. The headquarters are located in the Paris office, which is also home to the customer service, marketing, product, and te",
+  "page": "https://en.wikipedia.org/wiki/Brevo",
+  "site": "https://www.brevo.com/"
+ },
+ "Brex": {
+  "extract": "Brex, a subsidiary of Capital One, is an American fintech company that offers credit cards and cash management accounts as well as a spend management software platform to startup technology companies.",
+  "page": "https://en.wikipedia.org/wiki/Brex",
+  "site": "http://brex.com/"
+ },
+ "Broadridge": {
+  "extract": "Broadridge Financial Solutions, Inc. is a public corporate services  and financial technology company. Headquartered in Lake Success, New York, the company was founded in 2007 as a spin-off from Automatic Data Processing. Broadridge supplies companies in the financial industry with financial documents such as proxy statements and annual reports, as well as shareholder communications solutions such as virtual annual meetings.\nOther products and services include financial software and infrastructure for corporate governance, proxy and regulatory communications, and investor communications. It also hosts trading platforms and provides software and infrastructure for asset and wealth management.",
+  "page": "https://en.wikipedia.org/wiki/Broadridge_Financial_Solutions",
+  "site": "https://www.broadridge.com/"
+ },
+ "CERN": {
+  "extract": "The European Organization for Nuclear Research, also called European Laboratory for Particle Physics, known as CERN (; French pronunciation: [sɛʁn]; Organisation européenne pour la recherche nucléaire), is an intergovernmental organization that operates the largest particle physics laboratory in the world. Established in 1954, it is based in Meyrin, a western suburb of Geneva, on the France–Switzerland border. It comprises 25 member states. Israel, admitted in 2013, is the only full member geographically out of Europe. CERN is an official United Nations General Assembly observer.\nThe acronym CERN is also used to refer to the laboratory; in 2024, it had 2,704 scientific, technical, and admini",
+  "page": "https://en.wikipedia.org/wiki/CERN",
+  "site": "https://home.cern"
+ },
+ "Cabify": {
+  "extract": "Cabify is a platform to facilitate the transport of people and objects. The company operates in Spain and Latin America (Colombia, Peru, Argentina, Chile and Uruguay). Previously, it also operated in Portugal, Mexico, and Brazil.\nCabify was founded in 2011 by Juan de Antonio and was Spain's first Unicorn company.",
+  "page": "https://en.wikipedia.org/wiki/Cabify",
+  "site": "https://cabify.com/"
+ },
+ "Canva": {
+  "extract": "Canva Pty Ltd is an Australian multinational software company launched in 2013. The platform provides a graphic design platform to create visual content for presentations, websites, and other digital products. Its uses include templates for presentations, posters, and social media content, as well as photo and video editing functionality.\nThe platform uses a drag-and-drop interface designed for its users without professional design training or experience. Canva operates on a freemium model and has added features such as print services and video editing tools over time.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Canva",
+  "site": "https://www.canva.com/"
+ },
+ "Catawiki": {
+  "extract": "Catawiki is an online auction platform for buying and selling special items and collectibles. Catawiki was founded in 2008 as an online community for collectors. Since 2011, the company has been hosting weekly online auctions, in various categories such as vintage comic books, model trains, coins, watches, art, jewellery and classic cars.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Catawiki",
+  "site": "https://www.catawiki.com/"
+ },
+ "Celonis": {
+  "extract": "Celonis SE is a German data processing company that offers software as a service (SaaS) to improve business processes. It is headquartered in Munich, Germany with a secondary headquarters New York, United States.",
+  "page": "https://en.wikipedia.org/wiki/Celonis",
+  "site": "https://www.celonis.com/"
+ },
+ "Chime": {
+  "extract": "Chime Financial, Inc. is an American financial technology company based in San Francisco, California. It provides fee-free mobile banking services through partnerships with two national banks, Stride Bank and The Bancorp Bank. The company offers fee-free checking and savings accounts, debit cards, and other financial products through its mobile application.\nChime was founded in 2012 by Chris Britt and Ryan King and began services in 2014. The company has grown through features like early access to direct deposits, earned wage access, fee-free overdraft services, and interest-free secured credit cards. It became publicly traded on the Nasdaq in June 2025.",
+  "page": "https://en.wikipedia.org/wiki/Chime_(company)",
+  "site": "http://chime.com/"
+ },
+ "Cisco": {
+  "extract": "Cisco Systems, Inc., doing business as Cisco (, SISS-koh), is an American multinational technology conglomerate corporation that develops, manufactures, and sells hardware, software, telecommunications equipment, and other high-technology services and products focused on networking, cybersecurity and AI. Cisco specializes in specific tech markets, such as the Internet of things (IoT), domain security, videoconferencing, and energy management, including products such as Webex, OpenDNS, Jabber, and Jasper. The company is headquartered in San Jose, California, and, as of June 29, 2026, has a market capitalization of $461 billion.\nCisco Systems was founded in December 1984 by Leonard Bosack and ",
+  "page": "https://en.wikipedia.org/wiki/Cisco",
+  "site": "https://www.cisco.com/"
+ },
+ "Citi": {
+  "extract": "Citigroup Inc. or Citi (stylized as citi) is an American multinational investment bank and financial services company based in New York City. The company was formed in 1998 by the merger of Citicorp, the bank holding company for Citibank, and Travelers; Travelers was spun off from the company in 2002.\nCitigroup is the third-largest banking institution in the United States by assets; alongside JPMorgan Chase, Bank of America, and Wells Fargo, it is one of the Big Four banking institutions of the United States. It is considered a systemically important bank by the Financial Stability Board and is commonly called \"too big to fail\". It is one of the eight global investment banks in the Bulge Bra",
+  "page": "https://en.wikipedia.org/wiki/Citigroup",
+  "site": "http://www.citigroup.com/"
+ },
+ "Clearwater Analytics": {
+  "extract": "Clearwater Analytics Holdings, Inc. is an American software-as-a-service (SaaS) fintech company that provides automated investment accounting, performance, compliance, and risk reporting worldwide. Clearwater is headquartered in Boise, Idaho, with additional offices in London, Edinburgh, New York City and Noida.",
+  "page": "https://en.wikipedia.org/wiki/Clearwater_Analytics",
+  "site": "http://clearwater-analytics.com"
+ },
+ "Cloudflare": {
+  "extract": "Cloudflare, Inc., is an American technology company headquartered in San Francisco, California, that provides a range of internet services, including content delivery network (CDN) services, cloud cybersecurity, DDoS mitigation, and ICANN-accredited domain registration. The company's services act primarily as a reverse proxy between website visitors and a customer's hosting provider, improving performance and protecting against malicious traffic.\nCloudflare was founded in 2009 by Matthew Prince, Lee Holloway, and Michelle Zatlyn. The company went public on the New York Stock Exchange in 2019 under the ticker symbol NET. Cloudflare has since expanded its offerings to include edge computing th",
+  "page": "https://en.wikipedia.org/wiki/Cloudflare",
+  "site": "https://www.cloudflare.com/"
+ },
+ "Cohere": {
+  "extract": "Cohere Inc. is a Canadian multinational technology company focused on artificial intelligence. It specializes in large language models and AI products for regulated industries, particularly the finance, healthcare, manufacturing, energy fields, and public sector. Cohere was founded in 2019 by Aidan Gomez, Ivan Zhang, and Nick Frosst. It is headquartered in Toronto, with offices in Montreal, New York City, San Francisco, London, Paris, and Seoul. In April 2026, Cohere acquired German AI firm Aleph Alpha.",
+  "page": "https://en.wikipedia.org/wiki/Cohere",
+  "site": "https://cohere.com/"
+ },
+ "Coinbase": {
+  "extract": "Coinbase Global, Inc. is an American cryptocurrency exchange. It was founded in 2012 by Brian Armstrong and Fred Ehrsam. Coinbase has over 100 million users, and is the largest U.S. based cryptocurrency exchange as well as the world's biggest bitcoin custodian, as of 2024. The company operates in more than 100 countries and holds nearly US$516 billion in assets, including nearly 12 percent of all bitcoin in existence and 11 percent of all staked Ether.\nDescribed as a conservative and law-abiding cryptocurrency exchange, Coinbase offers cryptocurrency products and services. As of 2025, the company operates as a remote-first company with no physical headquarters.",
+  "page": "https://en.wikipedia.org/wiki/Coinbase",
+  "site": "https://www.coinbase.com"
+ },
+ "Contentful": {
+  "extract": "Contentful is a German-American headless content management system (CMS), founded in 2013 in Berlin, Germany, by Sascha Konietzke and Paolo Negri. The company and the platform are both called Contentful. \nAs of June 2021, the company is headquartered in San Francisco, California, with offices in Denver (Colorado), New York, Berlin, Sydney, and London.",
+  "page": "https://en.wikipedia.org/wiki/Contentful",
+  "site": "https://www.contentful.com"
+ },
+ "CrowdStrike": {
+  "extract": "CrowdStrike Holdings, Inc. is an American cybersecurity technology company based in Austin, Texas. It provides endpoint security, threat intelligence, and cyberattack response services.\nThe company has been involved in investigations of several high-profile cyberattacks, including the 2014 Sony Pictures hack, the 2015–16 cyberattacks on the Democratic National Committee (DNC), and the 2016 email leak involving the DNC. On July 19, 2024, it issued a faulty update to its security software that caused global computer outages that disrupted air travel, banking, broadcasting, and other services.\n\n",
+  "page": "https://en.wikipedia.org/wiki/CrowdStrike",
+  "site": "https://www.crowdstrike.com/"
+ },
+ "DXC Technology": {
+  "extract": "DXC Technology Company is an American multinational information technology (IT) services and consulting company headquartered in Ashburn, Virginia.",
+  "page": "https://en.wikipedia.org/wiki/DXC_Technology",
+  "site": "https://dxc.com/us/en"
+ },
+ "Databricks": {
+  "extract": "Databricks, Inc. is an American data software and artificial intelligence company headquartered in San Francisco, California. It was founded in 2013 by the original creators of Apache Spark, an open-source framework that was commercialized as Spark through the company. It offers cloud computing-based data analytics services.\nDatabricks developed the \"data lakehouse\"  architecture, which combines elements of data warehouses and data lakes for managing structured and unstructured data. The company develops Delta Lake, an open-source project that adds ACID transaction support to data lakes.",
+  "page": "https://en.wikipedia.org/wiki/Databricks",
+  "site": "http://databricks.com/"
+ },
+ "Datadog": {
+  "extract": "Datadog, Inc. is an American company that provides an observability service for cloud-scale applications, providing monitoring of servers, databases, tools, and services, through a SaaS-based data analytics platform. Founded and headquartered in New York City, the company is a publicly traded entity on the Nasdaq stock exchange.",
+  "page": "https://en.wikipedia.org/wiki/Datadog",
+  "site": "https://www.datadoghq.com/"
+ },
+ "Dataiku": {
+  "extract": "Dataiku is a French-American artificial intelligence (AI) and machine learning company which was founded in 2013 in Paris, France. In December 2019, Dataiku announced that CapitalG—the late-stage growth venture capital fund financed by Alphabet Inc.—joined Dataiku as an investor and that it had achieved unicorn status. As of 2021, Dataiku is valued at $4.6 billion. As of 2022, the company employs more than 1,000 people worldwide between offices in New York, Denver, Washington DC, Los Angeles, Paris, London, Munich, Frankfurt, Sydney, Singapore, Tokyo, and Dubai.",
+  "page": "https://en.wikipedia.org/wiki/Dataiku",
+  "site": "http://www.dataiku.com/"
+ },
+ "Decagon": {
+  "extract": "Decagon AI, Inc. is an American artificial intelligence company that develops conversational AI agents for customer service. The company is headquartered in San Francisco, California with additional offices in New York City and London.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Decagon_(company)",
+  "site": ""
+ },
+ "DeepL": {
+  "extract": "DeepL is a German AI research company known for its language AI platform, which includes DeepL Translator and DeepL Voice, and for DeepL Agent, an AI agent capable of planning workflows and using office systems and tools autonomously, in response to natural language instructions. Its algorithm uses the transformer architecture. It offers a paid subscription for additional features and access to its translation application programming interface. DeepL was founded in 2017 by Jaroslaw Kutylowski and is a unicorn, valued at $2 billion after a Series C funding round raised $300 million in May 2024. Its more than 200,000 business customers include a large proportion of the Fortune 500.",
+  "page": "https://en.wikipedia.org/wiki/DeepL_Translator",
+  "site": "https://www.deepl.com/"
+ },
+ "Deliveroo": {
+  "extract": "Roofoods Ltd, trading as Deliveroo, is a British multinational online food delivery company owned by DoorDash since its takeover in October 2025. Based in London, it worked with around 182,000 restaurants, grocers, and retailers as of August of the previous year.\nThe firm also provides delivery and technology for on-demand grocery to major UK retailers. In addition, Deliveroo Editions is its subsidiary operation that operates dark kitchens for the preparation of delivery-only meals.\nIts initial public offering was widely reported as one of the worst debuts in the history of the London Stock Exchange (LSE), with shares falling sharply on the first day of trading.",
+  "page": "https://en.wikipedia.org/wiki/Deliveroo",
+  "site": "https://deliveroo.co.uk/"
+ },
+ "Delivery Hero": {
+  "extract": "Delivery Hero SE is a German multinational online food ordering and food delivery company headquartered in Berlin, Germany. Founded in 2011, the company operates an international network spanning over 60 countries across Europe, Asia, Africa, Latin America, and the Middle East, partnering with hundreds of thousands of restaurants and local businesses. Delivery Hero has also expanded into quick commerce, a category focused on delivering small-batch orders and groceries in under an hour.\nThe company relies heavily on a gig economy operational model, utilizing a network of independent couriers dispatched via smartphone applications to execute deliveries. This employment classification policy ha",
+  "page": "https://en.wikipedia.org/wiki/Delivery_Hero",
+  "site": "https://www.deliveryhero.com/"
+ },
+ "Deloitte": {
+  "extract": "Deloitte is a multinational professional services network based in London, England. It is the largest professional services network in the world by revenue and number of employees, and is one of the Big Four accounting firms, along with EY, KPMG, and PwC. The Deloitte network is composed of member firms of Deloitte Touche Tohmatsu Limited ( də-LOYT TOOSH TOH-maht-soo), a private company limited by guarantee incorporated in England and Wales.\nThe firm was founded by the accountant William Welch Deloitte in London, England in 1845 and expanded into the United States in 1890. It merged with Haskins & Sells to form Deloitte Haskins & Sells in 1952 and with Touche Ross in the US to form Deloitte ",
+  "page": "https://en.wikipedia.org/wiki/Deloitte",
+  "site": "https://www.deloitte.com"
+ },
+ "Devoteam": {
+  "extract": "Devoteam Group is a French tech consulting company (ESN) founded in 1995. The firm operates platform-agnostic, partnering with Amazon Web Services, Google Cloud, Microsoft, and ServiceNow. The group works with the private (industry and services) and public (public services) sectors of the economy.\nAfter years as a publicly listed company, Devoteam Group returned to private ownership in the fourth quarter of 2021. Founding shareholders Stanislas de Bentzmann and Godefroy de Bentzmann led the transition, supported by US private equity firm KKR, which played a significant role in financing the delisting from the Paris Stock Exchange. Devoteam Group employs more than 11,000 employees in over 25 ",
+  "page": "https://en.wikipedia.org/wiki/Devoteam_Group",
+  "site": "http://www.devoteam.com"
+ },
+ "Discord": {
+  "extract": "Discord is an American instant messaging and VoIP social platform that allows communication through voice calls, video calls, text messaging, and media. Communication can be private or in virtual communities called \"servers\". A server is a collection of persistent chat rooms (called \"channels\") and voice channels, accessed by invitation links. Discord runs on Windows, macOS, Android, iOS, iPadOS, Linux, and in web browsers.\nAs of 2025, Discord has 200 million monthly active users and as of 2024, 19 million weekly active servers. It is primarily used by gamers, but the share of users interested in other topics is growing. As of July 2026, Discord is the 46th most visited website in the world ",
+  "page": "https://en.wikipedia.org/wiki/Discord",
+  "site": "https://discord.com/"
+ },
+ "Docebo": {
+  "extract": "Docebo Inc. is an educational technology company founded in 2005. Its flagship product is Docebo Learn, an AI learning management system. Its shares are traded on both the Toronto Stock Exchange (TSX: DCBO) and the Nasdaq Global Select Market (Nasdaq: DCBO). The company's corporate headquarters are located in Toronto, Ontario.",
+  "page": "https://en.wikipedia.org/wiki/Docebo",
+  "site": "http://www.docebo.com"
+ },
+ "Dropbox": {
+  "extract": "Dropbox is a file hosting service operated by the American company Dropbox, Inc., headquartered in San Francisco, California, that offers cloud storage, file synchronization, personal cloud, and client software. Dropbox was founded in 2007 by MIT students Drew Houston and Arash Ferdowsi as a startup company, with initial funding from seed accelerator Y Combinator.\nDropbox has experienced criticism and generated controversy for issues including security breaches and privacy concerns.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Dropbox",
+  "site": "https://www.dropbox.com"
+ },
+ "Duolingo": {
+  "extract": "Duolingo, Inc. is an American educational technology company that produces learning apps and provides language certification. Duolingo offers courses on 42 languages, ranging from English, French, and Spanish to less commonly studied languages such as Hawaiian, Scottish Gaelic, and Navajo, and even constructed languages such as Esperanto, Klingon and High Valyrian It also offers courses on music, math, and chess. The learning method incorporates gamification to motivate users with points, rewards and interactive lessons featuring spaced repetition. The app promotes short, daily lessons for consistent, phased practice.\nDuolingo also offers the Duolingo English Test, an online language assessm",
+  "page": "https://en.wikipedia.org/wiki/Duolingo",
+  "site": "https://en.duolingo.com"
+ },
+ "Elastic": {
+  "extract": "Elastic is a Dutch-American software company that provides a platform for enterprise search, observability, and cybersecurity. Its product enables users to search and analyze large-scale data, monitor system performance, and detect anomalies. Originally known as Elasticsearch, the company was founded in 2012 in Amsterdam, Netherlands, and has maintained its operational headquarters in both the Netherlands and San Francisco, California, US. Elastic is publicly traded on the New York Stock Exchange under the symbol ESTC.",
+  "page": "https://en.wikipedia.org/wiki/Elastic_(company)",
+  "site": "https://www.elastic.co"
+ },
+ "ElevenLabs": {
+  "extract": "ElevenLabs Inc. is an AI research and product company. It develops voice and audio models, and its flagship product is ElevenLabs Agents, a platform for building conversational agents. The company has said over 55% of its revenue comes from enterprise customers.  It was founded in 2022 by Polish entrepreneurs Piotr Dąbkowski and Mateusz Staniszewski. ElevenLabs is based in London, and has offices in New York City, Warsaw and San Francisco. It is legally incorporated in the US.\n\n",
+  "page": "https://en.wikipedia.org/wiki/ElevenLabs",
+  "site": "https://elevenlabs.io/"
+ },
+ "Endava": {
+  "extract": "Endava plc is a British technology services company headquartered in London, providing outsourced software development and IT consulting services. Its American depositary shares are listed on the New York Stock Exchange under the ticker symbol DAVA.\nEndava operates client-facing offices and delivery centres in Europe and the Americas, including nearshore delivery locations in Eastern Europe and Latin America.",
+  "page": "https://en.wikipedia.org/wiki/Endava",
+  "site": "https://www.endava.com/"
+ },
+ "Enpal": {
+  "extract": "Enpal is a German renewable energy equipment company based in Berlin that primarily sells and installs photovoltaic systems and heat pumps.",
+  "page": "https://en.wikipedia.org/wiki/Enpal",
+  "site": "http://www.enpal.de"
+ },
+ "Entain": {
+  "extract": "Entain plc, formerly GVC Holdings, is an international sports betting and gambling company. It is listed on the London Stock Exchange, trading under the ticker LON:ENT, and is a constituent of the FTSE 250 Index. It owns brands such as bwin, Coral, Ladbrokes, PartyPoker, and Sportingbet.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Entain",
+  "site": "https://entaingroup.com/"
+ },
+ "Euronext": {
+  "extract": "Euronext N.V. (short for European New Exchange Technology) is a European bourse that provides trading and post-trade services for a range of financial instruments. It is registered in Amsterdam but its operational headquarters are located in Paris. It operates major stock exchanges in eight countries: France (Euronext Paris), the Netherlands (Euronext Amsterdam), Belgium (Euronext Brussels), Ireland (Euronext Dublin), Portugal (Euronext Lisbon), Italy (Borsa Italiana), Greece (Euronext Athens) and Norway (Euronext Oslo Børs). The present-day Euronext was spun off from the Intercontinental Exchange (ICE) in 2014, shortly after ICE's acquisition of NYSE Euronext the year before.\nTraded assets ",
+  "page": "https://en.wikipedia.org/wiki/Euronext",
+  "site": "https://www.euronext.com/"
+ },
+ "Experian": {
+  "extract": "Experian plc is a multinational data broker and consumer credit reporting company headquartered in Dublin, Ireland. It is listed on the London Stock Exchange and is a constituent of the FTSE 100 Index. Experian is a partner in USPS address validation. It is one of the \"Big Three\" alongside TransUnion and Equifax.\nIn addition to its credit services, Experian also sells decision analytic and marketing assistance to businesses, including individual fingerprinting and targeting. Like all credit reporting agencies, the company is required by U.S. law to provide consumers with one free credit report every year.",
+  "page": "https://en.wikipedia.org/wiki/Experian",
+  "site": "https://www.experian.com/"
+ },
+ "FIS": {
+  "extract": "Fidelity National Information Services, Inc. (FIS) is an American financial technology company headquartered in Jacksonville, Florida, which focuses on core banking, payments and capital markets. Annually, FIS facilitates the movement of roughly US$9 trillion through the processing of approximately 75 billion transactions in service to more than 20,000 clients around the globe.\nThe company was founded as Systematics in 1968. It is publicly traded as FIS. FIS was ranked second in the FinTech Forward 2016 rankings. After acquiring Worldpay for $35 billion in Q3 of 2019, FIS became the largest processing and payments company in the world.",
+  "page": "https://en.wikipedia.org/wiki/FIS_(company)",
+  "site": "https://www.fisglobal.com/"
+ },
+ "Faculty": {
+  "extract": "Faculty is a British technology company based in London, UK. It provides software, consulting, and services related to artificial intelligence. The company was founded in 2014 as a fellowship programme for PhD graduates. Some of its governmental and political work has attracted conflict of interest concerns. In January 2026, the professional services firm Accenture acquired the company.",
+  "page": "https://en.wikipedia.org/wiki/Faculty_(company)",
+  "site": "http://faculty.ai/"
+ },
+ "Fastly": {
+  "extract": "Fastly, Inc. is an American company based in San Francisco, which describes itself as a cloud computing company. Fastly provides content delivery network services, image optimization, and load balancing services. Fastly's cloud security services include denial-of-service attack protection, bot mitigation, and a web application firewall.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Fastly",
+  "site": "https://www.fastly.com"
+ },
+ "Fidelity Investments": {
+  "extract": "Fidelity Investments, formerly known as Fidelity Management & Research (FMR), is an American financial services company. The company is one of the largest asset managers in the world, with $7.8 trillion in assets under management, and $19.9 trillion in assets under administration, as of June 2026.\nFidelity operates a brokerage firm; manages mutual funds and exchange-traded funds; offers wealth management; and provides fund distribution, retirement services, securities execution and clearance, asset custody, and life insurance. Fidelity also offers cryptocurrency investing and has its own stablecoin, the Fidelity Digital Dollar (FIDD) on the Ethereum network. It also offers a donor-advised fu",
+  "page": "https://en.wikipedia.org/wiki/Fidelity_Investments",
+  "site": "https://www.fidelity.com"
+ },
+ "Fin": {
+  "extract": "Fin, formerly Intercom, Inc., is a software company that provides an AI-driven customer service and messaging platform. It is headquartered in San Francisco with offices in Chicago, Dublin, Sydney and London.",
+  "page": "https://en.wikipedia.org/wiki/Fin_(company)",
+  "site": "http://www.intercom.com/"
+ },
+ "Flow Traders": {
+  "extract": "Flow Traders is a proprietary trading firm. A market maker, it provides liquidity in the securities market by using high frequency and quantitative trading strategies.\nOriginally founded in Amsterdam, Flow Traders also has offices in New York, London, Milan, Paris, Cluj, Shanghai, Singapore, Chicago, and Hong Kong.",
+  "page": "https://en.wikipedia.org/wiki/Flow_Traders",
+  "site": "https://www.flowtraders.com"
+ },
+ "Freetrade": {
+  "extract": "Freetrade is a UK-based fintech company founded in 2016 by Adam Dodds, Davide Fioranelli and André Mohamed. It operates a mobile trading platform for retail investors in the UK, allowing users to trade equities and ETFs through iOS and Android applications.\nThe company initially used crowdfunding and later raised venture capital, including a $69 million Series B round in 2021, following growth during the COVID-19 pandemic. Losses widened in 2022 and its valuation consequently fell. By the end of 2024, Freetrade reported 720,000 customers with assets under administration of £2.5 billion. After its acquisition by IG Group, assets under administration reached more than £3.5 billion by February ",
+  "page": "https://en.wikipedia.org/wiki/Freetrade",
+  "site": "https://freetrade.io/"
+ },
+ "Freshworks": {
+  "extract": "Freshworks Inc. is a cloud-based software-as-a-service company, founded in 2010 in Chennai, India. The company provides cloud-based tools for customer relationship management (CRM), IT service management (ITSM), and e-commerce marketing. \nIn its initial public offering, Freshworks raised $1.03 billion following earlier funding rounds from venture capital firms such as Accel and Google's venture capital fund, CapitalG.",
+  "page": "https://en.wikipedia.org/wiki/Freshworks",
+  "site": "https://www.freshworks.com/"
+ },
+ "GitLab": {
+  "extract": "GitLab is a software forge primarily developed by GitLab Inc. It is available as either a free software \"Community\" edition or a proprietary software \"Enterprise\" edition.\n\n",
+  "page": "https://en.wikipedia.org/wiki/GitLab",
+  "site": "https://about.gitlab.com/"
+ },
+ "GoCardless": {
+  "extract": "GoCardless Ltd is a British fintech company that specialises in bank payments including recurring payments, Direct Debit processing and Open Banking. GoCardless is headquartered in London.\nGoCardless provides a payment gateway that enables businesses to set up and manage payments, subscriptions and invoices with automated payment processing. As of 2025, the company's technology is used by 100,000 businesses and processes $130 billion of transactions every year.",
+  "page": "https://en.wikipedia.org/wiki/GoCardless",
+  "site": "https://gocardless.com/"
+ },
+ "Graphcore": {
+  "extract": "Graphcore Limited is a British semiconductor company that develops accelerators for AI and machine learning. It has introduced a massively parallel Intelligence Processing Unit (IPU) that holds the complete machine learning model inside the processor.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Graphcore",
+  "site": "https://www.graphcore.ai/"
+ },
+ "Harvey": {
+  "extract": "Harvey is a generative artificial intelligence (AI) product developed by the Counsel AI Corporation for the legal industry. The product has been described as a provider of customised large language models (LLMs) for law firms and in-house legal teams. It is named after the lead character of the legal drama Suits, Harvey Specter.",
+  "page": "https://en.wikipedia.org/wiki/Harvey_(software)",
+  "site": "https://www.harvey.ai"
+ },
+ "HelloFresh": {
+  "extract": "HelloFresh SE is a German multinational meal-kit company based in Berlin. Founded in 2011, it is one of the largest meal-kit providers in the world, operating in Australia, Canada, New Zealand, the United States, and Western Europe (Austria, Belgium, Denmark, France, Germany, Ireland, Luxembourg, Netherlands, Norway, Sweden, Switzerland, and the United Kingdom). Aside from its flagship brand, the company also owns and operates subsidiary brands such as Green Chef, EveryPlate and Factor.\nHelloFresh has been listed on the Frankfurt Stock Exchange since its IPO in November 2017. At the end of 2022, the company had approximately 7.1 million active customers worldwide, including 3.4 million in th",
+  "page": "https://en.wikipedia.org/wiki/HelloFresh",
+  "site": "https://www.hellofresh.com"
+ },
+ "Helsing": {
+  "extract": "Helsing SE is a German defence technology company based in Munich. Founded in 2021 by Torsten Reil, Gundbert Scherf, and Niklas Köhler, the company develops military strike drones, underwater surveillance systems, and artificial intelligence software designed to enhance weapons systems and improve battlefield decision-making.",
+  "page": "https://en.wikipedia.org/wiki/Helsing_(company)",
+  "site": "https://helsing.ai/de"
+ },
+ "Hewlett Packard Enterprise": {
+  "extract": "The Hewlett Packard Enterprise Company (HPE) is an American multinational information technology company based in Spring, Texas. It is a business-focused organization which works in servers, storage, networking, AI, containerization software and consulting and support. In 2026, Hewlett Packard Enterprise ranked No. 133 on the Fortune 500 list of the largest United States corporations by total revenue.\nHPE was founded on November 1, 2015, in Palo Alto, California, as part of the splitting of the Hewlett-Packard company. The split was structured so that the former Hewlett-Packard Company would change its name to HP Inc. and spin off Hewlett Packard Enterprise as a newly created company. HP Inc",
+  "page": "https://en.wikipedia.org/wiki/Hewlett_Packard_Enterprise",
+  "site": "https://www.hpe.com/"
+ },
+ "Hudson River Trading": {
+  "extract": "Hudson River Trading LLC is an American electronic market making company headquartered in New York City, United States. It was founded in 2002. As of 2021, it accounted for more than 15% of all daily equities trading in the United States. Hudson River Trading employs over 1,000 people in 14 offices around the world, including New York, Chicago, Austin, Boulder, London, Singapore, Shanghai, Mumbai, and Dublin. The firm focuses on research and development of automated trading algorithms using mathematical techniques, and trades on over 200 markets worldwide.\nThe company is a member of the Principal Traders Group, an advisory group formed by the Futures Industry Association (FIA).\n\n",
+  "page": "https://en.wikipedia.org/wiki/Hudson_River_Trading",
+  "site": "https://www.hudson-trading.com"
+ },
+ "Hugging Face": {
+  "extract": "Hugging Face, Inc., is an American company based in New York City. Its online platform allows users to share datasets and machine learning models. It also develops open-source machine learning libraries, notably the Transformers library. Hugging Face agreed to an acquisition by Nvidia in August 2026.",
+  "page": "https://en.wikipedia.org/wiki/Hugging_Face",
+  "site": "https://huggingface.co/"
+ },
+ "IQVIA": {
+  "extract": "IQVIA Holdings, Inc. is an American health information technology and clinical research company headquartered in Durham, North Carolina. The company provides clinical research services, healthcare analytics, technology solutions, and commercial outsourcing services to pharmaceutical, biotechnology, medical device, and healthcare organizations worldwide.  \nIQVIA operates through three business segments: Technology & Analytics Solutions, Research & Development Solutions, and Contract Sales & Medical Solutions. Through its technology and analytics business, the company maintains access to more than one billion supposedly anonymized patient records globally, and provides healthcare data, analyti",
+  "page": "https://en.wikipedia.org/wiki/IQVIA",
+  "site": "https://www.iqvia.com/"
+ },
+ "Improbable": {
+  "extract": "Improbable Worlds Limited, commonly known as Improbable, is a British technology company headquartered in London, England. It makes metaverse infrastructure and applications, as well as simulation software for video games and corporate use. In fiscal 2022, Improbable reported revenues of £78 million, compared to £22 million in 2021.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Improbable_(company)",
+  "site": "https://www.improbable.io/"
+ },
+ "Instacart": {
+  "extract": "Maplebear Inc., doing business as Instacart, is an American retail media and delivery company based in San Francisco that operates a grocery delivery and pick-up service in the United States and Canada accessible via a website and mobile app. It allows customers to order groceries from participating retailers with the shopping being done by a personal shopper, who picks, packs, and delivers the order, while also providing alcohol delivery in regions where it is permitted.\nThe company offers service from 2,200 retailers covering nearly 100,000 grocery stores, and works with 9,000 consumer packaged goods brands. Alcohol delivery is available from hundreds of retail banners that span 17,000 sto",
+  "page": "https://en.wikipedia.org/wiki/Instacart",
+  "site": "https://instacart.com/"
+ },
+ "Intel": {
+  "extract": "Intel Corporation is an American multinational technology company headquartered in Santa Clara, California. It designs, manufactures, and sells computer components such as central processing units (CPUs) and related products for business and consumer markets. Intel was the world's third-largest semiconductor chip manufacturer by revenue in 2024 and has been included in the Fortune 500 list of the largest United States corporations by revenue since 2007. It was one of the first companies listed on Nasdaq.\nIntel supplies microprocessors for most manufacturers of computer systems, and is one of the two major developers of the x86 series of instruction sets found in most personal computers (PCs)",
+  "page": "https://en.wikipedia.org/wiki/Intel",
+  "site": "https://www.intel.com"
+ },
+ "Isar Aerospace": {
+  "extract": "Isar Aerospace is a German aerospace company based in Ottobrunn near Munich. It was founded in 2018, named after the river that flows through Munich. The company developed Spectrum, a two-stage, liquid-fueled rocket designed to launch up to 1,000 kilograms to low Earth orbit, in 2018–26 and in late 2026 initiated development of Spectrum Super Heavy, a 50,000 kilogram capacity launch vehicle.\nIsar Aerospace intends to manufacture 80% of Spectrum themselves, using primarily technology from the tech firms in the area surrounding Munich.  On 5 September 2026, the company's second launch of Spectrum reached orbit and successfully deployed its payloads, making it the first successful orbital fligh",
+  "page": "https://en.wikipedia.org/wiki/Isar_Aerospace",
+  "site": "https://isaraerospace.com/"
+ },
+ "Isomorphic Labs": {
+  "extract": "Isomorphic Labs Limited is a British multinational artificial intelligence company based in London, England.  Isomorphic Labs was founded by Demis Hassabis, who is the CEO, to improve human health by advancing the drug discovery process. The company was incorporated on February 24, 2021 and announced on November 4, 2021. It was established under Alphabet Inc. as a spin-off from its AI research lab DeepMind, which Hassabis co-founded and chairs.\nIsomorphic Labs was inspired by DeepMind's AlphaFold 2 technology, which predicts a protein's three-dimensional structure from its amino acid sequence with high accuracy. The company has since developed beyond AlphaFold, creating proprietary AI models",
+  "page": "https://en.wikipedia.org/wiki/Isomorphic_Labs",
+  "site": "https://www.isomorphiclabs.com"
+ },
+ "Jump Trading": {
+  "extract": "Jump Trading LLC is a proprietary trading firm with a focus on algorithmic and high-frequency trading strategies. The firm has over 2000 employees in Chicago, New York, Austin, London, Singapore, Shanghai, Bristol, Mumbai, GIFT City, Sydney, Amsterdam, Hong Kong, and Paris. The firm is active in futures, options, cryptocurrency, and equities markets worldwide.\nThe company is a member of the Principal Traders Group, an advisory group formed by the Futures Industry Association (FIA) to represent principal traders (i.e. independent proprietary trading firms that trade only on their own accounts).\nJump has been privately funded throughout its existence.",
+  "page": "https://en.wikipedia.org/wiki/Jump_Trading",
+  "site": "https://www.jumptrading.com"
+ },
+ "Kraken": {
+  "extract": "Kraken (legally named Payward, Inc.) is a US-based cryptocurrency exchange, founded in 2011. It is the first cryptocurrency company to obtain a bank charter. In 2025, Kraken began allowing the trading of tokenized equities by non-US customers.\nBy 2025, it had $207 billion in quarterly trading volume and was ranked the world's fourteenth-largest crypto exchange. Beyond cryptocurrencies, in most US states the exchange also facilitates the trading of stocks, futures, and ETFs.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Kraken_(cryptocurrency_exchange)",
+  "site": "https://kraken.com/"
+ },
+ "Kraken Technologies": {
+  "extract": "Kraken Technologies is a British energy technology company developed and previously owned by Octopus Energy Group.\nThe platform is licensed by 40 utilities in 27 countries, including energy suppliers and non-energy utilities such as water, offshore wind, and telecommunications. Octopus Energy is Britain’s largest domestic energy supplier, and as of 2025 Kraken handles its 12.9 million accounts for supply of gas and electricity to 7.3 million UK households. In 2025, Kraken was contracted to manage over 70 million accounts, in 27 countries worldwide.",
+  "page": "https://en.wikipedia.org/wiki/Kraken_Technologies",
+  "site": "https://kraken.tech/"
+ },
+ "LSEG": {
+  "extract": "London Stock Exchange Group plc (LSEG) is a British global provider of financial markets data and infrastructure headquartered in London, England. It owns the London Stock Exchange (on which it is also listed), Refinitiv, LSEG Technology, FTSE Russell, and majority stakes in LCH and Tradeweb.",
+  "page": "https://en.wikipedia.org/wiki/London_Stock_Exchange_Group",
+  "site": "https://lseg.com/"
+ },
+ "LangChain": {
+  "extract": "LangChain is a software framework that helps facilitate the integration of large language models (LLMs) into applications. As a language model integration framework, LangChain's use-cases largely overlap with those of language models in general, including document analysis and summarization, chatbots, and code analysis.",
+  "page": "https://en.wikipedia.org/wiki/LangChain",
+  "site": "https://langchain.com/"
+ },
+ "Linear": {
+  "extract": "Linear is an American project management software and company. It is based in San Francisco and was founded in 2019 by Jori Lallo, Karri Saarinen, and Tuomas Artman.\nAs of August 2026, it had over $100 million in annual recurring revenue and a valuation of $2.5 billion. Its customers include OpenAI, Salesforce, and Cursor. \n\n",
+  "page": "https://en.wikipedia.org/wiki/Linear_(company)",
+  "site": "https://linear.app"
+ },
+ "Lovable": {
+  "extract": "Lovable is a Stockholm-based vibe coding platform and company. Founded in Sweden in 2023, it provides software that allows users to enter prompts to automate software development.",
+  "page": "https://en.wikipedia.org/wiki/Lovable_(company)",
+  "site": "https://lovable.dev"
+ },
+ "Lyft": {
+  "extract": "Lyft, Inc. is an American company offering ride-hailing services, e-scooters, and bicycle-sharing systems in the United States and Canada, and, via its Freenow mobile app, Europe. Lyft is the second-largest ridesharing company in the United States after Uber. It has 25 million active riders and coordinates 9 million rides per day.",
+  "page": "https://en.wikipedia.org/wiki/Lyft",
+  "site": "https://www.lyft.com/"
+ },
+ "Man Group": {
+  "extract": "Man Group plc is an active investment management business listed on the London Stock Exchange. It provides investment funds in liquid and private markets for institutional and private investors. It is the world's largest publicly traded hedge fund company, reporting $178.2 billion in funds under management as of June 2024. The firm is headquartered at Riverbank House in London and employs over 1,800 people in various locations. The company was a sponsor of the Man Booker Prize from 2002 to 2019.",
+  "page": "https://en.wikipedia.org/wiki/Man_Group",
+  "site": "https://www.man.com/"
+ },
+ "Marshmallow": {
+  "extract": "Marshmallow (officially Marshmallow Technology Ltd.) is a British insurance company founded in 2017 by twins Alexander and Oliver Kent-Braham, and software engineer David Goate.",
+  "page": "https://en.wikipedia.org/wiki/Marshmallow_(company)",
+  "site": ""
+ },
+ "Mastercard": {
+  "extract": "Mastercard Inc. (stylized as MasterCard from 1979 to 2016 and as mastercard since 2016) is an American multinational payment card services corporation headquartered in Purchase, New York. It provides payment transaction processing and other related-payment services, including travel-related payments and bookings. Its principal business globally is to process payments between the banks of merchants and the card-issuing banks or credit unions of purchasers who use its branded debit, credit and prepaid cards to make purchases. Mastercard has been publicly traded since 2006.\nMastercard (originally Interbank, then Master Charge) was created by an alliance of several banks and regional bankcard as",
+  "page": "https://en.wikipedia.org/wiki/Mastercard",
+  "site": "https://www.mastercard.com/"
+ },
+ "Mercury": {
+  "extract": "Mercury Technologies Inc., commonly known as simply Mercury, is an American fintech company that provides banking services to start-up companies and small businesses. The company is not a bank, but works with banking service providers to provide bank accounts and other financial services. The company was founded in 2017 in San Francisco, California. As of May 2026, Mercury has a $5.2 billion valuation.",
+  "page": "https://en.wikipedia.org/wiki/Mercury_Technologies",
+  "site": "https://mercury.com/"
+ },
+ "Mirakl": {
+  "extract": "Mirakl is a French e-commerce software company headquartered in Paris, France and Boston, Massachusetts. It provides online marketplace software to retailers, manufacturers and wholesalers.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Mirakl",
+  "site": "https://www.mirakl.com"
+ },
+ "MongoDB": {
+  "extract": "MongoDB is a source-available, cross-platform, document-oriented database program. Classified as a NoSQL database product, MongoDB uses JSON-like documents (called BSON) with optional schemas. Released in February 2009 by 10gen (now MongoDB Inc.), it supports features like sharding, replication, and ACID transactions (from version 4.0). MongoDB Atlas, its managed cloud service, operates on AWS, Google Cloud Platform, and Microsoft Azure. Current versions are licensed under the Server Side Public License (SSPL). MongoDB is a member of the MACH Alliance.",
+  "page": "https://en.wikipedia.org/wiki/MongoDB",
+  "site": "https://www.mongodb.com/products/platform"
+ },
+ "Monzo": {
+  "extract": "Monzo Bank Limited, trading as Monzo (), is a British online bank based in London, England. Monzo launched as part of a number of app-based challenger banks entering the UK market.\nOriginally operating through a mobile app and a prepaid debit card, in April 2017 its UK banking licence restrictions were lifted, enabling it to offer a full current account. As of May 2026, Monzo reported having more than 15.2 million customers and customer deposits exceeding £25 billion.",
+  "page": "https://en.wikipedia.org/wiki/Monzo",
+  "site": "https://monzo.com"
+ },
+ "Moonfare": {
+  "extract": "Moonfare is a digital investment platform that secures allocations in private equity and venture capital funds that generally have very high minimum investments or are offered only to institutional investors. Moonfare, splits these investments into smaller tranches using feeder fund vehicles, and makes them available to investors at lower minimums. Moonfare has offered funds with minimums of £50,000 in the UK, €50,000 in Europe, and $75,000 in the US\nMoonfare operates in 24 countries from its headquarters in Berlin, Germany and its offices in the UK, USA, Luxembourg, Paris, Zurich, Singapore, and Lisbon. As of 2026, the business has 200 employees and €4 billion in assets under management. [T",
+  "page": "https://en.wikipedia.org/wiki/Moonfare",
+  "site": ""
+ },
+ "Multiverse": {
+  "extract": "Multiverse is a British educational technology company founded in 2016 by Euan Blair and Sophie Adelman. Based in London, United Kingdom, the company provides apprenticeship-based training and upskilling for early-career and experienced employees, primarily in technology and artificial intelligence roles. Multiverse works with employers to assess skills gaps within their workforce and delivers training programmes aligned with organisational needs.",
+  "page": "https://en.wikipedia.org/wiki/Multiverse_(company)",
+  "site": ""
+ },
+ "Musixmatch": {
+  "extract": "Musixmatch is an Italian music data company and platform for users to search and share song lyrics with translations. Musixmatch has 80 million users (50 million active users), 12 million songs with their respective lyrics, and 115+ employees. In 2022, Musixmatch launched Musixmatch Podcasts, a platform for transcription that uses artificial intelligence and community.",
+  "page": "https://en.wikipedia.org/wiki/Musixmatch",
+  "site": "https://www.musixmatch.com/"
+ },
+ "N26": {
+  "extract": "N26 Bank SE, doing business as N26, and formerly named Papayer GmbH, and Number26 GmbH, is a multinational German fintech and neobank company based in Berlin. N26 was founded in 2013 by Rocket Internet and operates in various European Union member states that are members of the Single Euro Payments Area (SEPA).",
+  "page": "https://en.wikipedia.org/wiki/N26",
+  "site": "https://n26.com/fr-fr"
+ },
+ "NVIDIA": {
+  "extract": "Nvidia Corporation (, en-VID-ee-ə) is an American multinational technology company headquartered in Santa Clara, California. The company develops graphics processing units (GPUs), systems on chips (SoCs), and application programming interfaces (APIs) for gaming, data science, high-performance computing, artificial intelligence (AI) hardware, and mobile and automotive applications. Founded in 1993 by Jensen Huang, Chris Malachowsky, and Curtis Priem, Nvidia is among the largest companies by market capitalization.\nOriginally focused on GPUs for gaming, Nvidia broadened their usage into other markets, including AI, professional visualization, and supercomputing. The company's product lines incl",
+  "page": "https://en.wikipedia.org/wiki/Nvidia",
+  "site": "https://www.nvidia.com/"
+ },
+ "Nagarro": {
+  "extract": "Nagarro SE is a German IT service provider based in Munich, Bavaria, Germany. The company's activities include digital products and IT services, particularly for the automotive, energy and telecommunications industries.",
+  "page": "https://en.wikipedia.org/wiki/Nagarro",
+  "site": "https://www.nagarro.com/"
+ },
+ "Nebius": {
+  "extract": "Nebius Group N.V., headquartered in Amsterdam, is a neocloud company that provides artificial intelligence infrastructure. It is headquartered in Amsterdam, Netherlands with offices in Israel and the United States.",
+  "page": "https://en.wikipedia.org/wiki/Nebius_Group",
+  "site": "https://nebius.group/"
+ },
+ "New Relic": {
+  "extract": "New Relic, Inc. is an American web tracking and analytics company based in San Francisco. The company's cloud-based software allows websites and mobile apps to track user interactions and service operators' software and hardware performance.\nIn November 2023, private equity firms Francisco Partners and TPG Inc. acquired New Relic for approximately $6.5 billion.",
+  "page": "https://en.wikipedia.org/wiki/New_Relic",
+  "site": "http://newrelic.com/"
+ },
+ "Nexthink": {
+  "extract": "Nexthink is a Swiss software company specializing in digital employee experience (DEX) management. Founded in 2004, the company provides IT teams with real-time analytics, automation, and employee feedback tools to monitor and enhance the digital workplace experience. As of October 2025, the software was used by about 1,500 enterprise customers with a combined 25 million employees, according to investor Index Ventures.\nNexthink is dual-headquartered in Prilly, Lausanne, Switzerland and Boston, USA. It also operates a further 10 offices worldwide, including London, Paris, Frankfurt, Madrid, Dubai, Riyadh, and Bangalore.",
+  "page": "https://en.wikipedia.org/wiki/Nexthink",
+  "site": ""
+ },
+ "NielsenIQ": {
+  "extract": "NIQ (also known as NielsenIQ, formerly known as ACNielsen or AC Nielsen) is an American marketing research firm, with worldwide headquarters in Chicago, Illinois, United States. The company has approximately 30,000 employees and operates in more than 100 countries. NIQ acquired German market research firm GfK in 2023.\nUntil March 2021, it was a part of Nielsen Holdings. Nielsen Holdings divested its consumer intelligence (by then known as NielsenIQ) business to private equity firm Advent International. The business later rebranded to NIQ.\n\n",
+  "page": "https://en.wikipedia.org/wiki/NielsenIQ",
+  "site": "https://nielseniq.com"
+ },
+ "Northern Trust": {
+  "extract": "Northern Trust Corporation is an American financial services company headquartered in Chicago, Illinois, that caters to corporations, institutional investors, and ultra-high-net-worth individuals. Northern Trust is one of the largest banking institutions in the United States and one of the oldest banks in continuous operation. As of December 31, 2025, it had $1.8 trillion in assets under management and $14.9 trillion in assets under custody. Northern Trust Corporation is incorporated in Delaware.\nThe company has offices in 24 US states and 22 international offices across countries in Canada, Europe, the Middle East, and the Asia-Pacific region. It is ranked 317 on the Fortune 500 as of late ",
+  "page": "https://en.wikipedia.org/wiki/Northern_Trust",
+  "site": "http://www.northerntrust.com/"
+ },
+ "Ocado Group": {
+  "extract": "Ocado Group plc ( ok-AH-doh) is a British business based in Hatfield, England, which licenses grocery technology. It also owns a 50% share in the UK grocery retail business Ocado Retail Ltd (the other 50% is owned by UK retailer Marks & Spencer). The company is listed on the London Stock Exchange and is a constituent of the FTSE 250 Index.",
+  "page": "https://en.wikipedia.org/wiki/Ocado",
+  "site": "https://www.ocado.com/"
+ },
+ "Okta": {
+  "extract": "Okta, Inc. (formerly SaaSure Inc.) is an American identity and access management company based in San Francisco. It provides cloud software that helps companies manage and secure user authentication into applications, and for developers to build identity controls into applications, websites, web services, and devices.  It was founded in 2009 and had its initial public offering in 2017, reaching a valuation of over $6 billion.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Okta,_Inc.",
+  "site": "https://www.okta.com/"
+ },
+ "OpenAI": {
+  "extract": "OpenAI Group PBC is an American artificial intelligence (AI) public benefit corporation (PBC) headquartered in San Francisco, California. It develops generative AI models, particularly its generative pre-trained transformer (GPT) series of large language models.\nIts release of ChatGPT in November 2022 accelerated an AI boom, leading to widespread use of generative AI; as of September 2026, ChatGPT is the fifth-most-visited website globally. OpenAI also releases the GPT Image models and Codex, an AI coding agent. In March 2026, OpenAI closed a funding round with a post-money valuation of US$852 billion, making it one of the most valuable AI pure play companies in the world, rivalled only by A",
+  "page": "https://en.wikipedia.org/wiki/OpenAI",
+  "site": "https://openai.com/"
+ },
+ "Optiver": {
+  "extract": "Optiver Holding B.V. is a proprietary trading firm and market maker for various exchange-listed financial instruments. Its name derives from the Dutch optieverhandelaar, or \"option trader\". The company is privately owned. Optiver trades listed derivatives, cash equities, exchange-traded funds, bonds, and foreign exchange.",
+  "page": "https://en.wikipedia.org/wiki/Optiver",
+  "site": "http://www.optiver.com/"
+ },
+ "Owkin": {
+  "extract": "Owkin is a French-American artificial intelligence and biotech company that builds agentic AI to analyze data, identify new treatments, optimize clinical trials and develop AI diagnostics. The company uses multimodal patient data from academic institutions and hospitals to train its AI models for data analysis, drug discovery, and drug development. Owkin collaborates with pharmaceutical companies around the world to improve their therapeutic programs.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Owkin",
+  "site": "https://owkin.com/"
+ },
+ "PagerDuty": {
+  "extract": "PagerDuty, Inc. is an American cloud computing company specializing in a SaaS incident management platform for IT operations departments.\nPagerDuty is headquartered in San Francisco with offices in Toronto, Atlanta, London, Lisbon, Tokyo, and Sydney. Its platform is designed to alert clients to disruptions and outages. The software operates as a standalone service or can be integrated into existing IT systems.",
+  "page": "https://en.wikipedia.org/wiki/PagerDuty",
+  "site": "http://www.pagerduty.com"
+ },
+ "Palantir": {
+  "extract": "Palantir Technologies Inc. (, PAL-ən-TEER) is an American publicly traded company that develops data integration and analytics software. Palantir is headquartered in Miami, Florida. It was founded in Palo Alto, California in 2003 by Peter Thiel, Alex Karp, Stephen Cohen, Joe Lonsdale, and Nathan Gettings.\nPalantir's customer base includes federal agencies, state and local governments, international organizations, and also private companies. The company has four main operating systems: Gotham, Foundry, Apollo, and AIP. Gotham is an intelligence tool used by militaries and counter-terrorism analysts, including the United States Intelligence Community and United States Department of Defense. Mu",
+  "page": "https://en.wikipedia.org/wiki/Palantir",
+  "site": "https://www.palantir.com/"
+ },
+ "Palo Alto Networks": {
+  "extract": "Palo Alto Networks, Inc. is an American multinational cybersecurity company with headquarters in Santa Clara, California. The core product is a platform that includes advanced firewalls and cloud-based offerings that extend those firewalls to cover other aspects of security. The company serves over 70,000 organizations in over 150 countries, including 85 of the Fortune 100. It is home to the Unit 42 threat research team and hosts the Ignite cybersecurity conference. It is a partner organization of the World Economic Forum.\nIn June 2018, former Google and SoftBank executive Nikesh Arora joined the company as Chairman and CEO.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Palo_Alto_Networks",
+  "site": "https://www.paloaltonetworks.com"
+ },
+ "PayPal": {
+  "extract": "PayPal Holdings, Inc. is an American multinational financial technology company operating an online payments system in the majority of countries that support online money transfers; it serves as an electronic alternative to traditional paper methods such as checks and money orders. The company operates as a payment processor for online vendors, auction sites and many other commercial and company users, which involve a fee.\nEstablished in March 2000 after a merger between Confinity and X.com, PayPal went public through an IPO in 2002. It became a wholly owned subsidiary of eBay later that year, valued at $1.5 billion. In 2015, eBay spun off PayPal to its shareholders, and PayPal became an ind",
+  "page": "https://en.wikipedia.org/wiki/PayPal",
+  "site": "https://www.paypal.com/"
+ },
+ "Payoneer": {
+  "extract": "Payoneer Global Inc. is an American financial services company that provides online money transfer and digital payment services, and offers customers working capital. The company, headquartered in New York City, was acquired by Nuvei Corp. in June 2026 for a reported $2.75 billion.",
+  "page": "https://en.wikipedia.org/wiki/Payoneer",
+  "site": "https://www.payoneer.com/"
+ },
+ "Perplexity": {
+  "extract": "Perplexity AI, Inc., or simply Perplexity, is an American privately held software company offering a web search engine that processes user queries and synthesizes responses. Perplexity products use large language models and include web search capabilities which provide responses based on current Internet content, citing sources used. A free public version is available, while a paid Pro subscription offers access to more advanced language models and additional features.\nPerplexity AI, Inc., was founded on August 22, 2022 by Aravind Srinivas, Denis Yarats, Johnny Ho, and Andy Konwinski. As of September 2025, the company was valued at US$20 billion.\nPerplexity AI has faced legal scrutiny over a",
+  "page": "https://en.wikipedia.org/wiki/Perplexity_AI",
+  "site": "https://www.perplexity.ai/hub/"
+ },
+ "Pfizer": {
+  "extract": "Pfizer Inc. ( FY-zər) is an American multinational pharmaceutical and biotechnology corporation headquartered at The Spiral in Manhattan, New York City. Founded in 1849 in New York by German entrepreneurs Charles Pfizer and Charles F. Erhart, Pfizer is one of the oldest pharmaceutical companies in North America.\nPfizer develops and produces medication and vaccines for immunology, oncology, cardiology, endocrinology, and neurology. The company's largest products by sales are Eliquis (apixaban) ($7.9 billion in 2025 revenues, 13% of total revenues), Prevnar (a pneumococcal conjugate vaccine) ($6.5 billion in 2025 revenues, 10% of total revenues), Paxlovid (nirmatrelvir/ritonavir) ($2.4 billion",
+  "page": "https://en.wikipedia.org/wiki/Pfizer",
+  "site": "https://www.pfizer.com/"
+ },
+ "Pinterest": {
+  "extract": "Pinterest is an American social media service for publishing and discovery of information in the form of digital pinboards. This includes recipes, home, style, motivation, and inspiration on the Internet using image sharing. Pinterest, Inc. was founded by Ben Silbermann, Paul Sciarra, and Evan Sharp, and is headquartered in San Francisco.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Pinterest",
+  "site": "https://www.pinterest.com/"
+ },
+ "Proofpoint": {
+  "extract": "Proofpoint, Inc. is an American enterprise cybersecurity company based in Sunnyvale, California that provides software as a service and products for email security, identity threat defense, data loss prevention, electronic discovery, and email archiving.\nIn 2021, Proofpoint was acquired by private equity firm Thoma Bravo for $12.3 billion.",
+  "page": "https://en.wikipedia.org/wiki/Proofpoint",
+  "site": "https://www.proofpoint.com/us"
+ },
+ "Qonto": {
+  "extract": "Qonto is a French financial technology company that provides financial and accounting services to freelancers and SMEs. It launched its services in 2017 and operates primarily in Europe. \nThe company was previously named Olinda and adopted Qonto as its legal name in January 2026.",
+  "page": "https://en.wikipedia.org/wiki/Qonto",
+  "site": "https://qonto.com/"
+ },
+ "Quantexa": {
+  "extract": "Quantexa is a UK-based software company that develops artificial intelligence-based applications for data analytics and decision-making. The company was founded in 2016 and is headquartered in London, with operations in North America, Europe, and the Asia-Pacific region.\nAs of 2025, Quantexa reported a valuation of $2.6 billion and provides services to organizations in over 70 countries. Investors include Warburg Pincus, HSBC, and the Ontario Teachers’ Pension Plan.",
+  "page": "https://en.wikipedia.org/wiki/Quantexa",
+  "site": ""
+ },
+ "RELX": {
+  "extract": "RELX plc (pronounced \"Rel-ex\") is a British multinational information and publishing company headquartered in London, England. Its businesses include scientific, technical, medical and legal information and event organisation. It operates in 40 countries and serves customers in over 180 nations. Previously known as Reed Elsevier, the company came into being in 1993 through the merger of Reed International, a British trade book and magazine publisher, and Elsevier, a Netherlands-based scientific publisher.\nThe company is publicly listed, with shares traded on the London Stock Exchange, the Amsterdam Stock Exchange and the New York Stock Exchange. The company is a constituent of the FTSE 100 I",
+  "page": "https://en.wikipedia.org/wiki/RELX",
+  "site": "https://www.relx.com/"
+ },
+ "Ramp": {
+  "extract": "Ramp Business Corporation is an American multinational financial technology company that offers corporate charge cards, expense management, and bill-payment software. The company is headquartered in New York City with additional offices in Miami and San Francisco.\nAs of June 2026, Ramp was valued at $44 billion with $1 billion in annualized revenue.",
+  "page": "https://en.wikipedia.org/wiki/Ramp_(company)",
+  "site": "https://ramp.com/"
+ },
+ "Reddit": {
+  "extract": "Reddit (  RED-it, stylized reddit) is an American social news website, news aggregator, forum and social media platform. Registered users (commonly referred to as \"redditors\") submit content to the site such as links, text posts, images, and videos, which are then voted up or down (\"upvoted\" or \"downvoted\") by other members. Posts are organized by subject into user-created boards called Communities, also known as \"subreddits\". Submissions with more upvotes appear towards the top of their subreddit and, if they receive enough upvotes, ultimately on the site's front page. Reddit administrators moderate the communities. Moderation is also conducted by subreddit-specific moderators, who are unpa",
+  "page": "https://en.wikipedia.org/wiki/Reddit",
+  "site": "https://www.reddit.com/"
+ },
+ "Replit": {
+  "extract": "Replit ( ), formerly Repl.it, is an American technology company that operates a cloud-based platform for writing and running software. Founded in 2016, the company first developed a browser-based Online integrated development environment (IDE) that supported multiple programming languages. It later added tools that use artificial intelligence to generate code.",
+  "page": "https://en.wikipedia.org/wiki/Replit",
+  "site": "https://replit.com/"
+ },
+ "Robinhood": {
+  "extract": "Robinhood Markets, Inc., is an American financial services company based in Menlo Park, California. It provides an electronic trading platform that facilitates trades of stocks, exchange-traded funds (ETFs), options, index options, futures contracts, event contracts on prediction markets, and cryptocurrency. It also offers cryptocurrency wallets, wealth management, credit cards and other banking services, some in partnership with banks insured by the FDIC, and operates a venture capital arm as well as an independent media subsidiary, Sherwood.News.\nThe company has more than 27 million funded customers and $307 billion total platform assets. Its platform is available in the U.S., the UK, and,",
+  "page": "https://en.wikipedia.org/wiki/Robinhood_(company)",
+  "site": "https://www.robinhood.com"
+ },
+ "Roblox": {
+  "extract": "Roblox ( , ROH-bloks) is an online game platform and game creation system developed by Roblox Corporation that allows users to program and play games created by themselves or other users. It was developed by David Baszucki and Erik Cassel in 2004, and released to the public in 2006. As of February 2025, the platform has reported an average of 85.3 million daily active users. According to the company, its monthly player base includes half of all American children under the age of 16.\nThe platform hosts millions of user-created games, created using Luau, a modified dialect of the programming language Lua and the platform's game engine, Roblox Studio. While Roblox is free-to-play, it features i",
+  "page": "https://en.wikipedia.org/wiki/Roblox",
+  "site": "https://www.roblox.com/"
+ },
+ "S&P Global": {
+  "extract": "S&P Global Inc. (prior to 2016, McGraw Hill Financial, Inc., and prior to 2013, The McGraw–Hill Companies, Inc.) is an American publicly traded corporation headquartered in Manhattan, New York. Its primary areas of business are financial information, analytics, and energy and commodities intelligence. It is the parent company of S&P Global Ratings, S&P Global Energy, S&P Global Market Intelligence, and the Indian credit rating agency CRISIL. It is also the majority owner of the S&P Dow Jones Indices joint venture. \"S&P\" is a shortening of \"Standard and Poor's.\"",
+  "page": "https://en.wikipedia.org/wiki/S%26P_Global",
+  "site": "https://www.spglobal.com/en"
+ },
+ "Salesforce": {
+  "extract": "Salesforce, Inc. is an American software company headquartered in San Francisco, California; the company develops customer relationship management (CRM) software, which it sells as a subscription business model (software as a service, SaaS). The company is a component of the Dow Jones Industrial Average (since 2020) and the S&P 500.\nSalesforce also develops software for customer service, automation, data analytics, and application development. Since the 2020s, the company has also started developing software for artificial intelligence products.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Salesforce",
+  "site": "https://www.salesforce.com"
+ },
+ "Samsara": {
+  "extract": "Samsara Inc. is an American IoT company headquartered in San Francisco, California, that provides telematics software and insights for physical operations. The company has customers across North America and Europe. Samsara developed a connected operations cloud platform that provides insights to physical operations organizations in the transportation, construction, energy, utilities, public sector and retail industries, and supports the safety and efficiency of those operations.\nSamsara is publicly listed on the New York Stock Exchange under the ticker symbol \"IOT\".",
+  "page": "https://en.wikipedia.org/wiki/Samsara_(company)",
+  "site": "https://www.samsara.com"
+ },
+ "Scale AI": {
+  "extract": "Scale AI, Inc. is an American artificial intelligence infrastructure and software company based in San Francisco, California. Originally focused on data annotation, the company also offers RLHF services, large language model (LLM) evaluation, and enterprise software suites to build and deploy AI applications.\nThe company’s research arm, the Safety, Evaluation and Alignment Lab, focuses on evaluating and aligning LLMs. It also co-created the benchmark Humanity's Last Exam. Scale AI outsources data labeling through its subsidiaries, Remotasks, which focuses on computer vision and autonomous vehicles, and Outlier, which focuses on annotating data for LLMs. \nScale AI operates an LLM Red Team tha",
+  "page": "https://en.wikipedia.org/wiki/Scale_AI",
+  "site": "https://www.scale.com"
+ },
+ "Scandit": {
+  "extract": "Scandit AG, commonly referred to as Scandit, is a Swiss technology company that provides smart data capture software. Their technology allows any smart device equipped with a camera to scan barcodes, IDs and text and to perform additional functions using augmented reality and advanced analytics.\nThe company has more than 550 employees, operating from offices in Zürich, Boston, London, Warsaw, Tampere, and Tokyo. In 2022, the company completed its Series D venture round, reaching a valuation of US$1 billion.\nScandit's core business is to provide computer vision-based smart data capture technology that enables barcode scanning, text and object recognition for enterprise workflows. Their smart ",
+  "page": "https://en.wikipedia.org/wiki/Scandit",
+  "site": ""
+ },
+ "ServiceNow": {
+  "extract": "ServiceNow, Inc. is an American software company that supplies cloud computing platforms for the creation and management of automated business workflows. The company was founded in Santa Clara, California, United States, in 2003 by Fred Luddy. It is listed on the New York Stock Exchange and is a constituent of the S&P 100 and S&P 500 indices.",
+  "page": "https://en.wikipedia.org/wiki/ServiceNow",
+  "site": "https://www.servicenow.com"
+ },
+ "Sopra Steria": {
+  "extract": "Sopra Steria is a European-based consulting, digital services, and software development company with 50,000 consultants. The company is headquartered in Paris and has operations in several countries in Western Europe. \nSopra Steria has a new consulting wing under the \"Next\" brand. It employs 3,400 consultants across Europe, including 1,900 in the group's native France. After adding the shares held directly in registered form by current and former Group employees, these proportions amount to nearly 10% of the share capital and 13% of voting rights, thereby making employees the Group's second-largest shareholder.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Sopra_Steria",
+  "site": "http://www.soprasteria.com/"
+ },
+ "Sorare": {
+  "extract": "Sorare is a controversial fantasy sport  digital trading card game centered around real-world sports data. The game allows players to build virtual teams using digital player cards representing real professional athletes and to compete in tournaments whose outcomes are based on real-world match performances. As of 2026, there are three sports in Sorare : football, basketball, and baseball. It is available for Android, iOS and web browsers.",
+  "page": "https://en.wikipedia.org/wiki/Sorare",
+  "site": "https://www.sorare.com/"
+ },
+ "Squarepoint Capital": {
+  "extract": "Squarepoint Capital (\"Squarepoint\") is a global investment management firm headquartered in New York City & London. The firm is known for its quantitative finance approach to investing. Squarepoint has additional offices in Bangalore, Boston, Dubai, Geneva, Hong Kong, Houston, Jersey, London, Madrid, Montreal, New York, Paris, Singapore, and Zug.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Squarepoint_Capital",
+  "site": ""
+ },
+ "Squarespace": {
+  "extract": "Squarespace, Inc. is an American website building,  hosting, and domain registration company based in New York City. It provides software as a service for website building, e-commerce, domain registration, marketing, and online scheduling. The platform allows users to use pre-built website templates, drag-and-drop editing, and artificial intelligence-powered design tools.\nIn 2003, Anthony Casalena founded Squarespace as a blog hosting service while attending the University of Maryland, College Park. He was its only employee until 2006 when it reached $1 million in revenue. The company grew from 30 employees in 2010 to 550 by 2015. Over the years, the company evolved to become more than a web",
+  "page": "https://en.wikipedia.org/wiki/Squarespace",
+  "site": "https://www.squarespace.com"
+ },
+ "Stability AI": {
+  "extract": "Stability AI Ltd is a UK-based artificial intelligence company, founded in 2019, best known for its text-to-image model Stable Diffusion and headquartered in London, England.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Stability_AI",
+  "site": "https://www.stability.ai"
+ },
+ "Starling Bank": {
+  "extract": "Starling Bank () is a British bank, occasionally referred to as a digital challenger bank or neobank, providing current and business bank accounts in the United Kingdom. Starling Bank is a licensed and regulated bank, founded by former Allied Irish Banks COO, Anne Boden, in January 2014. Since its founding, it has received over £500M of funding.\nThe bank offers a range of limited personal and business banking services through its mobile app including, among other services, personal current accounts, joint accounts, business accounts, and Euro accounts. With a focus on technology and user experience, Starling Bank has become an alternative to traditional high-street banks. The bank’s headquar",
+  "page": "https://en.wikipedia.org/wiki/Starling_Bank",
+  "site": "https://www.starlingbank.com"
+ },
+ "State Street": {
+  "extract": "State Street Corporation is an American multinational financial services and bank holding company headquartered at One Congress Street in Boston. It is the second-oldest continuously operating U.S. bank, tracing its roots to Union Bank, chartered in 1792. As of the third quarter of 2026, State Street is one of the world's largest asset managers and custodians, with approximately US$6.3 trillion in assets under management and US$59.2 trillion under custody and administration.\nState Street is ranked 198th on the Fortune 500, as of 2025. It operates globally through three main divisions: Global Services (custody and fund administration), Global Advisors (asset management), and Global Markets (t",
+  "page": "https://en.wikipedia.org/wiki/State_Street_Corporation",
+  "site": "https://www.statestreet.com/"
+ },
+ "Stripe": {
+  "extract": "Stripe, LLC is an Irish-American multinational financial services and software as a service (SaaS) company dual-headquartered in South San Francisco, California, United States, and Dublin, Ireland. The company primarily offers payment-processing software and application programming interfaces for e-commerce websites and mobile applications.\nStripe is the largest privately owned financial technology company, with a valuation of about $159 billion and over $1.9 trillion in payment volume processed in 2025, processing transactions for 5 million businesses in that year.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Stripe,_LLC",
+  "site": "https://stripe.com/"
+ },
+ "SumUp": {
+  "extract": "SumUp is a British financial technology company headquartered in London. SumUp’s primary product is an EMV card reader and a number of online payment and bank account system for merchants and businesses.\nIt has over 18 offices across Europe and America. As of 2022, SumUp supports more than 3.5 million merchants in over 30 markets worldwide, and operates business tools created specifically for the micro and nano segment.",
+  "page": "https://en.wikipedia.org/wiki/SumUp",
+  "site": "https://www.sumup.com/"
+ },
+ "Synthesia": {
+  "extract": "Synthesia Limited is a British multinational artificial intelligence company based in London, United Kingdom. It is a synthetic media-generation software developer and creator of AI-generated video content, including audio-visual agents and cloned avatars. Britain's largest generative-AI firm, it is used by 70% of FTSE 100 and over 90% of Fortune 100 companies.",
+  "page": "https://en.wikipedia.org/wiki/Synthesia_(company)",
+  "site": "https://www.synthesia.io"
+ },
+ "Thought Machine": {
+  "extract": "Thought Machine is a London-based cloud banking technology company that was founded in 2014 by Paul Taylor. It operates in the United Kingdom, Singapore, the United States, and Australia.",
+  "page": "https://en.wikipedia.org/wiki/Thought_Machine",
+  "site": "https://www.thoughtmachine.net/"
+ },
+ "Tower Research Capital": {
+  "extract": "Tower Research Capital (also known as Tower Research) is an American quantitative trading firm. Tower Research is headquartered in New York, with additional offices in Chicago, South Charleston, Montreal, London, Amsterdam, Gurgaon, GIFT City, Singapore, Hong Kong, and Shanghai.",
+  "page": "https://en.wikipedia.org/wiki/Tower_Research_Capital",
+  "site": "http://www.tower-research.com"
+ },
+ "Tractable": {
+  "extract": "Tractable is a technology company specializing in the development of Artificial Intelligence (AI) to assess damage to property and vehicles. The AI allows users to appraise damage digitally.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Tractable_(company)",
+  "site": ""
+ },
+ "Tripadvisor": {
+  "extract": "Tripadvisor is an American company that operates online travel agencies, comparison shopping websites, and mobile apps with user-generated content.\nIts namesake brand, Tripadvisor.com, operates in 40 countries and 20 languages, and features approximately 1 billion reviews and opinions on roughly 8 million establishments. The company's other brands include Bokun.io, Cruise Critic, FlipKey, TheFork, Holiday Lettings, Housetrip, Jetsetter, Singleplatform, Niumba, SeatGuru, and Viator. The company is headquartered in Needham, Massachusetts.\nIn 2023, Tripadvisor earned 25 percent of its revenues from Expedia Group and Booking Holdings and their subsidiaries, primarily for pay-per-click advertisin",
+  "page": "https://en.wikipedia.org/wiki/Tripadvisor",
+  "site": "https://www.tripadvisor.com/"
+ },
+ "Twilio": {
+  "extract": "Twilio Inc. is an American cloud communications and customer engagement company based in San Francisco, California, which provides programmable communication tools for making and receiving phone calls, sending and receiving text messages, and performing other communication functions using conversational AI and its web service APIs. Founded in 2008, the company went public in 2016. Twilio has acquired a number of companies since 2015, including the two-factor authentication service Authy and email marketing platform SendGrid. Co-founder Jeff Lawson led Twilio until January 2024, when he resigned following a campaign by activist investors and was succeeded as chief executive by Khozema Shipcha",
+  "page": "https://en.wikipedia.org/wiki/Twilio",
+  "site": "http://www.twilio.com/"
+ },
+ "Twitch": {
+  "extract": "Twitch is an American video live-streaming service popular in video games, including broadcasts of esports competitions. It also offers music broadcasts, creative content, and \"in real life\" streams. Twitch is operated by Twitch Interactive, a subsidiary of Amazon Entertainment, a division of Amazon. It was introduced in June 2011 as a spin-off of the general-interest streaming platform Justin.tv.\nContent on the site can be viewed either live or via video on demand. The games shown on Twitch's current homepage are listed according to audience preference and include genres such as real-time strategy games, fighting games, racing games, and first-person shooters.\nThe popularity of Twitch eclip",
+  "page": "https://en.wikipedia.org/wiki/Twitch_(service)",
+  "site": "https://www.twitch.tv/"
+ },
+ "Ubisoft": {
+  "extract": "Ubisoft Entertainment SA (; French: [ybisɔft]; formerly Ubi Soft Entertainment SA) is a French video game publisher headquartered in Saint-Mandé with development studios across the world. Its video game franchises include Anno, Assassin's Creed, Driver, Far Cry, Just Dance, Prince of Persia, Rabbids, Rayman, Tom Clancy's, and Watch Dogs.\nThe company was initially founded in 1984 by Yves Guillemot, who continues to serve as its chairman and CEO, and his four brothers to provide computing software for the French agricultural sector, but moved into the more lucrative sector of video games by 1987. Its first achieved commercial and critical success was the 1995 platform game Rayman, allowing the",
+  "page": "https://en.wikipedia.org/wiki/Ubisoft",
+  "site": "https://www.ubisoft.com/"
+ },
+ "Unum": {
+  "extract": "Unum Group (stylized as uṅu̇ṁ) is an American insurance company headquartered in Chattanooga, Tennessee. Founded as Union Mutual in 1848 and known as UnumProvident from 1999–2007, the company is part of the Fortune 500. Unum Group was created by the 1999 merger of Unum Corporation and The Provident Companies and comprises four distinct businesses –  Unum US, Unum UK, Unum Poland and Colonial Life. Its underwriting insurers include The Paul Revere Life Insurance Company and Provident Life and Accident Insurance Company.\nAs of 2018, Unum was the third-largest disability insurer in the United States. Unum also offers other insurance products including accident, critical illness and life insuran",
+  "page": "https://en.wikipedia.org/wiki/Unum",
+  "site": "http://www.unum.com/"
+ },
+ "Vercel": {
+  "extract": "Vercel Inc. is an American cloud application company. The company created and maintains the Next.js web development framework.\nVercel provides developer tools, frameworks, and cloud infrastructure to build and maintain websites. It is the maker of v0, an AI tool for developing websites, and AI SDK. In September 2025, Vercel raised $300 million in a Series F funding round co-led by Accel and GIC, valuing the company at $9.3 billion.\nThe company maintains a free and open-source library for building AI-generated products. According to W3Techs, Vercel is used as hosting provider by 1.9% of all websites.",
+  "page": "https://en.wikipedia.org/wiki/Vercel",
+  "site": "https://vercel.com/"
+ },
+ "Version 1": {
+  "extract": "Version 1 is an Irish company specializing in international management consulting, software asset management, software development, cloud computing, and outsourcing.\nOn 13 July 2022 Partners Group completed the acquisition of a majority stake in Version 1.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Version_1",
+  "site": "http://www.version1.com"
+ },
+ "Vestiaire Collective": {
+  "extract": "Vestiaire Collective is a global platform for buying and selling pre-owned luxury and designer fashion. The platform connects buyers and sellers of secondhand luxury and designer items, with listings digitally verified and curated by an internal team supported by AI. Buyers can choose physical authentication through international hubs or opt for direct shipping. In 2020, Vestiaire Collective was recognized as the 11th French Unicorn part of the French Tech Next 40/120 list.",
+  "page": "https://en.wikipedia.org/wiki/Vestiaire_Collective",
+  "site": "http://vestiairecollective.com/"
+ },
+ "Virtu Financial": {
+  "extract": "Virtu Financial, Inc. is an American electronic market making company. The company is headquartered in Manhattan, New York City.\nAs of 2026, Virtu is one of the largest market making firms in the United States along with Citadel Securities and Jane Street.",
+  "page": "https://en.wikipedia.org/wiki/Virtu_Financial",
+  "site": "http://www.virtu.com/"
+ },
+ "Visa": {
+  "extract": "Visa Inc. () is an American multinational payment card services corporation headquartered in San Francisco, California, United States. It facilitates electronic funds transfers worldwide, most commonly through Visa-branded credit cards, debit cards and prepaid cards.\nVisa does not issue cards, extend credit, or set rates and fees for consumers; rather, Visa provides financial institutions with Visa-branded payment products that they then use to offer credit, debit, prepaid and cash access programs to their customers. In 2025, Visa's global network (known as VisaNet) processed 257.5 billion transactions worth US$14.2 trillion.\nVisa was founded in 1958 by Bank of America (BofA) as the BankAmer",
+  "page": "https://en.wikipedia.org/wiki/Visa_Inc.",
+  "site": "https://corporate.visa.com/"
+ },
+ "Wallapop": {
+  "extract": "Wallapop is a Spanish company founded in 2014 that is used to exchange used goods, similar to Craigslist as a classified listings website. The marketplace is accessed primarily via mobile app.\nIn 2014, it signed a commercial agreement with Atresmedia. In 2015, it was cited as the startup company with the highest revenues in Spain, with $1 billion of transactions completed using the app.\nIn May 2016, the company merged with Letgo but continued to trade under the Wallapop brand.\nVenture capital investors include Mangrove Capital, Northzone, and Eight Roads Ventures.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Wallapop",
+  "site": "https://wallapop.com"
+ },
+ "Wayve": {
+  "extract": "Wayve Technologies Ltd is a British autonomous driving technology company focused on developing self-driving vehicle systems through end-to-end deep learning. Founded in 2017 by researchers from the University of Cambridge, Wayve’s approach eschews detailed 3D maps and hand-coded rules, in favour of a self-learning \"AI driver\" that learns from camera data and driving experience.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Wayve",
+  "site": ""
+ },
+ "Western Digital": {
+  "extract": "Western Digital Corporation, doing business as WD, is an American data storage company headquartered in San Jose, California. Established in 1970, the company is one of the world's largest manufacturers of hard disk drives (HDDs).",
+  "page": "https://en.wikipedia.org/wiki/Western_Digital",
+  "site": "https://www.westerndigital.com"
+ },
+ "Winton": {
+  "extract": "Winton Group (including Winton Capital Management) is a British investment management firm founded by David Harding. In the United States, Winton Group is registered with the Securities and Exchange Commission as an investment advisor and with the Commodity Futures Trading Commission as a CTA, and is authorised by the Financial Conduct Authority in the UK.\nThe company trades on more than 100 global futures markets in a wide variety of asset classes and on global equity markets. The firm was launched with $1.6 million in 1997, reached a peak of $28.5 billion in assets under advisement, before dropping to $7.3 billion by late 2020.\nWinton Group has six offices around the world: London, New Yor",
+  "page": "https://en.wikipedia.org/wiki/Winton_Group",
+  "site": ""
+ },
+ "Wise": {
+  "extract": "Wise, formerly known as TransferWise, is a British financial technology company focused on global money transfers and business finance. Headquartered in London, it was founded by Kristo Käärmann and Taavet Hinrikus in January 2011. As of 2023, it offers three main products: Wise Account, Wise Business, and Wise Platform.",
+  "page": "https://en.wikipedia.org/wiki/Wise_(company)",
+  "site": "https://wise.com/"
+ },
+ "Wolt": {
+  "extract": "Wolt Enterprises Oy, trading as Wolt, is a Finnish food delivery company known for its delivery platform for food and merchandise. On Wolt's apps (iOS and Android) or website, customers can order food and household goods from the platform's restaurant and merchant partners, and either pick up their order or have it delivered by the platform's courier partners. Wolt also runs its own chain of grocery stores called Wolt Market. Wolt is headquartered in Helsinki.\nIn May 2022, Wolt was acquired by the American food delivery company DoorDash. Wolt continues to operate as a sub-brand of DoorDash in Europe and Asia, while DoorDash uses its own branding in North America and Australasia.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Wolt",
+  "site": "https://wolt.com/"
+ },
+ "Workday": {
+  "extract": "Workday, Inc., is an American cloud-based provider of financial management, human capital management, and student information system software. The company was founded by former PeopleSoft executives David Duffield and Aneel Bhusri following Oracle's acquisition of that company in 2005.\nIn October 2012, Workday completed its initial public offering (IPO), which valued the company at $9.5 billion.",
+  "page": "https://en.wikipedia.org/wiki/Workday,_Inc.",
+  "site": "https://www.workday.com/"
+ },
+ "Workhuman": {
+  "extract": "Workhuman is an American-Irish multinational company co-headquartered in Dublin and Framingham, Massachusetts, providing cloud-based (software as a service), human capital management (HCM) software solutions.  Its social recognition solutions are designed for employees to recognize and reward each other. The company also hosts large annual conferences in the US.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Workhuman",
+  "site": "http://www.globoforce.com//"
+ },
+ "Writer": {
+  "extract": "WRITER is a generative AI company based in San Francisco, California that offers a full-stack generative AI platform for enterprises. In September 2023, WRITER raised $100m in a Series B led by ICONIQ Growth with participation from Insight Partners, WndrCo, Balderton Capital, and Aspect Ventures. The co-founders also worked together on Qordoba, a previous startup.",
+  "page": "https://en.wikipedia.org/wiki/Writer_Inc.",
+  "site": ""
+ },
+ "XTX Markets": {
+  "extract": "XTX Markets Limited is a British algorithmic trading company based in London. It was founded in January 2015 by Alexander Gerko, who is co-CEO alongside Hans Buehler. The company employs around 300 people globally (as of 2026) and uses machine learning technology to produce price forecasts for over 50,000 financial instruments across equities, fixed income, currencies, commodities and crypto. It uses those forecasts to trade on exchanges and alternative trading venues, and to offer differentiated liquidity directly to clients worldwide. The firm trades over $250bn a day across 35 countries.",
+  "page": "https://en.wikipedia.org/wiki/XTX_Markets",
+  "site": "https://www.xtxmarkets.com"
+ },
+ "Yext": {
+  "extract": "Yext is a New York-based enterprise agentic marketing platform. It enables brands to deliver consistent, accurate information to customers anywhere in the digital world from one central platform. Yext's platform is organizer around the Knowledge Graph, a structured, machine-readable repository of brand data.\nThe company was founded in 2006 by Howard Lerman, Brian Distelburger, and Brent Metz. Yext`s market capitalization was approximately $930 million at the end of January 2026.\nYext is headquartered in New York City and maintains worldwide office location: North America, Europe, and Asia, including offices in cities such as London, Berlin, Paris, Tokyo, and Shanghai.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Yext",
+  "site": "http://yext.com"
+ },
+ "Zendesk": {
+  "extract": "Zendesk, Inc. is a software-as-a-service company that provides products related to customer support, sales, and other customer communications. Founded in 2007, it is headquartered in San Francisco, California and has offices in various other countries. The company was publicly traded on the New York Stock Exchange until taken private by Hellman & Friedman and Permira.",
+  "page": "https://en.wikipedia.org/wiki/Zendesk",
+  "site": "https://www.zendesk.com/"
+ },
+ "Zilch": {
+  "extract": "Zilch Technology Limited (known as Zilch) is a British multi-national direct-to-consumer payments network. Since April 2020, Zilch has been regulated by the UK's Financial Conduct Authority (FCA), obtaining a consumer credit license through the Regulatory Sandbox Programme. Zilch has its headquarters in London, UK, an office in Miami, US, and a technology hub in Krakow, Poland.",
+  "page": "https://en.wikipedia.org/wiki/Zilch_(company)",
+  "site": ""
+ },
+ "Zopa": {
+  "extract": "Zopa Bank Ltd. () is a British online bank  which offers deposit accounts, personal loans and credit cards. It began as the world's first peer-to-peer lending company in 2005 and gained a full banking licence in 2020. The peer-to-peer side of its business closed in December 2021.",
+  "page": "https://en.wikipedia.org/wiki/Zopa",
+  "site": "https://www.zopa.com/"
+ },
+ "Zscaler": {
+  "extract": "Zscaler, Inc. () is an American cloud security company based in San Jose, California. The company offers cloud-based services to protect enterprise networks and data. Zscaler was founded in 2007 by Jay Chaudhry and Kailash Kailash, and completed an initial public offering on the Nasdaq in March 2018.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Zscaler",
+  "site": "https://www.zscaler.com/"
+ },
+ "commercetools": {
+  "extract": "commercetools is a Munich-based company that offers a cloud-based headless commerce platform that provides APIs to power e-commerce sales and similar functions for large businesses. Both the company and platform are called commercetools. Through its investor REWE Group it is associated with the omnichannel order fulfillment software solutions provider fulfillmenttools and the payment transactions provider paymenttools. commercetools is a founding member of the MACH Alliance.\n\n",
+  "page": "https://en.wikipedia.org/wiki/Commercetools",
+  "site": ""
+ },
+ "eBay": {
+  "extract": "eBay Inc. (  EE-bay, styled as ebay) is an American multinational e-commerce company based in San Jose, California, that allows users to buy or view items via retail sales through online marketplaces and websites in 190 markets worldwide. Sales occur either via online auctions or \"Buy It Now\" instant sales, and the company charges commissions to sellers upon sale. eBay was founded by Pierre Omidyar in September 1995. In 2021, eBay had approximately 17 million global sellers; in 2023, it reported 132 million annual active buyers worldwide and handled $73 billion in transactions, 48% of which were in the United States. In 2023, the company had a take rate (revenue as a percentage of volume) of",
+  "page": "https://en.wikipedia.org/wiki/EBay",
+  "site": "https://www.ebay.com"
+ }
+}

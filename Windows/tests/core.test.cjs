@@ -23,7 +23,11 @@ const job = {
   url: "https://example.org/a",
   description: "Python and JavaScript",
 };
-const c = defaults();
+const c = {
+  ...defaults(),
+  field_keywords: ["software", "engineer"],
+  locations: ["Ireland", "United Kingdom"],
+};
 test("default packs, manual company deduplication", () => {
   const list = sources(c, packs);
   assert(list.length > 50);
@@ -364,4 +368,145 @@ test("linkedin waits out limits, stops on access denied", async () => {
   assert.equal(denied.ok, false);
   assert.equal(denied.error, "HTTP 403");
   assert.equal(denied.waits.filter((w) => w > 8000).length, 0);
+});
+
+test("made-up job seekers match the same jobs as on Mac", () => {
+  const { config, levelPreset } = require("../src/core.cjs");
+  const file = path.join(__dirname, "../../Tests/people.json");
+  const wrong = [];
+  for (const p of JSON.parse(fs.readFileSync(file)).people) {
+    const c = config({
+      ...levelPreset(p.level),
+      profile: { level: p.level },
+      field_keywords: p.titles,
+      locations: p.locations,
+      remote_ok: p.remote_ok,
+    });
+    const keeps = (j) => {
+      const r = match(
+        {
+          provider: "Example",
+          company: "Example",
+          url: "https://example.org",
+          description: "",
+          ...j,
+        },
+        c,
+      );
+      return !!r && typeof r !== "string";
+    };
+    for (const j of p.show)
+      if (!keeps(j))
+        wrong.push(p.name + ": should show " + j.title + " · " + j.location);
+    for (const j of p.hide)
+      if (keeps(j))
+        wrong.push(p.name + ": should hide " + j.title + " · " + j.location);
+  }
+  assert.deepEqual(wrong, []);
+});
+test("nothing personal ships as a default", () => {
+  const d = defaults();
+  assert.deepEqual(
+    [
+      d.field_keywords,
+      d.locations,
+      d.sources.companies,
+      d.profile.looking_for,
+      d.sources.linkedin_location,
+    ],
+    [[], [], [], "", ""],
+  );
+});
+
+test("guides match the right company and role, like on Mac", () => {
+  const g = require("../src/guides.cjs"),
+    { word } = require("../src/core.cjs"),
+    file = JSON.parse(
+      fs.readFileSync(path.join(__dirname, "../../Engine/guides.json")),
+    );
+  const has = (n, u) => !!g.find(file, n, u);
+  assert(
+    g.valid(file) && has("Monzo") && has("Monzo Ltd") && has("Deliveroo "),
+  );
+  assert(
+    !has("Nobody Example Ltd") &&
+      !has("Runway") &&
+      !has("Solaris", "https://example.org"),
+  );
+  assert(
+    !has("Runway", "https://example.org/runway") &&
+      has("Runway", "https://jobs.ashbyhq.com/runway/123"),
+  );
+  assert(has("Visa", "https://visa.wd5.myworkdayjobs.com/Visa/job/1"));
+  const m = (t) => g.interviews(g.find(file, "Monzo"), t, word);
+  assert.equal(m("Senior Credit Risk Analyst").best.role, "Credit and risk");
+  assert.equal(m("Backend Engineer").best.role, "Engineering");
+  assert.equal(m("Office Manager").best, null);
+  assert.equal(m("Office Manager").others.length, 2);
+  assert.equal(g.newest({ ...file, updated: "2020-01-01" }, file), file);
+  assert.equal(g.newest(file, { version: 1 }), file);
+});
+test("AI research is cleaned before it is saved", () => {
+  const g = require("../src/guides.cjs");
+  assert.equal(g.clean("interview", { stages: [] }), null);
+  assert.equal(g.clean("company", { summary: 5 }), null);
+  const v = g.clean("interview", {
+    stages: [["Call", "Short"], "bad", [3]],
+    by: "someone",
+    year: "2026",
+    extra: 1,
+  });
+  assert.deepEqual(v.stages, [["Call", "Short"]]);
+  assert.equal(v.by, "candidates");
+  assert(!("extra" in v));
+  assert.equal(
+    g.contact("Email anna.smith@example.com today"),
+    "anna.smith@example.com",
+  );
+  for (const t of [
+    "Need an adjustment? Write to jane.doe@example.com",
+    "Send to talent.team@example.com",
+    "careers@example.com",
+  ])
+    assert.equal(g.contact(t), "");
+});
+
+test("finished and dismissed deadlines survive rewording", () => {
+  const { inList, taskKeys } = require("../src/core.cjs");
+  const t = { company: "Example", what: "Online test", due: "2026-12-14" };
+  const list = taskKeys(t);
+  assert(inList(list, { ...t, company: "EXAMPLE", what: "Four online tests" }));
+  assert(!inList(list, { ...t, due: "2026-12-15" }));
+  assert(!inList(undefined, t));
+  const { without } = require("../src/core.cjs");
+  assert.deepEqual(
+    without([...list, "Other|x|2026-12-14|"], { ...t, what: "Reworded" }),
+    ["Other|x|2026-12-14|"],
+  );
+});
+
+test("one page, three lists, and the three soonest on Today", () => {
+  const { category, dueSoon } = require("../src/core.cjs");
+  for (const [what, kind, want] of [
+    ["Online test, 40 minutes", , "Assessment"],
+    ["Take-home task for the interview", , "Assessment"],
+    ["Sam | Lee Follow On, 2:30 pm UK", , "Interview"],
+    ["Recorded video interview", "assessment", "Interview"],
+    ["Welcome day", "interview", "Interview"],
+    ["Welcome day", "assessment", "Assessment"],
+    ["Staff Nurse, Manchester", , "Application"],
+    ["Call Centre Adviser, interviews in May", "application", "Application"],
+  ])
+    assert.equal(category({ what, kind }), want, what);
+  const all = [
+    "2026-12-31",
+    "2026-12-14",
+    "2026-12-21",
+    "2026-12-20",
+    "2026-12-29",
+  ].map((due) => ({ due }));
+  assert.deepEqual(
+    dueSoon(all, "2026-12-20").map((t) => t.due),
+    ["2026-12-20", "2026-12-21", "2026-12-29"],
+  );
 });

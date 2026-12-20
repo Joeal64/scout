@@ -48,7 +48,7 @@ final class KitFeedback: ObservableObject { @Published var message = "" }
 
 enum KitProfile {
     static let fields = [("first","First name"),("last","Last name"),("name","Full name"),("email","Email"),("phone","Phone"),
-                         ("address","Address"),("city","City / town"),("postcode","Postcode / Eircode"),("country","Country"),
+                         ("address","Address"),("city","City / town"),("postcode","Postcode"),("country","Country"),
                          ("linkedin","LinkedIn"),("github","GitHub"),("portfolio","Portfolio"),("website","Website"),
                          ("university","University"),("degree","Degree"),("graduation","Graduation date"),
                          ("right_to_work","Right to work"),("notice","Notice period / start date")]
@@ -68,7 +68,7 @@ enum KitProfile {
                 result[k] = value
             }
         }
-        // Address: the location part of the contact line near the top, e.g. "Dublin, Ireland | +353 …".
+        // Address: the location part of the contact line near the top, e.g. "Leeds, United Kingdom | +44 …".
         let top = text.components(separatedBy: .newlines).prefix(8).map { $0.trimmingCharacters(in: .whitespaces) }
         let countries = ["Ireland","United Kingdom","UK","Northern Ireland","Germany","France","Netherlands","Spain","Italy","Poland","Portugal","Belgium","Sweden","Denmark","Norway","Finland","Switzerland","Austria","United States","USA","Canada","India"]
         if let line = top.first(where: { l in countries.contains { l.contains($0) } }) {
@@ -81,11 +81,14 @@ enum KitProfile {
                 result["city"] = parts[parts.count - 2]
             }
         }
-        if let r = text.range(of: #"\b[A-Z]\d{2}\s?[A-Z0-9]{4}\b"#, options: .regularExpression) { result["postcode"] = String(text[r]) }   // Irish Eircode
+        // Postcodes: UK, Canada, Ireland, then US ("Austin, TX 78701").
+        for (pattern, group) in [(#"\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b"#, 0), (#"\b[A-Z]\d[A-Z] \d[A-Z]\d\b"#, 0), (#"\b[A-Z]\d{2} ?[A-Z0-9]{4}\b"#, 0), (#"\b[A-Z]{2} (\d{5})\b"#, 1)] {
+            if let re = try? NSRegularExpression(pattern: pattern), let m = re.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)), let r = Range(m.range(at: group), in: text) { result["postcode"] = String(text[r]); break }
+        }
         let lines = text.components(separatedBy: .newlines)
-        if let uni = lines.first(where: { $0.range(of: #"(University|College|Institute of Technology|Technological University|TU Dublin|School of)"#, options: .regularExpression) != nil }) {
+        if let uni = lines.first(where: { $0.range(of: #"(University|College|Institute of Technology|Technological University|School of)"#, options: .regularExpression) != nil }) {
             let u = uni.components(separatedBy: CharacterSet(charactersIn: "|–—")).map { $0.trimmingCharacters(in: .whitespaces) }
-                .first { $0.range(of: #"(University|College|Institute|TU Dublin|School of)"#, options: .regularExpression) != nil } ?? uni
+                .first { $0.range(of: #"(University|College|Institute|School of)"#, options: .regularExpression) != nil } ?? uni
             result["university"] = String(u.prefix(80)).trimmingCharacters(in: .whitespaces)
         }
         if let r = text.range(of: #"\b(BSc|BA|BEng|BE|MEng|MSc|MA|BBS|Bachelor|Master)[^\n|,]{0,60}"#, options: .regularExpression) {

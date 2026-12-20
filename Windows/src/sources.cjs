@@ -56,7 +56,6 @@ function sources(c, packs) {
     if (
       s[ats] &&
       (ats !== "gradireland" ||
-        !c.locations.length ||
         word(c.locations.join(" "), [
           "Ireland",
           "Dublin",
@@ -331,14 +330,19 @@ async function collect(
     }
     case "linkedin": {
       let first = true;
-      for (const query of c.field_keywords.slice(0, 3))
+      for (const query of c.field_keywords.length
+        ? c.field_keywords.slice(0, 3)
+        : [""])
         for (const start of [0, 25]) {
           await pause();
           if (!first) await delay(8000);
           first = false;
           const params = new URLSearchParams({
             keywords: [c.title_include[0], query].filter(Boolean).join(" "),
-            location: c.sources.linkedin_location,
+            location:
+              c.sources.linkedin_location ||
+              c.locations.find((x) => x.toLowerCase() !== "remote") ||
+              "Worldwide",
             ...(c.posted_within_days > 0 && {
               f_TPR: "r" + c.posted_within_days * 86400,
             }),
@@ -393,8 +397,7 @@ async function collect(
     default: {
       const urls = {
         arbeitnow: "https://www.arbeitnow.com/api/job-board-api?page=",
-        remotive:
-          "https://remotive.com/api/remote-jobs?category=software-dev&limit=300",
+        remotive: "https://remotive.com/api/remote-jobs?limit=300",
         remoteok: "https://remoteok.com/api",
         himalayas: "https://himalayas.app/jobs/api?limit=20&offset=",
         jobicy: "https://jobicy.com/api/v2/remote-jobs?count=100",

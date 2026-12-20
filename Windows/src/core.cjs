@@ -8,12 +8,12 @@ const day = (d = new Date()) =>
 const defaults = () => ({
   version: 1,
   profile: {
-    looking_for: "Entry-level software, data and AI roles",
+    looking_for: "",
     level: "graduate",
     graduation: "",
     available_from: "",
   },
-  locations: ["Ireland", "United Kingdom", "Remote"],
+  locations: [],
   exclude_locations: [],
   remote_ok: true,
   title_include: [
@@ -25,18 +25,7 @@ const defaults = () => ({
     "trainee",
     "early career",
   ],
-  field_keywords: [
-    "software",
-    "engineer",
-    "developer",
-    "data",
-    "machine learning",
-    "ai",
-    "platform",
-    "devops",
-    "security",
-    "analyst",
-  ],
+  field_keywords: [],
   title_exclude: [
     "senior",
     "staff",
@@ -63,15 +52,11 @@ const defaults = () => ({
     linkedin_sort: false,
     linkedin_alert: false,
     linkedin_days: 2,
-    linkedin_location: "Ireland",
+    linkedin_location: "",
     simplify: false,
     agent_sites: [],
     packs: ["big-tech", "ai-companies", "fintech-banking"],
-    companies: [
-      { name: "Stripe", ats: "greenhouse", id: "stripe" },
-      { name: "Palantir", ats: "lever", id: "palantir" },
-      { name: "Databricks", ats: "greenhouse", id: "databricks" },
-    ],
+    companies: [],
   },
   schedule: { enabled: true, earliest_hour: 7 },
   login: false,
@@ -157,22 +142,51 @@ function spell(s) {
     case "u.s.":
     case "america":
       return ["United States", "USA", "US", "U.S."];
+    case "canada":
+      return split(
+        "Canada,Ontario,Quebec,Québec,British Columbia,Alberta,Manitoba,Nova Scotia",
+      );
     default:
       return [s];
   }
 }
 const abroad =
   /,\s*(AL|AK|AZ|AR|CA|CO|CT|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY|ON|BC|QC|AB)\b|\b(United States|USA|California|Ohio|Ontario|Canada|Texas|Georgia|Kentucky|Indiana)\b/;
+// Cities that share a name with one in North America. "Dublin, CA" isn't Dublin, but "Toronto, ON" is Toronto.
+const twins = split(
+  "Dublin,Belfast,Waterford,Limerick,London,Manchester,Birmingham,Cambridge,Oxford,Bristol,Glasgow,Edinburgh,Aberdeen,Newcastle,Durham,York,Worcester,Plymouth,Portsmouth,Bath,Reading,Lincoln,Richmond,Lancaster,Chester,Cork,Paris,Berlin,Hamburg,Frankfurt,Rome,Milan,Athens,Vienna,Geneva,Madrid,Lisbon,Warsaw,Naples,Florence,Venice,Dresden,Melbourne,Sydney",
+).map((x) => x.toLowerCase());
+const states =
+  /,\s*(AL|AK|AZ|AR|CA|CO|CT|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)\b/;
+function inCountry(part, wanted) {
+  const country = spell(wanted)[0];
+  if (country === "United States")
+    return (
+      states.test(part) &&
+      !word(
+        part,
+        split(
+          "India,Israel,Bangalore,Bengaluru,Hyderabad,Mumbai,Pune,Delhi,New Delhi,Chennai,Gurgaon,Gurugram,Noida,Tel Aviv",
+        ),
+      )
+    );
+  return country === "Canada" && /,\s*(ON|BC|QC|AB|MB|NS|SK|NB)\b/.test(part);
+}
 function place(loc, wanted) {
-  return wanted.find((w) =>
-    loc
+  return wanted.find((w) => {
+    const names = spell(w),
+      low = w.trim().toLowerCase(),
+      european =
+        (names.length > 1 && !["United States", "Canada"].includes(names[0])) ||
+        twins.includes(low) ||
+        terms.westernEurope.some((x) => x.toLowerCase() === low);
+    return loc
       .split(/[;|/]/)
       .some(
         (p) =>
-          word(p, spell(w)) &&
-          (!abroad.test(p) || abroad.test(w) || spell(w).includes("USA")),
-      ),
-  );
+          inCountry(p, w) || (word(p, names) && (!european || !abroad.test(p))),
+      );
+  });
 }
 function years(text) {
   let best = 0;
@@ -188,10 +202,80 @@ function years(text) {
   }
   return best;
 }
+// Same presets as the Mac app (SearchProposal.levels).
+const levelPreset = (level) => {
+  const words = {
+    student:
+      "intern,internship,placement,student,working student,apprentice,apprenticeship",
+    graduate: defaults().title_include.join(","),
+    junior: "junior,associate,entry,entry level,graduate,trainee,assistant",
+    mid: "",
+    senior: "senior,lead,staff,principal",
+    any: "",
+  }[level];
+  if (words === undefined) return {};
+  return {
+    title_include: split(words),
+    title_exclude: ["any", "senior"].includes(level)
+      ? []
+      : defaults().title_exclude,
+    max_years_experience: {
+      student: 1,
+      graduate: 2,
+      junior: 3,
+      mid: 5,
+      senior: 15,
+      any: 15,
+    }[level],
+  };
+};
+// "Staff Engineer" is senior, but "Staff Nurse" and "Bar Staff" aren't.
+function ruledOut(title, words) {
+  return words.some((w) => {
+    if (!word(title, [w])) return false;
+    switch (w.toLowerCase()) {
+      case "staff":
+        return word(
+          title,
+          split(
+            "engineer,developer,scientist,designer,architect,researcher,programmer,product,technical,engineering,software",
+          ),
+        );
+      case "lead":
+        return !/\blead[- ]gen/i.test(title);
+      case "manager":
+        return !/^(graduate|trainee|junior)\b(?!.*(recruit|program|talent|scheme)).*\bmanager\b/i.test(
+          title,
+        );
+      default:
+        return true;
+    }
+  });
+}
+const levelWords = new Set(
+  split(
+    "graduate,junior,senior,trainee,intern,internship,student,entry,level,entry-level,lead,mid,mid-level",
+  ),
+);
+// "Primary Teacher" also finds "Primary School Teacher".
+function titled(title, wanted) {
+  return (
+    word(title, wanted) ||
+    wanted.some((w) => {
+      const parts = w
+        .toLowerCase()
+        .split(/[ /]+/)
+        .filter((x) => x && !levelWords.has(x));
+      return (
+        parts.length && w.includes(" ") && parts.every((x) => word(title, [x]))
+      );
+    })
+  );
+}
 function match(p, c, today = day()) {
   const { title: t, location: l = "", description: d = "" } = p,
     fields = c.field_keywords.join(" ");
-  if (!t || word(t, c.title_exclude)) return null;
+  if (!t || ruledOut(t, c.title_exclude)) return null;
   if (
     !(
       p.provider === "GradIreland" &&
@@ -209,7 +293,7 @@ function match(p, c, today = day()) {
         "technology graduate,graduate technology,technology graduates,IT graduate,graduate IT,technology early careers,digital graduate,graduate digital,technology & data,technology and data",
       ),
     );
-  if (!scheme && c.field_keywords.length && !word(t, c.field_keywords))
+  if (!scheme && c.field_keywords.length && !titled(t, c.field_keywords))
     return null;
   if (
     c.posted_within_days &&
@@ -227,21 +311,41 @@ function match(p, c, today = day()) {
     );
     if (other) return "A different kind of engineering (" + other + ")";
   }
-  const where = place(l, c.locations);
+  // "Remote" in your locations means remote jobs you can take, not any listing with the word in it.
+  const places = c.locations.filter((x) => x.trim().toLowerCase() !== "remote");
+  const where = place(l, places);
   if (
     (place(l, c.exclude_locations) && !where) ||
     place(l.split(";")[0], c.exclude_locations)
   )
     return "Location is on your exclude list (" + l + ")";
   if (c.locations.length && !where) {
-    if (!c.remote_ok || !p.remote)
+    if (
+      !(c.remote_ok || places.length < c.locations.length) ||
+      !(p.remote || word(l, ["remote"]))
+    )
       return "Not in your locations (" + (l || "location not given") + ")";
     if (
       l
         .toLowerCase()
         .replaceAll("remote", "")
         .replace(/[^a-z]/g, "") &&
-      !word(l, ["anywhere", "worldwide", "global"])
+      !word(l, [
+        "anywhere",
+        "worldwide",
+        "global",
+        ...(places.some((x) =>
+          [
+            "Europe",
+            "EU",
+            ...terms.westernEurope,
+            ...terms.britain,
+            ...twins.slice(0, 26),
+          ].some((y) => y.toLowerCase() === x.trim().toLowerCase()),
+        )
+          ? ["Europe", "EU", "EMEA"]
+          : []),
+      ])
     )
       return "Remote, but only for " + l;
   }
@@ -277,6 +381,7 @@ function match(p, c, today = day()) {
     why,
     flags,
     jobTerms: tokens(d),
+    contact: require("./guides.cjs").contact(d),
     note: [
       "via " + p.provider,
       p.posted && "posted " + p.posted,
@@ -289,12 +394,51 @@ function match(p, c, today = day()) {
 }
 const roleKey = (r) => r.url || [r.company, r.title, r.location].join("|");
 const taskKey = (t) => [t.company, t.what, t.due, t.url].join("|");
-const isOA = (t) =>
-  t.kind
-    ? t.kind === "assessment"
-    : /\b(assessments?|tests?|task|assignment|interviews?|call|hirevue|video|challenge|case study|codility|hackerrank|maptq|aptitude|psychometric|exercise|quiz)\b/i.test(
-        t.what,
-      );
+// Scans sometimes reword the same deadline, so it's remembered by company and date as well as by its text.
+const taskKeys = (t) => [
+  taskKey(t),
+  (t.company || "").toLowerCase() + "|" + t.due,
+];
+// Takes it off a list under any earlier wording too: same company, same date.
+const without = (list, t) => {
+  const company = (t.company || "").toLowerCase() + "|";
+  return (list || []).filter(
+    (k) =>
+      !taskKeys(t).includes(k) &&
+      !(
+        company !== "|" &&
+        k.toLowerCase().startsWith(company) &&
+        (k + "|").includes("|" + t.due + "|")
+      ),
+  );
+};
+const inList = (list, t) => taskKeys(t).some((k) => list?.includes(k));
+// Applications closing, tests to take, and interviews to attend. Same rules as Deadline.category on Mac.
+const category = (t) => {
+  if (t.kind === "interview") return "Interview";
+  if (t.kind === "application") return "Application";
+  const has = (p) => new RegExp("\\b(" + p + ")\\b", "i").test(t.what || "");
+  if (
+    has(
+      "assessments?|tests?|task|assignment|challenge|case study|codility|hackerrank|maptq|aptitude|psychometric|exercise|quiz",
+    )
+  )
+    return "Assessment";
+  if (
+    has(
+      "interviews?|call|follow[- ]?(?:on|up)|onsite|on-site|screening|superday|panel|hirevue|video",
+    )
+  )
+    return "Interview";
+  return t.kind === "assessment" ? "Assessment" : "Application";
+};
+const isOA = (t) => category(t) !== "Application";
+// Today only shows the three things due soonest. Overdue ones stay on the Applications page.
+const dueSoon = (tasks, today = day()) =>
+  tasks
+    .filter((t) => t.due >= today)
+    .sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0))
+    .slice(0, 3);
 const validURL = (s) => {
   try {
     const u = new URL(s);
@@ -444,6 +588,7 @@ function latex(cv) {
   ].join("\n");
 }
 module.exports = {
+  levelPreset,
   day,
   defaults,
   config,
@@ -454,7 +599,12 @@ module.exports = {
   match,
   roleKey,
   taskKey,
+  taskKeys,
+  inList,
+  without,
   isOA,
+  category,
+  dueSoon,
   selected,
   validURL,
   tokens,

@@ -12,12 +12,14 @@ struct SearchProposal: Decodable {
     var remote: Bool?
     var maxYears: Int?
 
-    static let levels = [
-        "graduate": ["graduate","new grad","entry level","entry-level","early career"],
-        "junior": ["junior","associate","entry level","entry-level"],
-        "student": ["intern","internship","placement","student"],
-        "mid": ["mid","mid-level","intermediate"],
-        "senior": ["senior","lead","staff","principal"]
+    /// Title words and the most years of experience for each level. Windows uses the same ones (core.cjs).
+    static let levels: [String: (words: [String], years: Int)] = [
+        "student": (["intern","internship","placement","student","working student","apprentice","apprenticeship"], 1),
+        "graduate": (Config().title_include, 2),
+        "junior": (["junior","associate","entry","entry level","graduate","trainee","assistant"], 3),
+        "mid": ([], 5),
+        "senior": (["senior","lead","staff","principal"], 15),
+        "any": ([], 15)
     ]
     static func parse(_ raw: String) -> Self? {
         let json = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -42,12 +44,13 @@ struct SearchProposal: Decodable {
         if let keywords { c.field_keywords = keywords }
         if let locations { c.locations = locations }
         if let excludedLocations { c.exclude_locations = excludedLocations }
-        if let excludedTitles { c.title_exclude = excludedTitles }
-        if let level, let terms = Self.levels[level] {
+        if let level, let preset = Self.levels[level] {
             c.profile.level = level
-            c.title_include = terms
-            c.title_exclude.removeAll { terms.contains($0.lowercased()) }
+            c.title_include = preset.words
+            c.title_exclude = ["senior","any"].contains(level) ? [] : Config().title_exclude
+            c.max_years_experience = preset.years
         }
+        if let excludedTitles { c.title_exclude = excludedTitles }
         if let graduation { c.profile.graduation = graduation }
         if let availableFrom { c.profile.available_from = availableFrom }
         if let remote { c.remote_ok = remote }

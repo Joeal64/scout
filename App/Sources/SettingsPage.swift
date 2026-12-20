@@ -97,20 +97,20 @@ struct SettingsForm: View {
     var body: some View {
         Form {
             Section {
-                CommaField(label: "Job titles", items: $model.c.field_keywords, hint: "Graduate Software Engineer")
+                CommaField(label: "Job titles", items: $model.c.field_keywords, hint: "Nurse, Accountant, Designer")
                 TextField("Ideal role", text: $model.c.profile.looking_for, prompt: Text("Optional"), axis: .vertical).lineLimit(1...3)
                 LabeledContent("Set up with AI") { Button("Describe your search or add a CV…") { brief.presented = true } }
             } header: { Text("Search") }
             Section {
                 Picker("Level", selection: $model.c.profile.level) {
                     Text("Student or internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior")
-                    Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
+                    Text("Mid-level").tag("mid"); Text("Senior").tag("senior"); Text("Any level").tag("any")
                 }.onChange(of: model.c.profile.level) { _, level in SearchProposal(level: level).apply(to: &model.c) }
-                TextField("Graduating", text: $model.c.profile.graduation, prompt: Text("May 2027"))
-                TextField("Available from", text: $model.c.profile.available_from, prompt: Text("June 2027"))
+                TextField("Graduating", text: $model.c.profile.graduation, prompt: Text("Month and year"))
+                TextField("Available from", text: $model.c.profile.available_from, prompt: Text("Month and year"))
             } header: { Text("You") } footer: { Text("Changing the level also updates the title words and experience below.") }
             Section {
-                CommaField(label: "Locations", items: $model.c.locations, hint: "Dublin, London")
+                CommaField(label: "Locations", items: $model.c.locations, hint: "Manchester, Berlin")
                 CommaField(label: "Exclude", items: $model.c.exclude_locations, hint: "None")
                 Toggle("Include remote roles", isOn: $model.c.remote_ok)
             } header: { Text("Location") } footer: { Text("List locations in order of preference.") }
@@ -128,7 +128,7 @@ struct SettingsForm: View {
                 SubToggle("Simplify new-grad list", "Graduate tech roles worldwide", isOn: $model.c.sources.simplify)
                 SubToggle("GradIreland", "Graduate jobs in Ireland, with closing dates", isOn: $model.c.sources.gradireland)
                 SubToggle("Arbeitnow", "Jobs across Europe", isOn: $model.c.sources.arbeitnow)
-                SubToggle("Remotive", "Remote software jobs", isOn: $model.c.sources.remotive)
+                SubToggle("Remotive", "Remote jobs", isOn: $model.c.sources.remotive)
                 SubToggle("RemoteOK", "Remote jobs", isOn: $model.c.sources.remoteok)
                 SubToggle("Himalayas", "Remote jobs", isOn: $model.c.sources.himalayas)
                 SubToggle("Jobicy", "Remote jobs", isOn: $model.c.sources.jobicy)
@@ -136,7 +136,7 @@ struct SettingsForm: View {
                 SubToggle("LinkedIn", "Slower, and LinkedIn sometimes blocks it", isOn: $model.c.sources.linkedin)
                 if model.c.sources.linkedin && !model.c.usesWorkspace {
                     InterestSettings(s:$model.c.sources)
-                    TextField("LinkedIn location", text: $model.c.sources.linkedin_location, prompt: Text("Ireland"))
+                    TextField("LinkedIn location", text: $model.c.sources.linkedin_location, prompt: Text("Your first location"))
                 }
             } header: { Text("Job boards") } footer: {
                 Text(model.c.sources.linkedin ? "LinkedIn doesn't allow apps to read its jobs, so use it at your own risk. Its roles skip the experience check." : "The remote boards rarely have graduate roles.")
@@ -230,7 +230,7 @@ struct SourcesPicker: View {
             if c.sources.simplify { Explain("A free list of graduate tech roles, kept up to date by volunteers.") }
             Toggle("GradIreland (graduate jobs in Ireland)", isOn: $c.sources.gradireland)
             Toggle("Arbeitnow (jobs across Europe)", isOn: $c.sources.arbeitnow)
-            Toggle("Remotive (remote software jobs)", isOn: $c.sources.remotive)
+            Toggle("Remotive (remote jobs)", isOn: $c.sources.remotive)
             Toggle("RemoteOK (remote jobs)", isOn: $c.sources.remoteok)
             Toggle("Himalayas (remote jobs)", isOn: $c.sources.himalayas)
             Toggle("Jobicy (remote jobs)", isOn: $c.sources.jobicy)
@@ -240,7 +240,7 @@ struct SourcesPicker: View {
             }
             Toggle("LinkedIn (slower)", isOn: $c.sources.linkedin)
             if c.sources.linkedin {
-                if !c.usesWorkspace { InterestSettings(s:$c.sources); TextField("LinkedIn location, e.g. Ireland", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
+                if !c.usesWorkspace { InterestSettings(s:$c.sources); TextField("LinkedIn location (your first location if empty)", text: $c.sources.linkedin_location).textFieldStyle(.roundedBorder) }
                 Label("No login needed. Scans take a few minutes longer and LinkedIn sometimes blocks them. It's against LinkedIn's terms, so use it at your own risk. LinkedIn roles skip the experience check.",
                       systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }

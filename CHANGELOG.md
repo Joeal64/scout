@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-20
+
+- **Company and interview info is ready when you open a role.** Guides for 254 companies, 28 of them with the interview stages and how to prepare. No AI needed. If a company has no guide, your AI can look it up when you ask, and Scout keeps the answer.
+- **One Applications page**, split into applications, assessments and interviews. Click any of them, including ones you've already applied for, to see the company, its interviews and who to contact.
+- Today shows the three things due soonest. Right-click one to mark it complete or dismiss it.
+- Fixed: "3d" and "TODAY" labels now change at midnight.
+- Works for any job. New installs start blank, job titles match more ways they're written ("Primary Teacher" finds "Primary School Teacher"), "Staff Nurse" is no longer skipped as senior, and places in the US and Canada are recognised.
+- There's an "Any level" option.
+
 ## [0.4.8] - 2026-12-18
 
 - Mac: Scout stays in the menu bar unless you quit it from there. Closing the window, ⌘Q or Quit in the Dock keep it running, so the morning scan still happens. The Dock icon only shows while a Scout window is open.

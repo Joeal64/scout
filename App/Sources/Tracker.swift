@@ -25,6 +25,7 @@ struct Records: Codable {
     var hidden = Set<String>()
     var tasks: [String:Deadline] = [:]
     var completed = Set<String>()
+    var dismissed: Set<String>?     // optional, so trackers saved by older versions still open
     var contacts: [String:Outreach] = [:]
     var muteEmpty = false
     var reminders = true
@@ -36,6 +37,7 @@ final class Tracker: ObservableObject {
     @Published private(set) var data = Records()
     @Published var warning = ""
     @Published var lastHidden: Role?
+    @Published var lastTask: (task: Deadline, done: Bool)?
     private var locked = false
     init(folder: String = Paths.support) {
         file = URL(fileURLWithPath:folder).appendingPathComponent("marks.json")
@@ -61,6 +63,22 @@ final class Tracker: ObservableObject {
     func undo() {
         if let role = lastHidden, edit({ $0.hidden.remove(role.key) }) { lastHidden = nil }
     }
+    /// Scans sometimes reword the same deadline, so it's remembered by company and date as well as by its text.
+    private func keys(_ d: Deadline) -> [String] { [d.id, (d.company ?? "").lowercased() + "|" + (d.due ?? "")] }
+    func isDone(_ d: Deadline) -> Bool { keys(d).contains { data.completed.contains($0) } }
+    func isDismissed(_ d: Deadline) -> Bool { keys(d).contains { data.dismissed?.contains($0) == true } }
+    func finish(_ d: Deadline) {
+        if edit({ $0.completed.formUnion(self.keys(d)) }) { lastTask = (d,true) }
+    }
+    func dismiss(_ d: Deadline) {
+        if edit({ $0.dismissed = ($0.dismissed ?? []).union(self.keys(d)) }) { lastTask = (d,false) }
+    }
+    func reopen(_ d: Deadline) {
+        // Also forget it under any earlier wording: same company, same date.
+        let company = (d.company ?? "").lowercased(), due = d.due ?? ""
+        func same(_ k: String) -> Bool { keys(d).contains(k) || !company.isEmpty && !due.isEmpty && k.lowercased().hasPrefix(company) && k.hasSuffix(due) }
+        if edit({ $0.completed = $0.completed.filter { !same($0) }; $0.dismissed = $0.dismissed?.filter { !same($0) } }) { lastTask = nil }
+    }
     func collect(_ c: Config) {
         guard let items = RunStore.summary(for: today(),c)?.deadlines, !items.isEmpty else { return }
         let missing = items.filter { data.tasks[$0.id] == nil && !c.deadlines.contains($0) }
@@ -72,7 +90,7 @@ final class Tracker: ObservableObject {
         // The same deadline can arrive twice with different wording (e.g. from two reviews).
         // Keep one per company and due date, preferring the entry with a direct link.
         var best: [String: Deadline] = [:]
-        for d in items.values {
+        for d in items.values where !isDismissed(d) {
             let key = (d.company ?? "").lowercased() + "|" + (d.due ?? "")
             if let cur = best[key], cur.url?.isEmpty == false, d.url?.isEmpty != false { continue }
             if let cur = best[key], (cur.url?.isEmpty == false) == (d.url?.isEmpty == false), (cur.what ?? "").count >= (d.what ?? "").count { continue }
@@ -167,42 +185,5 @@ struct ContactEditor: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text,forType:.string)
         state.status = "Copied to clipboard."
-    }
-}
-
-struct ApplicationsPage: View {
-    @ObservedObject var tracker = Tracker.shared
-    @StateObject private var state = ContactSheetState()
-    var body: some View {
-        let entries = tracker.data.entries.values.filter { state.filter == "All" || $0.stage.rawValue == state.filter }.sorted { $0.updated != $1.updated ? $0.updated > $1.updated : ($0.role.title ?? "") < ($1.role.title ?? "") }
-        VStack(spacing:0) {
-            Header(title:"Applications",subtitle:"Track progress and follow up with recruiters",icon:"briefcase")
-            Picker("Filter by stage",selection:$state.filter) {
-                Text("All").tag("All")
-                ForEach(Stage.allCases,id:\.self) { stage in Text(stage.rawValue).tag(stage.rawValue) }
-            }.pickerStyle(.segmented).labelsHidden().frame(maxWidth:560,alignment:.leading)
-                .frame(maxWidth:.infinity,alignment:.leading).padding(.horizontal,24).padding(.vertical,12)
-            ScrollView {
-                LazyVStack(alignment:.leading,spacing:0) {
-                    if entries.isEmpty {
-                        ContentUnavailableView("No roles here yet",systemImage:"bookmark",description:Text("Save a role from Today or History. Change its stage as your application progresses."))
-                            .frame(maxWidth:.infinity).padding(.top,60)
-                    }
-                    ForEach(entries) { entry in
-                        VStack(alignment:.leading,spacing:4) {
-                            RoleCard(r:entry.role)
-                            if let d = tracker.data.contacts[entry.id] {
-                                Label((d.contacted ? "Contacted" : "Draft saved") + " · " + d.name, systemImage:"person.crop.circle")
-                                    .font(.callout).foregroundStyle(.secondary).padding(.bottom,8)
-                            }
-                        }.frame(maxWidth:.infinity,alignment:.leading)
-                    }
-                    if !tracker.data.hidden.isEmpty {
-                        Button("Restore all hidden roles (\(tracker.data.hidden.count))") { tracker.edit { $0.hidden.removeAll() }; tracker.lastHidden = nil }
-                            .padding(.top,12)
-                    }
-                }.padding(.horizontal,24).padding(.bottom,24)
-            }
-        }
     }
 }

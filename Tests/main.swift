@@ -29,6 +29,8 @@ precondition(draft["email"] == "sample@example.com" && draft["github"] == "https
 let raw = try KitProfile.payload(["first":"Lee","last":"Example","cv":"private"])
 precondition(!raw.contains("private") && raw.contains("Lee Example"))
 precondition(daysUntil(today()) == 0)
+precondition(daysUntil("2026-12-21", from: "2026-12-18") == 3 && daysUntil("2026-12-21", from: "2026-12-20") == 1)
+precondition(daysUntil("2026-12-18", from: "2026-12-20") == -2 && daysUntil("2027-01-01", from: "2026-12-31") == 1)
 try "broken".write(to:tracker.file,atomically:true,encoding:.utf8)
 let locked = Tracker(folder:dir.path)
 precondition(!locked.edit { $0.entries = [:] })
@@ -87,7 +89,7 @@ precondition(tex.contains("R\\&D 100\\% C\\#") && !tex.contains("\\input{"))
 let pdf = try CVExport.pdf(tailored + String(repeating:"\nSample body text 123",count:120) + "\nFinal marker")
 let pdfDoc = PDFDocument(data:pdf)!
 precondition(pdfDoc.pageCount >= 2 && pdfDoc.string!.contains("Final marker") && pdfDoc.string!.contains("Python"))
-let people = CVTailor.people("Example & Co",school:"TU Dublin")!
+let people = CVTailor.people("Example & Co",school:"Example University")!
 precondition(people.contains("%26") && !people.contains("alex"))
 let progressLine = "[##...] 58% | 1835/3124 actions | stages 19/19 ok | LinkedIn 7/40 pages | DONE (all stages ok)"
 precondition(!RunStore.workspaceMessage(progressLine,phase:"scanning").contains("DONE"))
@@ -215,3 +217,59 @@ precondition(UsageTotals.events(scan:true,day:"a",defaults:usagePrefs).isEmpty)
 precondition(UsageTotals.events(scan:true,day:"b",defaults:usagePrefs) == ["scan_day"])
 precondition(UsageTotals.events(scan:false,day:"b",defaults:usagePrefs) == ["first_save"])
 usagePrefs.removePersistentDomain(forName:usageName)
+
+// Nothing about any one person ships as a default.
+let blank = Config()
+precondition(blank.field_keywords.isEmpty && blank.locations.isEmpty && blank.profile.looking_for.isEmpty && blank.sources.companies.isEmpty && blank.sources.linkedin_location.isEmpty)
+precondition(ScanEngine.linkedinPlace(blank) == "Worldwide" && CVStudioModel().school.isEmpty)
+var lp = Config(); lp.locations = ["Remote","Leeds"]; precondition(ScanEngine.linkedinPlace(lp) == "Leeds")
+precondition(Deadline(what:"Sam | Lee Follow On, 2:30 pm UK").isAssessment)
+for (text,code) in [("Leeds LS1 4AP","LS1 4AP"),("Toronto, ON M5V 2T6","M5V 2T6"),("Austin, TX 78701","78701"),("Dublin D02 X285","D02 X285")] { precondition(KitProfile.extract("a@example.org\n"+text)["postcode"] == code,text) }
+let people16 = try People.failures("Tests/people.json")
+people16.wrong.forEach { print("✖",$0) }
+precondition(people16.wrong.isEmpty)
+print("\(people16.count) made-up job seekers passed")
+
+Guides.bundled = "Engine/guides.json"
+precondition((Guides.file?.companies.count ?? 0) > 240)
+func guide(_ c: String, _ u: String = "") -> String? { Guides.find(c, url: u)?.name }
+precondition(guide("Monzo") == "Monzo" && guide("Monzo Ltd") == "Monzo" && guide("Deliveroo ") == "Deliveroo" && guide("Nobody Example Ltd") == nil)
+// Several companies are called Runway or Notion. Only a job on the right board gets the guide.
+precondition(guide("Runway") == nil && guide("Runway","https://jobs.ashbyhq.com/runway/123") == "Runway" && guide("Runway","https://example.org/runway") == nil)
+precondition(guide("Visa","https://visa.wd5.myworkdayjobs.com/Visa/job/1") == "Visa" && guide("Solaris","https://example.org") == nil)
+let monzo = Guides.find("Monzo",url:nil)!.guide, barclays = Guides.find("Barclays",url:nil)!.guide
+precondition(monzo.interviews(for:"Senior Credit Risk Analyst").best?.role == "Credit and risk" && monzo.interviews(for:"Backend Engineer").best?.role == "Engineering" && monzo.interviews(for:"Office Manager").best == nil)
+precondition(barclays.interviews(for:"Summer Intern, Markets").best?.role == "Internships and graduates" && barclays.interviews(for:"Branch Manager").best?.role == "Experienced hires")
+for (n,g) in Guides.file!.companies { precondition(g.summary?.isEmpty == false && g.summary!.count < 340, n)
+    for i in g.interviews ?? [] { precondition(["employer","candidates"].contains(i.by ?? "") && (i.stages?.count ?? 0) >= 2 && i.stages!.allSatisfy { $0.count == 2 } && i.sources?.isEmpty == false, n) } }
+precondition(Guides.contact("Questions? Email anna.smith@example.com today") == "anna.smith@example.com")
+for t in ["Need an adjustment? Write to jane.doe@example.com","Send to talent.team@example.com","careers@example.com","No unsolicited CVs to joe.bloggs@example.com"] { precondition(Guides.contact(t) == nil, t) }
+precondition(Guides.glassdoor("A & B","Nurse").contains("%26"))
+print("Company and interview guides passed")
+
+// Overdue things can be finished or dismissed, and stay that way when a later scan rewords them.
+let box = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+try FileManager.default.createDirectory(at:box,withIntermediateDirectories:true)
+try Data(#"{"entries":{},"hidden":[],"tasks":{},"completed":["old"],"contacts":{},"muteEmpty":false,"reminders":true,"reminded":[]}"#.utf8).write(to:box.appendingPathComponent("marks.json"))
+let todo = Tracker(folder:box.path)
+precondition(todo.warning.isEmpty && todo.data.completed.contains("old"),"A tracker saved by an older version must still open")
+let late = Deadline(company:"Example",what:"Online test",due:"2026-12-14"), reworded = Deadline(company:"EXAMPLE",what:"Four online tests, due at noon",due:"2026-12-14")
+let other = Deadline(company:"Other",what:"Interview",due:"2026-12-14")
+todo.edit { $0.tasks[late.id] = late; $0.tasks[other.id] = other }
+let quiet = Config()
+precondition(todo.tasks(quiet).filter { ["Example","Other"].contains($0.company ?? "") }.count == 2)
+todo.dismiss(late); precondition(!todo.tasks(quiet).contains { $0.company == "Example" } && todo.isDismissed(reworded) && !todo.isDismissed(other) && !todo.isDone(late))
+precondition(Tracker(folder:box.path).isDismissed(late))
+todo.reopen(late); precondition(todo.tasks(quiet).contains { $0.company == "Example" })
+todo.finish(late); precondition(todo.isDone(reworded) && !todo.isDone(other)); todo.reopen(reworded); precondition(!todo.isDone(late))
+print("Marking complete, dismissing and undo passed")
+
+// One page, three lists.
+for (text,kind,want) in [("Online test, 40 minutes",nil,"Assessment"),("Take-home task for the interview",nil,"Assessment"),("Sam | Lee Follow On, 2:30 pm UK",nil,"Interview"),("First interview with the ward manager",nil,"Interview"),
+    ("Recorded video interview","assessment","Interview"),("Welcome day","interview","Interview"),("Welcome day","assessment","Assessment"),("Staff Nurse, Manchester",nil,"Application"),("Call Centre Adviser, interviews in May","application","Application")] as [(String,String?,String)] {
+    precondition(Deadline(what:text,kind:kind).category.rawValue == want,text)
+}
+let queue = ["2026-12-14","2026-12-20","2026-12-21","2026-12-29","2026-12-31","2027-01-04"].map { Deadline(company:$0,what:"Online test",due:$0) }
+precondition(DueSoon.top(queue.reversed(),from:"2026-12-20").map(\.due) == ["2026-12-20","2026-12-21","2026-12-29"],"Today shows the three soonest, nothing overdue")
+precondition(DueSoon.top([queue[0]],from:"2026-12-20").isEmpty)
+print("Applications page and Due soon passed")

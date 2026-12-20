@@ -82,7 +82,7 @@ enum ScanEngine {
     }
 
     static func remotive() throws -> [Posting] {
-        let d = try getJSON("https://remotive.com/api/remote-jobs?category=software-dev&limit=300") as? [String: Any]
+        let d = try getJSON("https://remotive.com/api/remote-jobs?limit=300") as? [String: Any]
         return (d?["jobs"] as? [[String: Any]] ?? []).map { j in
             Posting(provider: "Remotive", provider_url: "https://remotive.com", company: j["company_name"] as? String ?? "",
                     title: j["title"] as? String ?? "", location: j["candidate_required_location"] as? String ?? "", url: j["url"] as? String ?? "",
@@ -335,15 +335,18 @@ enum ScanEngine {
 
     /// Optional LinkedIn source (off by default). Uses LinkedIn's public job-search pages, slowly:
     /// 8 s between pages, longer waits when rate-limited, and it stops early rather than retrying forever.
+    static func linkedinPlace(_ c: Config) -> String {
+        c.sources.linkedin_location.isEmpty ? c.locations.first { $0.lowercased() != "remote" } ?? "Worldwide" : c.sources.linkedin_location
+    }
     static func linkedin(_ c: Config) throws -> [Posting] {
         let level = c.title_include.first ?? ""
-        let queries = (c.field_keywords.isEmpty ? ["software engineer"] : Array(c.field_keywords.prefix(3))).map { "\(level) \($0)".trimmingCharacters(in: .whitespaces) }
+        let queries = (c.field_keywords.isEmpty ? [""] : Array(c.field_keywords.prefix(3))).map { "\(level) \($0)".trimmingCharacters(in: .whitespaces) }
         let tpr = c.posted_within_days > 0 ? "&f_TPR=r\(c.posted_within_days * 86400)" : ""
         var out: [Posting] = [], seen = Set<String>(), limited = 0
         for q in queries {
             for start in [0, 25] {
                 var comps = URLComponents(string: "https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search")!
-                comps.queryItems = [.init(name: "keywords", value: q), .init(name: "location", value: c.sources.linkedin_location), .init(name: "start", value: String(start))]
+                comps.queryItems = [.init(name: "keywords", value: q), .init(name: "location", value: linkedinPlace(c)), .init(name: "start", value: String(start))]
                 guard let url = URL(string: comps.url!.absoluteString + tpr) else { continue }
                 var html: String?
                 for attempt in 0..<4 {
@@ -462,7 +465,19 @@ enum ScanEngine {
         case "western europe": return westernEurope + britain
         case "europe", "eu", "european union": return westernEurope + britain + ["Europe", "EU", "EMEA", "Poland", "Czech Republic", "Czechia", "Hungary", "Romania", "Greece", "Estonia", "Latvia", "Lithuania", "Croatia", "Slovenia", "Slovakia", "Bulgaria", "Cyprus", "Malta", "Warsaw", "Krakow", "Prague", "Budapest", "Bucharest", "Athens"]
         case "united states", "usa", "us", "u.s.", "america": return ["United States", "USA", "US", "U.S."]
+        case "canada": return ["Canada", "Ontario", "Quebec", "Québec", "British Columbia", "Alberta", "Manitoba", "Nova Scotia"]
         default: return [place]
+        }
+    }
+    /// Cities that share a name with one in North America. "Dublin, CA" isn't Dublin, but "Toronto, ON" is Toronto.
+    static let twins = ["Dublin", "Belfast", "Waterford", "Limerick", "London", "Manchester", "Birmingham", "Cambridge", "Oxford", "Bristol", "Glasgow", "Edinburgh", "Aberdeen", "Newcastle", "Durham", "York", "Worcester", "Plymouth", "Portsmouth", "Bath", "Reading", "Lincoln", "Richmond", "Lancaster", "Chester", "Cork", "Paris", "Berlin", "Hamburg", "Frankfurt", "Rome", "Milan", "Athens", "Vienna", "Geneva", "Madrid", "Lisbon", "Warsaw", "Naples", "Florence", "Venice", "Dresden", "Melbourne", "Sydney"]
+    /// "Austin, TX" is in the United States and "Toronto, ON" is in Canada, even when the country isn't written.
+    static func inCountry(_ part: String, _ wanted: String) -> Bool {
+        switch spellings(wanted).first {
+        case "United States": return part.range(of: #",\s*(AL|AK|AZ|AR|CA|CO|CT|FL|GA|HI|IA|ID|IL|IN|KS|KY|LA|MA|MD|ME|MI|MN|MO|MS|MT|NC|ND|NE|NH|NJ|NM|NV|NY|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VA|VT|WA|WI|WV|WY)\b"#, options: .regularExpression) != nil
+            && !hasWord(part, ["India", "Israel", "Bangalore", "Bengaluru", "Hyderabad", "Mumbai", "Pune", "Delhi", "New Delhi", "Chennai", "Gurgaon", "Gurugram", "Noida", "Tel Aviv"])
+        case "Canada": return part.range(of: #",\s*(ON|BC|QC|AB|MB|NS|SK|NB)\b"#, options: .regularExpression) != nil
+        default: return false
         }
     }
     /// The first of your places that the listing is in, or nil. "Dublin, CA" and "London, ON" are not in Europe.
@@ -471,35 +486,58 @@ enum ScanEngine {
         let parts = location.components(separatedBy: CharacterSet(charactersIn: ";|/")).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         for w in wanted {
             let names = spellings(w)
-            let american = names.contains { $0.range(of: #"^(United States|USA|US|U\.S\.|Canada|California|Texas|New York|Ontario|Ohio|Georgia)$"#, options: .regularExpression) != nil } || w.range(of: abroad, options: .regularExpression) != nil
-            if parts.contains(where: { hasWord($0, names) && (american || $0.range(of: abroad, options: .regularExpression) == nil) }) { return w }
+            let european = names.count > 1 && !["United States", "Canada"].contains(names[0]) || twins.contains { $0.caseInsensitiveCompare(w) == .orderedSame } || westernEurope.contains { $0.caseInsensitiveCompare(w) == .orderedSame }
+            if parts.contains(where: { inCountry($0, w) || hasWord($0, names) && (!european || $0.range(of: abroad, options: .regularExpression) == nil) }) { return w }
         }
         return nil
     }
 
     static let otherEngineering = ["civil", "mechanical", "electrical", "structural", "chemical", "environmental", "geospatial", "building services", "BIM", "field service", "site engineer", "process engineer", "vacuum", "yield", "welding", "ceramics",
                                    "instrumentation", "automation engineer", "manufacturing", "maintenance", "optical", "materials", "biomedical", "energy", "quantity surveyor", "hardware", "day shift"]
+    /// "Staff Engineer" is senior, but "Staff Nurse" and "Bar Staff" aren't. "Lead Generation" isn't a lead, and a "Graduate Area Manager" is a graduate job.
+    static func ruledOut(_ title: String, _ words: [String]) -> Bool {
+        words.contains { w in
+            guard hasWord(title, [w]) else { return false }
+            switch w.lowercased() {
+            case "staff": return hasWord(title, ["engineer", "developer", "scientist", "designer", "architect", "researcher", "programmer", "product", "technical", "engineering", "software"])
+            case "lead": return title.range(of: #"\blead[- ]gen"#, options: [.regularExpression, .caseInsensitive]) == nil
+            case "manager": return title.range(of: #"^(graduate|trainee|junior)\b(?!.*(recruit|program|talent|scheme)).*\bmanager\b"#, options: [.regularExpression, .caseInsensitive]) == nil
+            default: return true
+            }
+        }
+    }
+    static let levelWords: Set<String> = ["graduate", "junior", "senior", "trainee", "intern", "internship", "student", "entry", "level", "entry-level", "lead", "mid", "mid-level"]
+    /// A job title matches as written, or when the listing has all its words: "Primary Teacher" finds "Primary School Teacher".
+    static func titled(_ title: String, _ wanted: [String]) -> Bool {
+        hasWord(title, wanted) || wanted.contains { w in
+            let words = w.lowercased().split { $0 == " " || $0 == "/" }.map(String.init).filter { !levelWords.contains($0) }
+            return !words.isEmpty && w.contains(" ") && words.allSatisfy { hasWord(title, [$0]) }
+        }
+    }
     static func check(_ p: Posting, _ c: Config) -> (Bool, String?, String?) {
-        if hasWord(p.title, c.title_exclude) { return (false, nil, nil) }
+        if ruledOut(p.title, c.title_exclude) { return (false, nil, nil) }
         // Everything on GradIreland is for graduates, and many titles there don't say so.
         let graduateSite = p.provider == "GradIreland" && ["graduate", "student"].contains(c.profile.level)
         if !graduateSite && !c.title_include.isEmpty && !hasWord(p.title, c.title_include) { return (false, nil, nil) }
         // Plenty of software programmes are just called "Technology Graduate".
         let techScheme = hasWord(c.field_keywords.joined(separator: " "), ["software", "developer", "data"]) && hasWord(p.title, ["technology graduate", "graduate technology", "technology graduates", "IT graduate", "graduate IT", "technology early careers", "digital graduate", "graduate digital", "technology & data", "technology and data"])
-        if !techScheme && !c.field_keywords.isEmpty && !hasWord(p.title, c.field_keywords) { return (false, nil, nil) }
+        if !techScheme && !c.field_keywords.isEmpty && !titled(p.title, c.field_keywords) { return (false, nil, nil) }
         if c.posted_within_days > 0, let d = p.posted, let date = ISO8601DateFormatter.dayOnly.date(from: d),
            date < Calendar.current.date(byAdding: .day, value: -c.posted_within_days, to: Calendar.current.startOfDay(for: Date()))! { return (false, nil, nil) }
         // "Engineer" also matches civil and mechanical jobs. If the search is for software or data, leave those out.
         if hasWord(c.field_keywords.joined(separator: " "), ["software", "developer", "data", "AI", "machine learning"]), !hasWord(p.title, ["software", "data", "AI", "developer", "cloud", "cyber", "IT"]),
            let other = otherEngineering.first(where: { hasWord(p.title, [$0]) && !hasWord(c.field_keywords.joined(separator: " "), [$0]) }) { return (false, nil, "A different kind of engineering (\(other.lowercased()))") }
-        if place(p.location, in: c.exclude_locations) != nil && place(p.location, in: c.locations) == nil || (!c.exclude_locations.isEmpty && place(p.location.components(separatedBy: ";")[0], in: c.exclude_locations) != nil) { return (false, nil, "Location is on your exclude list (\(p.location))") }
+        // "Remote" in your locations means remote jobs you can take, not any listing with the word in it.
+        let places = c.locations.filter { $0.trimmingCharacters(in: .whitespaces).lowercased() != "remote" }
+        if place(p.location, in: c.exclude_locations) != nil && place(p.location, in: places) == nil || (!c.exclude_locations.isEmpty && place(p.location.components(separatedBy: ";")[0], in: c.exclude_locations) != nil) { return (false, nil, "Location is on your exclude list (\(p.location))") }
         var note: String?
-        if !c.locations.isEmpty && place(p.location, in: c.locations) == nil {
-            guard c.remote_ok && p.remote else { return (false, nil, "Not in your locations (\(p.location.isEmpty ? "location not given" : p.location))") }
+        if !c.locations.isEmpty && place(p.location, in: places) == nil {
+            guard c.remote_ok || places.count < c.locations.count, p.remote || hasWord(p.location, ["remote"]) else { return (false, nil, "Not in your locations (\(p.location.isEmpty ? "location not given" : p.location))") }
             // Keep a remote role only if it names no other country or city, or says it is open worldwide.
             let rest = p.location.lowercased().replacingOccurrences(of: "remote", with: "")
                 .replacingOccurrences(of: "[^a-z]", with: "", options: .regularExpression)
-            let open = ["anywhere", "worldwide", "global"]
+            let inEurope = places.contains { w in ["europe", "eu"].contains(w.lowercased()) || (westernEurope + britain + twins.prefix(26)).contains { $0.caseInsensitiveCompare(w) == .orderedSame } }
+            let open = ["anywhere", "worldwide", "global"] + (inEurope ? ["Europe", "EU", "EMEA"] : [])
             guard rest.isEmpty || hasWord(p.location, open) else { return (false, nil, "Remote, but only for \(p.location)") }
             if rest.isEmpty { note = "Remote: check which countries can apply" }
         }
@@ -538,7 +576,7 @@ enum ScanEngine {
         if c.ai.mode == "alternate" { c.ai.mode = Agents.selected(c) ?? "none" }
         var plan: [(String, () throws -> [Posting])] = []
         if c.sources.arbeitnow { plan.append(("Arbeitnow", arbeitnow)) }
-        if c.sources.gradireland, c.locations.isEmpty || hasWord(c.locations.joined(separator: " "), ["Ireland", "Dublin", "Cork", "Galway", "Limerick", "Waterford", "Belfast"]) { plan.append(("GradIreland", { try gradireland(c) })) }
+        if c.sources.gradireland, hasWord(c.locations.joined(separator: " "), ["Ireland", "Dublin", "Cork", "Galway", "Limerick", "Waterford", "Belfast"]) { plan.append(("GradIreland", { try gradireland(c) })) }
         if c.sources.remotive { plan.append(("Remotive", remotive)) }
         if c.sources.simplify { plan.append(("Simplify new-grad list", simplify)) }
         if c.sources.remoteok { plan.append(("RemoteOK", remoteok)) }
@@ -611,7 +649,7 @@ enum ScanEngine {
             "headline": "\(fresh.count) new matching role\(fresh.count == 1 ? "" : "s") from \(postings.count) postings checked",
             "roles": fresh.map { p, note in
                 ["company": p.company, "title": p.title, "location": p.location, "url": p.url, "source": "scan", "closes": p.closes ?? "",
-                 "jobTerms": CVTailor.tokens(p.description).sorted(), "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
+                 "jobTerms": CVTailor.tokens(p.description).sorted(), "contact": Guides.contact(p.description) ?? "", "why": reasons(p, c), "flags": flags(p.description), "checked": checkedAt, "also": alsoListed[p.url] ?? [],
                  "provider": p.provider, "provider_url": p.provider_url,
                  "note": (["via \(p.provider)"] + (p.posted.map { ["posted \($0)"] } ?? []) + (p.closes.map { ["closes \($0)"] } ?? []) + (openings(p.description).map { ["hiring \($0) (stated in the posting)"] } ?? [])
                           + (p.provider == "LinkedIn" ? ["description not checked"] : []) + (note.map { [$0] } ?? [])).joined(separator: " · ")] },

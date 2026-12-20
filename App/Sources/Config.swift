@@ -13,17 +13,17 @@ struct Company: Codable, Hashable, Identifiable {
 
 struct Config: Codable {
     struct Profile: Codable {
-        var looking_for = "Entry-level software, data and AI roles"; var level = "graduate"; var graduation = ""; var available_from = ""
+        var looking_for = ""; var level = "graduate"; var graduation = ""; var available_from = ""
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Profile()
             looking_for = (try? c.decodeIfPresent(String.self, forKey: .looking_for)) ?? z.looking_for; level = (try? c.decodeIfPresent(String.self, forKey: .level)) ?? z.level
             graduation = (try? c.decodeIfPresent(String.self, forKey: .graduation)) ?? z.graduation; available_from = (try? c.decodeIfPresent(String.self, forKey: .available_from)) ?? z.available_from }
     }
     struct Sources: Codable {
-        var arbeitnow = true; var remotive = false; var companies: [Company] = Config.starterCompanies
+        var arbeitnow = true; var remotive = false; var companies: [Company] = []
         var generic_platforms_only = true; var gradireland = true
         var linkedin_counts = true, linkedin_alert = false, linkedin_sort = false
-        var linkedin = false; var linkedin_location = "Ireland"; var linkedin_days = 2
+        var linkedin = false; var linkedin_location = "", linkedin_days = 2   // no location = your first one
         var packs: [String] = ["big-tech", "ai-companies", "fintech-banking"]   // ready-made company lists
         var simplify = false; var remoteok = false; var himalayas = false; var jobicy = false; var workingnomads = false
         var agent_sites: [String] = []          // sites the AI agent searches when it runs the scan
@@ -59,11 +59,11 @@ struct Config: Codable {
 
     var version = 1
     var profile = Profile()
-    var locations = ["Ireland", "United Kingdom", "Remote"]
+    var locations: [String] = []
     var exclude_locations: [String] = []
     var remote_ok = true
     var title_include = ["graduate", "junior", "entry", "new grad", "associate", "trainee", "early career"]
-    var field_keywords = ["software", "engineer", "developer", "data", "machine learning", "ai", "platform", "devops", "security", "analyst"]
+    var field_keywords: [String] = []
     var title_exclude = ["senior", "staff", "principal", "lead", "manager", "director", "head of"]
     var exclude_rules: [String] = ["roles that need 2+ years experience"]
     var max_years_experience = 2
@@ -80,12 +80,6 @@ struct Config: Codable {
     var role_types: [String] = []        // free-text role list for the AI review prompt
     var deadlines: [Deadline] = []       // your own assessments and closing dates, shown in the summary
     var workspace = ""   // empty = built-in engine
-
-    static let starterCompanies = [
-        Company(name: "Stripe", ats: "greenhouse", board: "stripe"),
-        Company(name: "Palantir", ats: "lever", board: "palantir"),
-        Company(name: "Databricks", ats: "greenhouse", board: "databricks"),
-    ]
 
     // Tolerate older or partial files: every key falls back to its default.
     init() {}

@@ -1,5 +1,5 @@
 // Write-only daily totals. Never persist request metadata or arbitrary input.
-const website = new Set(["home","setup","updates","help","privacy","permissions","graduate-jobs-ireland","download","features","faq"])
+const website = new Set(["home","setup","updates","help","privacy","permissions","download","features","faq"])
 const app = /^(mac|windows)-(first_scan|scan_day|first_save)$/
 export async function onRequest({request,env}) {
  const reply=status=>new Response(null,{status,headers:{"Cache-Control":"no-store"}})

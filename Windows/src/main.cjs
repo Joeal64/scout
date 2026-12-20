@@ -25,7 +25,8 @@ const {
 const agents = require("./agents.cjs"),
   { scan, session, short } = require("./scanner.cjs");
 const workspace = require("./workspace.cjs"),
-  updater = require("./updater.cjs");
+  updater = require("./updater.cjs"),
+  guides = require("./guides.cjs");
 let trustedFolder;
 const at = (f) => path.join(__dirname, f);
 if (process.env.SCOUT_DATA)
@@ -92,6 +93,7 @@ function restore() {
     hidden: [],
     tasks: {},
     completed: [],
+    dismissed: [],
     contacts: {},
     fields: {},
     cv: "",
@@ -343,7 +345,39 @@ async function checkUpdate(manual) {
   });
   return pending && { version: pending.version, notes: pending.notes };
 }
+let book = null,
+  asked = 0;
+const guideBook = () => {
+  if (!book) {
+    let saved = null;
+    try {
+      saved = read("guides.json", null);
+    } catch {}
+    book = guides.newest(JSON.parse(fs.readFileSync(at("guides.json"))), saved);
+  }
+  return book;
+};
+// Asks the website for newer guides once a day. Nothing about the user is sent.
+async function refreshGuides() {
+  asked = Date.now();
+  try {
+    const r = await fetch("https://usescout.pages.dev/guides.json", {
+      signal: AbortSignal.timeout(30000),
+    });
+    const text = r.ok ? await r.text() : "";
+    if (!text || text.length > 8000000 || !guides.valid(JSON.parse(text)))
+      return;
+    write("guides.json", text);
+    book = null;
+  } catch {}
+}
 function tick() {
+  if (
+    app.isPackaged &&
+    !process.env.SCOUT_DATA &&
+    Date.now() - asked > 86400000
+  )
+    refreshGuides();
   if (app.isPackaged && Date.now() - checked > 86400000) checkUpdate(false);
   if (!prefs.ready || current) return;
   const c = prefs.config,
@@ -366,7 +400,8 @@ function tick() {
       (t) =>
         t.due >= today &&
         Date.parse(t.due) - Date.parse(today) <= 86400000 &&
-        !tracker.completed.includes(require("./core.cjs").taskKey(t)),
+        !require("./core.cjs").inList(tracker.completed, t) &&
+        !require("./core.cjs").inList(tracker.dismissed, t),
     ).length;
     if (n) {
       prefs.reminded = today;
@@ -584,6 +619,44 @@ const api = {
       purpose === "Research" && agents.cli(k),
     );
     return purpose === "Search" ? agents.json(answer) : answer;
+  },
+  // Everything already known about a role's company: the ready-made guide and anything the AI found before.
+  guide: (r) => {
+    const saved = read("insights.json", {}),
+      g = guides.find(guideBook(), r.company, r.url);
+    return {
+      guide: g,
+      interviews: guides.interviews(g, r.title, require("./core.cjs").word),
+      found: Object.fromEntries(
+        Object.keys(guides.prompts).map((k) => [k, saved[guides.slot(k, r)]]),
+      ),
+    };
+  },
+  // Looks further with the user's AI, only when they ask. The result is kept.
+  research: async (kind, r) => {
+    if (!guides.prompts[kind]) throw Error("Unknown request.");
+    if (!agents.cli(selected(prefs.config)))
+      throw Error(
+        "This needs Claude Code or Codex, because it searches the web. You can choose one on the AI page.",
+      );
+    const answer = await api.ask(
+      "Research",
+      guides.prompts[kind] +
+        "\n" +
+        JSON.stringify({
+          company: r.company,
+          role: r.title,
+          location: r.location,
+          posting: r.url,
+        }),
+    );
+    const v = guides.clean(kind, agents.json(answer));
+    if (!v) throw Error("Your AI couldn't find anything reliable.");
+    write("insights.json", {
+      ...read("insights.json", {}),
+      [guides.slot(kind, r)]: v,
+    });
+    return v;
   },
   updates: () => checkUpdate(true),
   install: async () => {

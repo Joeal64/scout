@@ -6,7 +6,6 @@ final class OnboardingModel: ObservableObject {
     let settings: SettingsModel
     init(store: ConfigStore) {
         settings = SettingsModel(store: store)
-        if store.isFirstRun { settings.c.profile.looking_for = "" }
     }
 }
 
@@ -42,13 +41,13 @@ struct OnboardingView: View {
                 case 3:
                     SearchBrief(model: s)
                     Picker("Level", selection: $s.c.profile.level) {
-                        Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior"); Text("Mid-level").tag("mid"); Text("Senior").tag("senior")
+                        Text("Student / internship").tag("student"); Text("Graduate").tag("graduate"); Text("Junior").tag("junior"); Text("Mid-level").tag("mid"); Text("Senior").tag("senior"); Text("Any level").tag("any")
                     }.onChange(of:s.c.profile.level) { _,level in
                         SearchProposal(level:level).apply(to:&s.c)
                     }
 
                 case 4:
-                    ListField(label: "Locations", items: $s.c.locations, hint: "Dublin, Ireland, London")
+                    ListField(label: "Locations", items: $s.c.locations, hint: "Manchester, Berlin, Canada")
                     Toggle("Include remote roles", isOn: $s.c.remote_ok)
                     Picker("Posted within", selection: $s.c.posted_within_days) {
                         Text("Last 24 hours").tag(1); Text("Last 7 days").tag(7); Text("Last 30 days").tag(30); Text("Any time").tag(0)
@@ -67,7 +66,8 @@ struct OnboardingView: View {
                     if m.step > 0 { Button("Back") { m.step -= 1 } }
                     Spacer()
                     if (1...2).contains(m.step) { Button("Skip for now") { if m.step == 1 { s.c.ai.mode = "none" }; m.step += 1 } }
-                    if m.step < 5 { Button(m.step == 0 ? "Get started" : "Continue") { m.step += 1 }.keyboardShortcut(.defaultAction) }
+                    if m.step < 5 { Button(m.step == 0 ? "Get started" : "Continue") { m.step += 1 }.keyboardShortcut(.defaultAction)
+                        .disabled(m.step == 3 && s.c.field_keywords.isEmpty).help(m.step == 3 && s.c.field_keywords.isEmpty ? "Add a job title first" : "") }
                     else {
                         Button("Later") { if s.save() { finish(false) } }
                         Button("Run first scan") { if s.save() { finish(true) } }.keyboardShortcut(.defaultAction)

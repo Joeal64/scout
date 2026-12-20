@@ -583,3 +583,56 @@ details {
 .interest [data-range="High"] {
   color: light-dark(#aa3b19, #ff926f);
 }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 14px;
+}
+.guide ol,
+.guide ul {
+  padding-left: 22px;
+  margin: 8px 0 14px;
+}
+.guide li {
+  margin-bottom: 7px;
+}
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.menu {
+  position: fixed;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 150px;
+  padding: 5px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 22%);
+}
+.menu button {
+  justify-content: flex-start;
+  background: none;
+  text-align: left;
+  padding: 6px 10px;
+}
+.menu button:hover,
+.menu button:focus {
+  background: var(--hover);
+}
+.tabs small {
+  margin-left: 6px;
+  color: inherit;
+  opacity: 0.75;
+}
+.tabs + section {
+  margin-top: 14px;
+}
+.task .title {
+  padding: 0;
+  display: inline;
+}
