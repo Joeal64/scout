@@ -59,11 +59,11 @@ extension AppModel {
     func control(_ action:String) {
         guard busy, canControl else { return }
         if config.usesWorkspace {
-            do { try action.write(toFile:config.workspace + "/runs/\(today())_morning.control",atomically:true,encoding:.utf8); refresh() }
+            do { try action.write(toFile:config.workspace + "/runs/\(scanDay)_morning.control",atomically:true,encoding:.utf8); refresh() }
             catch { launchError = "Couldn’t update the scan. Check that the workspace folder is available." }
             return
         }
-        let url = URL(fileURLWithPath:RunStore.folder(for:today(),config)+"/control.json")
+        let url = URL(fileURLWithPath:RunStore.folder(for:scanDay,config)+"/control.json")
         do { try JSONEncoder().encode(["action":action]).write(to:url,options:.atomic); refresh() }
         catch { launchError = "Couldn’t update the scan. Check that the run folder is available." }
     }
@@ -74,7 +74,7 @@ extension AppModel {
         !config.usesWorkspace || (!live.isReview && (try? String(contentsOfFile:config.workspace+"/morning.sh",encoding:.utf8))?.contains("_morning.control") == true)
     }
     var reviewing:Bool { config.usesWorkspace ? live.isReview : live.stats.reviewing == true }
-    private var skipFile:String { config.workspace + "/runs/\(today())_morning.skip" }
+    private var skipFile:String { config.workspace + "/runs/\(scanDay)_morning.skip" }
     /// Your own scanner has to support it too. Scout checks before offering the button.
     var canSkip:Bool {
         guard busy, reviewing else { return false }
@@ -88,6 +88,7 @@ extension AppModel {
 }
 struct LiveScan: View {
     @ObservedObject var model: AppModel
+    @ModelState private var pending:String? = nil
     var body: some View {
         let s = model.live.stats
         let paused = s.state == "paused" || s.state == "pausing"
@@ -95,13 +96,17 @@ struct LiveScan: View {
             HStack {
                 Text(model.config.usesWorkspace ? model.live.detail : s.current).font(.headline).fixedSize(horizontal:false,vertical:true)
                 Spacer()
-                if model.canSkip { Button("Skip review") { model.skipReview() }.help("Keep the matches now without waiting for the AI") }
+                if model.canSkip { Button("Skip review") { pending = "Skipping review…"; model.skipReview() }.help("Keep the matches now without waiting for the AI") }
                 Button("Scan log") { model.console.open(model,terminal:true) }
                 if model.canControl {
-                    Button(paused ? "Resume" : "Pause") { model.control(paused ? "resume" : "pause") }
-                    Button("Stop",role:.destructive) { model.control("stop") }
+                    Button(paused ? "Resume" : "Pause") { pending = paused ? "Resuming…" : "Pausing…"; model.control(paused ? "resume" : "pause") }
+                    Button("Stop",role:.destructive) { pending = "Stopping…"; model.control("stop") }
                 }
-            }.disabled(s.state == "stopping")
+            }.disabled(pending != nil || s.state == "pausing" || s.state == "stopping")
+            .onChange(of:s.state) { _,_ in pending = nil }
+            .onChange(of:model.reviewing) { _,_ in pending = nil }
+            .onChange(of:model.launchError) { _,_ in if !model.launchError.isEmpty { pending = nil } }
+            if let pending { Text(pending).font(.callout).foregroundStyle(.secondary) }
             if model.config.usesWorkspace && (model.live.raw.contains("DONE (exit ") || model.live.isReview || model.live.percent == 0) {
                 ProgressView().progressViewStyle(.linear)
             } else if model.config.usesWorkspace {

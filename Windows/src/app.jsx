@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef, useId } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Network,
@@ -209,6 +209,7 @@ function Tabs({ names, value, set, counts = {} }) {
       {names.map((n) => (
         <button
           key={n}
+          aria-pressed={value === n}
           className={value === n ? "chosen" : ""}
           onClick={() => set(n)}
         >
@@ -229,13 +230,25 @@ function Panel({ title, children }) {
 }
 function Dialog({ title, close, children, wide = false }) {
   const ref = useRef();
+  const headingId = useId();
   useEffect(() => {
-    ref.current.showModal();
+    const dialog = ref.current;
+    const opener = document.activeElement;
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
   return (
-    <dialog ref={ref} onCancel={close} className={wide ? "wide" : ""}>
+    <dialog
+      aria-labelledby={headingId}
+      ref={ref}
+      onCancel={close}
+      className={wide ? "wide" : ""}
+    >
       <div className="row dialogHead">
-        <h2>{title}</h2>
+        <h2 id={headingId}>{title}</h2>
         <i />
         <button aria-label="Close" onClick={close}>
           <X />
@@ -1070,11 +1083,12 @@ function Chat({ close, c, live }) {
     [messages, set] = useState([]),
     [question, type] = useState(""),
     [busy, wait] = useState(false),
-    bottom = useRef();
+    bottom = useRef(),
+    [following, follow] = useState(true);
   const name = platforms[selected(c)];
   useEffect(() => {
-    bottom.current?.scrollIntoView();
-  }, [messages, tab, live.message]);
+    if (following) bottom.current?.scrollIntoView({ block: "end" });
+  }, [messages, tab, live.message, following]);
   async function send() {
     if (!question.trim() || busy) return;
     const next = [
@@ -1116,13 +1130,28 @@ function Chat({ close, c, live }) {
       }}
     >
       <div className="row">
-        <Tabs names={["Ask", "Scan log"]} value={tab} set={setTab} />
+        <Tabs
+          names={["Ask", "Scan log"]}
+          value={tab}
+          set={(v) => {
+            follow(true);
+            setTab(v);
+          }}
+        />
         <i />
         <Btn disabled={busy} onClick={() => set([])}>
           Clear chat
         </Btn>
       </div>
-      <div className="conversation">
+      <div
+        className="conversation"
+        tabIndex={0}
+        aria-label={tab}
+        onScroll={(e) => {
+          const box = e.currentTarget;
+          follow(box.scrollHeight - box.scrollTop - box.clientHeight < 32);
+        }}
+      >
         {tab === "Scan log" ? (
           <pre>{live.log?.join("\n") || "No scans in this session."}</pre>
         ) : messages.length ? (
@@ -1149,6 +1178,7 @@ function Chat({ close, c, live }) {
         )}
         <div ref={bottom} />
       </div>
+      {!following && <Btn onClick={() => follow(true)}>Jump to latest</Btn>}
       {tab === "Ask" && (
         <>
           <Toggle
@@ -1526,9 +1556,18 @@ function Interest({ r, tracker, track, s }) {
     </div>
   );
 }
-function Roles({ roles, tracker, track, modal, sources, filter = true }) {
-  const [query, type] = useState(""),
-    [undo, hide] = useState();
+function Roles({
+  roles,
+  tracker,
+  track,
+  modal,
+  sources,
+  filter = true,
+  query = "",
+  type = () => {},
+}) {
+  const [undo, hide] = useState(),
+    [priorStage, rememberStage] = useState();
   const visible = interest
     .order(roles, tracker, sources)
     .filter(
@@ -1541,6 +1580,22 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
     );
   return (
     <>
+      {priorStage && (
+        <div className="row">
+          Stage changed{" "}
+          <Btn
+            onClick={async () => {
+              const entries = { ...tracker.entries };
+              if (priorStage.entry) entries[priorStage.key] = priorStage.entry;
+              else delete entries[priorStage.key];
+              await track({ entries });
+              rememberStage(null);
+            }}
+          >
+            Undo stage change
+          </Btn>
+        </div>
+      )}
       {filter && (
         <>
           <h4>
@@ -1608,13 +1663,14 @@ function Roles({ roles, tracker, track, modal, sources, filter = true }) {
               <select
                 aria-label={"Stage for " + r.title}
                 value={entry?.stage || ""}
-                onChange={(e) => {
+                onChange={async (e) => {
                   const entries = { ...tracker.entries },
                     stage = e.target.value;
                   if (stage)
                     entries[k] = { role: r, stage, updated: Date.now() };
                   else delete entries[k];
-                  track({ entries });
+                  await track({ entries });
+                  rememberStage({ key: k, entry });
                 }}
               >
                 <option value="">{entry ? "Remove" : "Save…"}</option>
@@ -1658,13 +1714,32 @@ const factList = (f) => Object.keys(factNames).flatMap((k) => f?.[k] || []);
 // What the post says about pay, office days, contract and time off.
 function JobFacts({ r }) {
   const [f, set] = useState(factList(r.facts).length ? r.facts : null);
+  const [failed, fail] = useState(false);
   useEffect(() => {
-    if (!f) call("facts", r).then(set, () => set({}));
-  }, []);
+    let active = true;
+    fail(false);
+    set(factList(r.facts).length ? r.facts : null);
+    if (!factList(r.facts).length)
+      call("facts", r).then(
+        (v) => {
+          if (active) set(v);
+        },
+        () => {
+          if (active) fail(true);
+        },
+      );
+    return () => {
+      active = false;
+    };
+  }, [r.url]);
   return (
     <div className="panel facts">
-      {!f ? (
-        <p className="muted">Reading the job post…</p>
+      {failed ? (
+        <p role="status">Scout couldn’t read the job post.</p>
+      ) : !f ? (
+        <p className="muted" role="status">
+          Reading the job post…
+        </p>
       ) : factList(f).length ? (
         Object.entries(factNames).map(
           ([k, name]) =>
@@ -2258,6 +2333,19 @@ function Tasks({ tasks, tracker, track, c, kind, modal, seeAll }) {
                       Prepare
                     </Btn>
                   )}
+                  <Btn
+                    aria-label={"Actions for " + t.company + " " + t.what}
+                    onClick={(e) => {
+                      const box = e.currentTarget.getBoundingClientRect();
+                      open({
+                        t,
+                        x: Math.min(box.left, innerWidth - 170),
+                        y: Math.min(box.bottom, innerHeight - 125),
+                      });
+                    }}
+                  >
+                    Actions
+                  </Btn>
                   <Link url={t.url}>Open link</Link>
                   <Link url={gmail}>
                     {t.gmail ? "Open Gmail" : "Search Gmail"}
@@ -2269,7 +2357,16 @@ function Tasks({ tasks, tracker, track, c, kind, modal, seeAll }) {
         );
       })}
       {menu && (
-        <div className="menu" role="menu" style={{ left: menu.x, top: menu.y }}>
+        <div
+          className="menu"
+          role="group"
+          aria-label="Deadline actions"
+          style={{ left: menu.x, top: menu.y }}
+          ref={(node) => {
+            if (node && !node.contains(document.activeElement))
+              node.querySelector("button")?.focus({ preventScroll: true });
+          }}
+        >
           {(tab === "Completed"
             ? [["Reopen", () => reopen(menu.t)]]
             : [
@@ -2355,7 +2452,20 @@ function TaskForm({ t, tracker, track, close }) {
   );
 }
 function Progress({ l, chat }) {
-  const control = (a) => call("control", a);
+  const [pending, setPending] = useState("");
+  useEffect(() => {
+    setPending("");
+  }, [l.paused, l.reviewing]);
+  const control = async (action) => {
+    if (pending) return;
+    setPending(action);
+    try {
+      await call("control", action);
+    } catch (error) {
+      setPending("");
+      throw error;
+    }
+  };
   return (
     <Panel>
       <div className="row">
@@ -2364,7 +2474,11 @@ function Progress({ l, chat }) {
         <i />
         {l.percent}%
       </div>
-      <progress max="100" value={l.percent} />
+      <progress
+        aria-label="Scan progress"
+        max="100"
+        value={l.total || l.workspace ? l.percent : undefined}
+      />
       <p>
         {l.workspace ? (
           "Workspace scan"
@@ -2380,17 +2494,36 @@ function Progress({ l, chat }) {
           {r.title} · {r.company}
         </p>
       ))}
+      {pending && (
+        <p role="status">
+          {
+            {
+              pause: "Pausing…",
+              resume: "Resuming…",
+              stop: "Stopping…",
+              skip: "Skipping review…",
+            }[pending]
+          }
+        </p>
+      )}
       <div className="row">
         {(!l.workspace || l.canControl) && (
           <>
-            <Btn onClick={() => control(l.paused ? "resume" : "pause")}>
+            <Btn
+              disabled={!!pending}
+              onClick={() => control(l.paused ? "resume" : "pause")}
+            >
               {l.paused ? "Resume" : "Pause"}
             </Btn>
-            <Btn onClick={() => control("stop")}>Stop</Btn>
+            <Btn disabled={!!pending} onClick={() => control("stop")}>
+              Stop
+            </Btn>
           </>
         )}
         {l.reviewing && (!l.workspace || l.canSkip) && (
-          <Btn onClick={() => control("skip")}>Skip review</Btn>
+          <Btn disabled={!!pending} onClick={() => control("skip")}>
+            Skip review
+          </Btn>
         )}
         <i />
         <Btn onClick={chat}>Ask agent</Btn>
@@ -2494,6 +2627,12 @@ function Feedback() {
 }
 
 function App() {
+  const article = useRef(null),
+    positions = useRef({});
+  const [results, setResults] = useState(null),
+    [waitingResults, setWaitingResults] = useState(false);
+  const [queries, setQueries] = useState({});
+
   const [sharing, setSharing] = useState(false);
   useEffect(() => {
     call("sharing").then(setSharing);
@@ -2534,6 +2673,27 @@ function App() {
       update((old) => ({ ...old, ...x }));
     });
   }, []);
+  useEffect(() => {
+    if (article.current)
+      article.current.scrollTop = positions.current[page] || 0;
+  }, [page, d?.ready]);
+  useEffect(() => {
+    const roles = d?.summary?.roles;
+    if (!roles) return;
+    const visible = new Set((results || []).map(roleKey));
+    const hasNew = roles.some((role) => !visible.has(roleKey(role)));
+    if (
+      results &&
+      hasNew &&
+      page === "Today" &&
+      (modal || queries.Today || (article.current?.scrollTop || 0) > 32)
+    ) {
+      setWaitingResults(true);
+    } else {
+      setResults(roles);
+      setWaitingResults(false);
+    }
+  }, [d?.summary]);
   if (!d || !c) return <p>{msg || "Opening Scout…"}</p>;
   const { tracker, live, summary: r, history, packs } = d;
   const change = (v) => set({ ...c, ...v }),
@@ -2546,7 +2706,14 @@ function App() {
     entries = Object.values(tracker.entries).sort(
       (a, b) => b.updated - a.updated,
     ),
-    props = { tracker, track, modal: show, sources: d.config.sources },
+    props = {
+      tracker,
+      track,
+      modal: show,
+      sources: d.config.sources,
+      query: queries[page] || "",
+      type: (value) => setQueries((q) => ({ ...q, [page]: value })),
+    },
     tasks = [...Object.values(tracker.tasks), ...(r?.deadlines || [])].sort(
       (a, b) => a.due.localeCompare(b.due),
     );
@@ -2558,22 +2725,36 @@ function App() {
   };
   const navigate = (p) => {
     if (p === "Ask agent") return chat();
-    if (
-      page !== p &&
-      ["Settings", "Setup", "AI"].includes(page) &&
-      JSON.stringify(d.config) !== JSON.stringify(c)
-    )
-      set(d.config);
     go(p);
-    browse(null);
   };
   const finish = async (run) => {
+    if (run) {
+      const feeds = Object.keys(boards).some((key) => c.sources[key]);
+      if (
+        !feeds &&
+        !(
+          c.sources.agent_sites.length &&
+          ["claude", "codex", "alternate"].includes(c.ai.mode)
+        ) &&
+        !c.workspace &&
+        !c.sources.packs.length &&
+        !c.sources.companies.length
+      ) {
+        toast("Choose a job board or company source before running a scan.");
+        return;
+      }
+    }
     await call("save", c, true);
     go("Today");
     if (run) await call("run");
   };
   const run = (
-    <Btn primary disabled={live.running} onClick={() => show({ run: true })}>
+    <Btn
+      primary
+      style={{ minWidth: 132 }}
+      disabled={live.running}
+      onClick={() => show({ run: true })}
+    >
       {live.running ? <Clock /> : r ? <RotateCw /> : <Play />}
       {live.running ? "Scanning…" : r ? "Run Scan Again" : "Run Scan"}
     </Btn>
@@ -2607,10 +2788,16 @@ function App() {
                   <span
                     className={
                       "icon " +
-                      (r.errors.length || r.agentProblem ? "amber" : "")
+                      (r.errors.length ||
+                      r.agentProblem ||
+                      /stopped|partial/i.test(r.state)
+                        ? "amber"
+                        : "")
                     }
                   >
-                    {r.errors.length || r.agentProblem ? (
+                    {r.errors.length ||
+                    r.agentProblem ||
+                    /stopped|partial/i.test(r.state) ? (
                       <CircleAlert />
                     ) : (
                       <Check />
@@ -2651,7 +2838,23 @@ function App() {
             <Btn onClick={studio}>
               <FilePenLine /> Tailor CV
             </Btn>
-            {r && <Roles {...props} roles={roles} />}
+            {waitingResults && (
+              <div className="row" role="status">
+                New scan matches available{" "}
+                <Btn
+                  onClick={() => {
+                    setResults(roles);
+                    setWaitingResults(false);
+                  }}
+                >
+                  Show new matches
+                </Btn>
+              </div>
+            )}
+            {live.running && r && (
+              <p className="muted">Saved results · {r.date}</p>
+            )}
+            {r && <Roles {...props} roles={results || roles} />}
             <Tasks
               {...props}
               tasks={tasks}
@@ -2937,12 +3140,20 @@ function App() {
               )}
               {run}
             </header>
-            <article key={page}>{content()}</article>
+            <article
+              key={page}
+              ref={article}
+              onScroll={(e) => {
+                positions.current[page] = e.currentTarget.scrollTop;
+              }}
+            >
+              {content()}
+            </article>
             {["Settings", "Setup", "AI"].includes(page) && (
               <footer>
                 <small>
                   {JSON.stringify(d.config) !== JSON.stringify(c) &&
-                    "Save your changes before leaving this page."}
+                    "Unsaved changes. Scans use your saved settings."}
                 </small>
                 <i />
                 <Btn onClick={() => set(d.config)}>Revert</Btn>

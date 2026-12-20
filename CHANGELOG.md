@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.2] - 2026-12-20
+
+- Settings drafts stay available as you navigate. Scans use the saved configuration.
+- Scout keeps saved results visible during a rerun and offers to show new matches when updating the list would interrupt you.
+- Scout retains more of your place in results and reports. Windows dialogs return focus to the control that opened them.
+- Role stage changes have Undo. Deadline actions are accessible by keyboard.
+- Scan controls show pending actions, job details distinguish loading errors from missing information, and logs let you return to the latest entry.
+
 ## [0.5.1] - 2026-12-20
 
 ### Changed

@@ -4,6 +4,8 @@ import ServiceManagement
 
 final class AppModel: ObservableObject {
     let store = ConfigStore()
+    lazy var settingsDraft = SettingsModel(store:store)
+    let todayFilter = ResultFilter()
     let kit = KitModel()
     let console = AgentConsole()
     let feedback = FeedbackModel()
@@ -14,12 +16,14 @@ final class AppModel: ObservableObject {
     @Published var errors: [String] = []
     @Published var update: String? = nil   // newer version tag, if any
     var config: Config { store.config }
+    @Published private(set) var activeScanDay: String?
+    var scanDay: String { activeScanDay ?? today() }
 
     func refresh() {
-        let c = config
+        let c = config, day = scanDay
         DispatchQueue.global().async {
-            let l = RunStore.live(c), h = RunStore.history(c), e = RunStore.errors(c)
-            DispatchQueue.main.async { guard !self.launching else { return }; self.live = l; self.history = h; self.errors = e; self.console.configure(self.config); self.console.observe(l) }
+            let l = RunStore.live(c, day:day), h = RunStore.history(c), e = RunStore.errors(c)
+            DispatchQueue.main.async { guard !self.launching, day == self.scanDay else { return }; self.live = l; self.history = h; self.errors = e; self.console.configure(self.config); self.console.observe(l) }
         }
     }
 
@@ -49,7 +53,7 @@ final class AppModel: ObservableObject {
     func startRun(repeatRun: Bool = false, retryAgent: String? = nil) {
         let c = config, day = today()
         guard retryAgent == nil || !c.usesWorkspace else { return }
-        guard !launching, !ManualScan.running(day,c), repeatRun || !RunStore.alreadyRan(day,c) else { return }
+        guard !launching, activeScanDay == nil, !ManualScan.running(day,c), repeatRun || !RunStore.alreadyRan(day,c) else { return }
         launching = true; launchError = ""
         var moved:[(URL,URL)] = []
         let p = Process()
@@ -75,10 +79,12 @@ final class AppModel: ObservableObject {
                         UsageTotals.record(scan:true)
                     }
                     if process.terminationStatus != 0 { self.launchError = "The scanner stopped. Check the report and your source settings." }
+                    self.activeScanDay = nil
                     self.refresh()
                 }
             }
             try p.run()
+            activeScanDay = day
             live = LiveState(percent:0,phase:"scanning",detail:"Starting scan…")
             errors = []
             if repeatRun {
@@ -107,7 +113,7 @@ struct SidebarButton: View {
     @StateObject private var hover = HoverBox()
     var body: some View {
         let on = m.page == id
-        Button { m.page = id; m.selectedRun = nil } label: {
+        Button { m.page = id } label: {
             HStack(spacing: 8) { Image(systemName: icon).foregroundStyle(on ? ink : ink).frame(width: 19); Text(title).fontWeight(on ? .semibold : .regular); Spacer() }
                 .padding(.horizontal, 10).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -157,13 +163,17 @@ struct DashboardView: View {
             .background(Color(nsColor:.windowBackgroundColor))
             Divider()
             VStack(spacing:0) {
+                if tracker.stageUndo != nil && (m.page == "today" || m.page == "applications") {
+                    HStack { Text("Role stage changed"); Button("Undo stage change") { tracker.undoStage() }; Spacer() }
+                        .font(.callout).padding(.horizontal,24).padding(.vertical,6)
+                }
                 if !tracker.warning.isEmpty { Text(tracker.warning).foregroundStyle(.red).padding(8) }
                 switch m.page {
                 case "applications": ApplicationsPage(config:m.config)
                 case "report": ReportPage(m: m)
                 case "history": HistoryPage(m: m)
                 case "kit": ApplicationKit(kit:m.kit,roles:RunStore.summary(for:today(),m.config)?.roles ?? [])
-                case "settings": SettingsPage(model: SettingsModel(store: m.store), onSaved: { m.refresh() })
+                case "settings": SettingsPage(model: m.settingsDraft, onSaved: { m.refresh() })
                 case "feedback": FeedbackPage(draft:m.feedback)
                 case "about": AboutPage(m: m)
                 case "ai": AIPage(m: m)
@@ -180,13 +190,23 @@ struct DashboardView: View {
     }
 }
 
+private struct TodayScrollOffset: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
 struct TodayPage: View {
     @ObservedObject var m: AppModel
     @ObservedObject var tracker = Tracker.shared
+    @ModelState private var displayedRoles: [Role]? = nil
+    @ModelState private var hasNewResults = false
+    @ModelState private var readingBelowHeader = false
     var body: some View {
-        let s = RunStore.summary(for:today(),m.config)
+        let s = RunStore.summary(for:m.scanDay,m.config) ?? m.history.first.flatMap { RunStore.summary(for:$0.date,m.config) }
         let warnings = Array(Set(m.errors + (s?.errors ?? []))).sorted()
-        let matches = s?.roles ?? []
+        let latestRoles = s?.roles ?? []
+        let matches = displayedRoles ?? latestRoles
+        let partial = !warnings.isEmpty || s?.agentProblem != nil || s?.headline?.hasPrefix("Stopped early") == true
         // A failed AI check isn't a missing job board.
         let onlyReview = !warnings.isEmpty && warnings.allSatisfy { $0.hasPrefix("Codex ") || $0.hasPrefix("Claude Code ") }
         let closing = tracker.tasks(m.config).filter { !tracker.isDone($0) }.sorted { (daysUntil($0.due) ?? 999) < (daysUntil($1.due) ?? 999) }
@@ -197,12 +217,16 @@ struct TodayPage: View {
                     Text(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide))).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if s != nil { Button("View report") { m.showReport(today()) }.controlSize(.large) }
+                if s != nil { Button("View report") { m.showReport(s?.date ?? m.scanDay) }.controlSize(.large) }
                 ScanControl(model:m)
             }.padding(.leading,24).padding(.vertical,18)
             Divider()
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment:.leading,spacing:22) {
+                    Color.clear.frame(height:0).background(GeometryReader { proxy in
+                        Color.clear.preference(key:TodayScrollOffset.self,value:proxy.frame(in:.named("scoutToday")).minY)
+                    }).accessibilityHidden(true)
                     if !m.launchError.isEmpty { Label(m.launchError,systemImage:"exclamationmark.triangle") }
                     if m.busy {
                         LiveScan(model:m)
@@ -211,8 +235,8 @@ struct TodayPage: View {
                             ReviewRecovery(message:problem,key:key) { m.startRun(repeatRun:true,retryAgent:$0) }
                         }
                         HStack(alignment:.top,spacing:12) {
-                            Image(systemName:warnings.isEmpty ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                                .font(.title2).foregroundStyle(warnings.isEmpty ? Color.green : Color.orange)
+                            Image(systemName:partial ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                                .font(.title2).foregroundStyle(partial ? Color.orange : Color.green)
                             VStack(alignment:.leading,spacing:6) {
                                 Text(s.headline?.hasPrefix("Stopped early") == true ? "Partial results" : warnings.isEmpty ? (s.agentProblem == nil ? "Scan complete" : s.agentProblem?.hasPrefix("You skipped") == true ? "Matches saved" : "Matches saved without a full review") : (onlyReview ? "Scan complete. The AI check didn’t finish" : "Some sources were unavailable")).font(.headline)
                                 Text(s.headline ?? "Review the results below.").foregroundStyle(.secondary).textSelection(.enabled)
@@ -228,9 +252,16 @@ struct TodayPage: View {
                         Label("Run a scan to check your selected job boards.",systemImage:"magnifyingglass").font(.headline)
                         Button("Review search preferences") { m.page = "settings" }.buttonStyle(InkLink())
                     }
+                    if hasNewResults {
+                        HStack {
+                            Text("New scan matches available")
+                            Button("Show new matches") { displayedRoles = latestRoles; hasNewResults = false }
+                        }
+                    }
                     if !matches.isEmpty {
+                        if m.busy { Text("Saved results · " + (s?.date ?? today())).font(.caption).foregroundStyle(.secondary) }
                         CVLaunch(studio:m.kit.studio,kit:m.kit,roles:matches)
-                        RoleResults(roles:matches,incomplete:!warnings.isEmpty).id(s?.date)
+                        RoleResults(roles:matches,incomplete:partial,filter:m.todayFilter)
                     }
                     if let s, let ex = s.excluded, !ex.isEmpty { RuledOutSection(items: ex) }
                     if !closing.isEmpty || tracker.lastTask != nil { DueSoon(tasks:closing) { m.page = "applications" } }
@@ -241,7 +272,29 @@ struct TodayPage: View {
                         }
                     }
                 }.frame(maxWidth:.infinity,alignment:.leading).padding(24)
-            }.background(Color(nsColor:.textBackgroundColor))
+            }.coordinateSpace(name:"scoutToday")
+                .onPreferenceChange(TodayScrollOffset.self) { readingBelowHeader = $0 < -24 }
+                .onAppear {
+                    displayedRoles = latestRoles
+                    if let anchor = m.todayFilter.anchor {
+                        DispatchQueue.main.async { reader.scrollTo(anchor,anchor:.top) }
+                    }
+                }
+                .onPreferenceChange(ScoutVisibleRoleRows.self) { rows in
+                    if let first = rows.min(by:{$0.value < $1.value}) { m.todayFilter.anchor = first.key }
+                }
+                .onChange(of:latestRoles) { old, new in
+                    let visible = Set((displayedRoles ?? old).map(\.key))
+                    if !visible.isEmpty && new.contains(where:{!visible.contains($0.key)}) &&
+                        (readingBelowHeader || !m.todayFilter.query.isEmpty) {
+                        hasNewResults = true
+                    } else {
+                        displayedRoles = new
+                        hasNewResults = false
+                    }
+                }
+                .background(Color(nsColor:.textBackgroundColor))
+            }
         }
     }
 }

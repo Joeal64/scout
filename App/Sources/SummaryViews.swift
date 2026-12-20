@@ -89,7 +89,16 @@ struct DeadlineRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(d.due ?? "").font(.system(size: 11, weight: .medium))
-                AssessmentActions(task:d)
+                HStack {
+                    AssessmentActions(task:d)
+                    Menu("Actions") {
+                        if Tracker.shared.isDone(d) { Button("Reopen") { Tracker.shared.reopen(d) } }
+                        else {
+                            Button("Mark complete") { Tracker.shared.finish(d) }
+                            Button("Dismiss") { Tracker.shared.dismiss(d) }
+                        }
+                    }.controlSize(.small)
+                }
             }
         }
         .contentShape(Rectangle())

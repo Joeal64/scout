@@ -197,7 +197,7 @@ precondition(LinkedInInterest.parse("Over 100 applicants")?.band == "High")
 precondition(LinkedInInterest.parse("1,234 people clicked apply")?.clicks == true)
 precondition(LinkedInInterest.parse("15+ applicants")?.band == "")
 precondition(LinkedInInterest.parse("5 applicants last month") == nil)
-let liNow = Date().timeIntervalSince1970*1000
+let liNow = Date().timeIntervalSince1970*1000 - 1000
 precondition(LinkedInInterest(label:"12 applicants",at:liNow).exact == 12)
 precondition(LinkedInInterest(label:"12 applicants",at:liNow-90000000).exact == nil)
 precondition(LinkedInInterest(label:"12 people clicked apply",at:liNow).exact == nil)
@@ -325,3 +325,9 @@ for c in cvCases {
     precondition(CVDigest(CVDigest.clean(raw)) == d, "\(c.name) changes when read twice")
 }
 print("\(cvCases.count) made-up CVs read correctly")
+
+let previousStage = tracker.data.entries[role.key]?.stage
+tracker.mark(role, .offer)
+precondition(tracker.data.entries[role.key]?.stage == .offer)
+tracker.undoStage()
+precondition(tracker.data.entries[role.key]?.stage == previousStage)

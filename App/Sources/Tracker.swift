@@ -37,6 +37,7 @@ final class Tracker: ObservableObject {
     @Published private(set) var data = Records()
     @Published var warning = ""
     @Published var lastHidden: Role?
+    @Published private(set) var stageUndo: (key:String, entry:Entry?, hidden:Bool)?
     @Published var lastTask: (task: Deadline, done: Bool)?
     private var locked = false
     init(folder: String = Paths.support) {
@@ -55,7 +56,18 @@ final class Tracker: ObservableObject {
         } catch { warning = "Couldn’t save changes. Check disk space and try again."; return false }
     }
     func mark(_ role: Role, _ stage: Stage) {
-        if edit({ $0.entries[role.key] = Entry(role:role,stage:stage); $0.hidden.remove(role.key) }) { UsageTotals.record(scan:false) }
+        let previous = (key:role.key, entry:data.entries[role.key], hidden:data.hidden.contains(role.key))
+        if edit({ $0.entries[role.key] = Entry(role:role,stage:stage); $0.hidden.remove(role.key) }) {
+            stageUndo = previous
+            UsageTotals.record(scan:false)
+        }
+    }
+    func undoStage() {
+        guard let old = stageUndo else { return }
+        if edit({
+            $0.entries[old.key] = old.entry
+            if old.hidden { $0.hidden.insert(old.key) }
+        }) { stageUndo = nil }
     }
     func hide(_ role: Role) {
         if edit({ $0.hidden.insert(role.key) }) { lastHidden = role }

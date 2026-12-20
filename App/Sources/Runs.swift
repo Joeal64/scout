@@ -74,8 +74,8 @@ enum RunStore {
         return try? JSONDecoder().decode(Summary.self, from: d)
     }
 
-    static func live(_ c: Config) -> LiveState {
-        let day = today(); var s = LiveState()
+    static func live(_ c: Config, day: String = today()) -> LiveState {
+        var s = LiveState()
         if c.usesWorkspace {
             let line = shell("./scan_progress.sh \(day)", in: c.workspace)
             s.raw = line

@@ -70,6 +70,12 @@ struct Config: Codable {
     var posted_within_days = 0          // 0 = any time; otherwise 1, 7 or 30
     var big_firm_internships = false
     var sources = Sources()
+    var hasScanSources: Bool {
+        let s = sources
+        return usesWorkspace || !s.packs.isEmpty || !s.companies.isEmpty ||
+            [s.arbeitnow,s.remotive,s.gradireland,s.linkedin,s.simplify,s.remoteok,s.himalayas,s.jobicy,s.workingnomads].contains(true) ||
+            (!s.agent_sites.isEmpty && ["claude","codex","alternate"].contains(ai.mode))
+    }
     var local_part_time = Local()
     var schedule = Schedule()
     var ai = AI()

@@ -50,7 +50,7 @@ struct ScanControl: View {
             Button { model.manualScan() } label: {
                 Label(busy ? (paused ? "Paused" : model.reviewing ? "Reviewing…" : "Scanning…") : model.live.isDone ? "Run Scan Again" : "Run Scan",
                       systemImage: busy ? (paused ? "pause.fill" : "clock") : model.live.isDone ? "arrow.clockwise" : "play.fill")
-                    .font(.headline).frame(minWidth:110)
+                    .font(.headline).frame(minWidth:132)
             }.controlSize(.large).buttonStyle(InkButton()).keyboardShortcut("r",modifiers:.command)
                 .disabled(busy).accessibilityHint("Checks your selected job sources now")
         }.padding(.trailing,model.page == "today" ? 18 : 0)

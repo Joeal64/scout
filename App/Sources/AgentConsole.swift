@@ -161,9 +161,23 @@ final class AgentConsole:ObservableObject {
     }
 }
 
+private struct ConsoleTailVisible: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 struct ConsoleView:View {
     @ObservedObject var chat:AgentConsole
     @ObservedObject var model:AppModel
+    @ModelState private var followLatest = true
+    @ModelState private var wasAtTail = true
+    private var tail: some View {
+        Color.clear.frame(height:1).background(GeometryReader { proxy in
+            let viewport = proxy.bounds(of:.scrollView)?.height ?? 0
+            let y = proxy.frame(in:.scrollView).maxY
+            Color.clear.preference(key:ConsoleTailVisible.self,value:y <= viewport + 24 && y >= 0)
+        }).accessibilityHidden(true)
+    }
     var body:some View {
         VStack(spacing:12) {
             HStack {
@@ -172,7 +186,7 @@ struct ConsoleView:View {
                 Picker("View",selection:$chat.tab) {
                     Text("Ask").tag(0)
                     Text("Scan log").tag(1)
-                }.labelsHidden().pickerStyle(.segmented).frame(width:166)
+                }.labelsHidden().pickerStyle(.segmented).frame(width:166).onChange(of:chat.tab) { wasAtTail = true }
                 Button("Clear") {
                     if chat.tab == 0 { chat.clear() } else { chat.log = [] }
                 }.disabled(chat.busy && chat.tab == 0)
@@ -180,11 +194,16 @@ struct ConsoleView:View {
             if chat.tab == 1 {
                 ScrollViewReader { reader in
                     ScrollView {
+                        VStack(spacing:0) {
                         Text(chat.log.isEmpty ? "Waiting for a scan…" : chat.log.joined(separator:"\n"))
                             .font(.system(.callout,design:.monospaced)).foregroundStyle(.white).textSelection(.enabled)
-                            .frame(maxWidth:.infinity,alignment:.leading).padding(14).id("end")
+                            .frame(maxWidth:.infinity,alignment:.leading).padding(14)
+                        tail.id("end")
+                        }
                     }.background(Color(white:0.11),in:RoundedRectangle(cornerRadius:8))
-                        .onChange(of:chat.log.last) { reader.scrollTo("end",anchor:.bottom) }
+                        .onPreferenceChange(ConsoleTailVisible.self) { wasAtTail = $0 }
+                        .onChange(of:chat.log.last) { if followLatest && wasAtTail { reader.scrollTo("end",anchor:.bottom) } }
+                    HStack { Toggle("Follow latest",isOn:$followLatest); Button("Jump to latest") { followLatest = true; reader.scrollTo("end",anchor:.bottom) } }
                 }
                 Button("Ask about this scan") {
                     chat.input = "What does this scan status mean?"
@@ -209,10 +228,12 @@ struct ConsoleView:View {
                                 }
                             }
                             if chat.busy { ProgressView(chat.stopping ? "Stopping…" : "Waiting for \(chat.name)…").controlSize(.small) }
-                            Color.clear.frame(height:1).id("bottom")
+                            tail.id("bottom")
                         }.padding(16).frame(maxWidth:.infinity,alignment:.leading)
                     }.background(Color(nsColor:.textBackgroundColor),in:RoundedRectangle(cornerRadius:8))
-                        .onChange(of:chat.messages.count) { reader.scrollTo("bottom") }
+                        .onPreferenceChange(ConsoleTailVisible.self) { wasAtTail = $0 }
+                        .onChange(of:chat.messages.count) { if followLatest && wasAtTail { reader.scrollTo("bottom") } }
+                    HStack { Toggle("Follow latest",isOn:$followLatest); Button("Jump to latest") { followLatest = true; reader.scrollTo("bottom") } }
                 }
                 if chat.agent.mode == "none" {
                     Button("Choose an agent on the AI page") { model.page = "ai"; NSApp.keyWindow?.orderOut(nil) }

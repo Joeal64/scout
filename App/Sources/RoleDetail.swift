@@ -74,6 +74,7 @@ final class RoleDetailModel: ObservableObject {
     @Published var interview: InterviewGuide?
     @Published var facts: JobFacts?
     @Published var reading = false
+    @Published var factsUnavailable = false
     @Published var yours: [[String]]?       // how to talk about your own work, from the AI
     let guide: CompanyGuide?
     var cv: String { RoleDetailWindow.cv() }
@@ -90,6 +91,7 @@ final class RoleDetailModel: ObservableObject {
             JobFacts.load(role) { [weak self] f in
                 guard let self else { return }
                 self.reading = false
+                self.factsUnavailable = f == nil
                 if let t = f?.terms, self.role.jobTerms?.isEmpty != false { self.role.jobTerms = t }
                 if let f, !f.isEmpty, self.facts?.isEmpty != false { self.facts = f }
             }
@@ -260,7 +262,7 @@ struct RoleDetailView: View {
                     ForEach([("Pay", f.pay, "banknote"), ("Where you work", f.office, "building.2"), ("Contract", f.contract, "doc.text"), ("Time off", f.holiday, "sun.max")].filter { $0.1 != nil }, id: \.0) { name, value, icon in
                         HStack(alignment: .firstTextBaseline) { Label(name, systemImage: icon).foregroundStyle(.secondary).frame(width: 150, alignment: .leading); Text(value ?? "").textSelection(.enabled) }
                     }
-                } else { Text(m.reading ? "Reading the job post…" : "The post doesn't give pay or office days.").foregroundStyle(.secondary) }
+                } else { Text(m.reading ? "Reading the job post…" : m.factsUnavailable ? "Scout couldn’t read job details from this source." : "The post doesn't give pay or office days.").foregroundStyle(.secondary) }
                 if let c = m.role.company, !c.isEmpty, m.facts?.pay == nil, !m.reading {
                     Button("Salaries people report on Glassdoor ↗") { openURL(Guides.search("site:glassdoor.com \"\(c)\" \(m.role.title ?? "") salary")) }.buttonStyle(InkLink()).font(.callout)
                 }

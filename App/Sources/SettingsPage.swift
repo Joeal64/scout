@@ -9,6 +9,18 @@ final class SettingsModel: ObservableObject {
     @Published var launchAtLogin = LoginItem.enabled
     let agents = AgentsModel()
     init(store: ConfigStore) { self.store = store; c = store.config }
+    var dirty:Bool {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return (try? encoder.encode(c)) != (try? encoder.encode(store.config)) ||
+            shareUsage != UsageTotals.enabled || launchAtLogin != LoginItem.enabled
+    }
+    func revert() {
+        c = store.config
+        shareUsage = UsageTotals.enabled
+        launchAtLogin = LoginItem.enabled
+        status = ""
+    }
     func save() -> Bool {
         store.config = c
         status = store.save()
@@ -260,7 +272,7 @@ struct SourcesPicker: View {
 }
 
 struct SettingsPage: View {
-    @StateObject var model: SettingsModel
+    @ObservedObject var model: SettingsModel
     let onSaved: () -> Void
     var body: some View {
         VStack(spacing: 0) {
@@ -270,6 +282,10 @@ struct SettingsPage: View {
             HStack {
                 Text(model.status).font(.system(size: 11)).foregroundColor(model.status.hasPrefix("Saved") ? .green : .red)
                 Spacer()
+                if model.dirty {
+                    Text("Unsaved changes").font(.caption).foregroundStyle(.secondary)
+                    Button("Revert") { model.revert() }
+                }
                 Button("Save") { if model.save() { onSaved() } }.keyboardShortcut("s")
             }.padding(12)
         }

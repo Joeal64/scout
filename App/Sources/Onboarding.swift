@@ -62,6 +62,9 @@ struct OnboardingView: View {
                 }
                 }.frame(maxWidth: .infinity, alignment: .leading).padding(4) }.id(m.step)
                 if !s.status.isEmpty { Text(s.status).foregroundStyle(.secondary) }
+                if m.step == 5 && !s.c.hasScanSources {
+                    Text("Go back and choose a job board or company source before running a scan.").foregroundStyle(.secondary)
+                }
                 HStack {
                     if m.step > 0 { Button("Back") { m.step -= 1 } }
                     Spacer()
@@ -70,7 +73,7 @@ struct OnboardingView: View {
                         .disabled(m.step == 3 && s.c.field_keywords.isEmpty).help(m.step == 3 && s.c.field_keywords.isEmpty ? "Add a job title first" : "") }
                     else {
                         Button("Later") { if s.save() { finish(false) } }
-                        Button("Run first scan") { if s.save() { finish(true) } }.keyboardShortcut(.defaultAction)
+                        Button("Run first scan") { if s.save() { finish(true) } }.keyboardShortcut(.defaultAction).disabled(!s.c.hasScanSources)
                     }
                 }
             }.padding(22).font(.system(size: 13))

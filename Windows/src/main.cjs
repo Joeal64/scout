@@ -650,8 +650,9 @@ const api = {
       headers: { "User-Agent": "Scout/" + app.getVersion() },
       signal: AbortSignal.timeout(20000),
     });
-    const html = res.ok ? await res.text() : "";
-    if (!html || html.length > 6000000) return {};
+    if (!res.ok) throw Error("Scout couldn’t read the job post.");
+    const html = await res.text();
+    if (!html || html.length > 6000000) throw Error("Scout couldn’t read the job post.");
     const v = {
       ...f.page(html, r.location),
       terms: require("./core.cjs").tokens(f.strip(html)),

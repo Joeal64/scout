@@ -1,14 +1,22 @@
 import SwiftUI
 
-private final class ResultFilter: ObservableObject {
+final class ResultFilter: ObservableObject {
     @Published var query = ""
+    var anchor: String?
+}
+
+struct ScoutVisibleRoleRows: PreferenceKey {
+    static let defaultValue: [String:CGFloat] = [:]
+    static func reduce(value: inout [String:CGFloat], nextValue: () -> [String:CGFloat]) {
+        value.merge(nextValue()) { _, new in new }
+    }
 }
 
 struct RoleResults: View {
     @ObservedObject var tracker = Tracker.shared
     let roles: [Role]
     let incomplete: Bool
-    @StateObject private var filter = ResultFilter()
+    @ObservedObject var filter = ResultFilter()
 
     var body: some View {
         let terms = filter.query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
@@ -41,7 +49,15 @@ struct RoleResults: View {
                 if visible.isEmpty {
                     Text(terms.isEmpty ? "All roles are hidden. Restore them in Applications." : "No roles match this filter. Clear it to see all results.").foregroundColor(.secondary)
                 }
-                ForEach(visible) { RoleCard(r: $0) }
+                ForEach(visible) { role in
+                    RoleCard(r:role).id(role.key)
+                        .background(GeometryReader { proxy in
+                            let rect = proxy.frame(in:.scrollView)
+                            let height = proxy.bounds(of:.scrollView)?.height ?? 0
+                            Color.clear.preference(key:ScoutVisibleRoleRows.self,value:
+                                rect.maxY > 0 && rect.minY < height ? [role.key:rect.minY] : [:])
+                        })
+                }
             }
         }
     }
