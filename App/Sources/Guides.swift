@@ -79,19 +79,12 @@ enum Guides {
 
     // MARK: your own CV
 
-    /// Lines of the CV that fit this job best, picked on this computer. Each comes with the skills it shares.
-    static func fromCV(_ cv: String, role: Role, guide: InterviewGuide?) -> [(line: String, shared: [String])] {
-        let wanted = Set(role.jobTerms ?? []).union(CVTailor.tokens(([role.title ?? ""] + (guide?.prepare ?? []) + (guide?.stages ?? []).flatMap { $0 }).joined(separator: " ")))
-        let dull: Set<String> = ["communication", "leadership", "management", "project", "product", "research", "support", "customer", "engineering", "software", "data", "machine", "learning", "testing", "analysis", "design"]
-        return cv.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { l in ["-", "•", "*", "–"].contains { l.hasPrefix($0) } && l.count > 30 }
-            .map { l -> (line: String, shared: [String], score: Int) in
-                let s = CVTailor.tokens(l).intersection(wanted)
-                return (l.trimmingCharacters(in: CharacterSet(charactersIn: "-•*– ")), s.sorted(), s.reduce(0) { $0 + (dull.contains($1) ? 1 : 3) })
-            }.filter { $0.score > 0 }.sorted { $0.score > $1.score }.prefix(3).map { ($0.line, $0.shared) }
-    }
-    /// The CV as the AI gets it: no name, email, phone, links or address lines.
+    /// The jobs and projects that fit this role best, picked on this computer. Each comes with the skills it shares.
+    static func fromCV(_ cv: String, role: Role, guide: InterviewGuide?) -> [CVDigest.Pick] { CVDigest.of(cv).picks(role, guide) }
+    /// The CV as the AI gets it: jobs, projects, education and skills, with no name, email, phone, links or address.
     static func anonymous(_ cv: String) -> String {
+        let read = CVDigest.of(cv).text
+        if !read.isEmpty { return read }
         var lines = cv.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if let first = lines.first, first.count < 60, !first.contains(":") { lines.removeFirst() }
         return lines.filter { $0.range(of: #"@|https?://|www\.|linkedin\.com|github\.com|\+?\d[\d ()-]{8,}\d|\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b"#, options: .regularExpression) == nil }.joined(separator: "\n").prefix(9000).description

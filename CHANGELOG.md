@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.1] - 2026-12-20
+
+### Changed
+- **Scout reads your whole CV.** It now picks up each job, project, course and skill with the dates and what you did, from PDF, Word and text files. Application Kit shows what it read, and you can edit the text if something is missing.
+- **Interview prep uses that experience.** It names the job or project to talk about and the line that fits the role. Finding a recruiter with AI uses it too. Your name and contact details are left out.
+
+### Fixed
+- Bullets that run over two lines are read as one.
+- Word CVs keep their bullets on Windows.
+
 ## [0.5.0] - 2026-12-20
 
 - **Company and interview info is ready when you open a role.** Guides for 257 companies, 36 of them with the interview stages and how to prepare. No AI needed. If a company has no guide, your AI can look it up when you ask, and Scout keeps the answer.

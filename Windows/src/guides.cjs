@@ -1,3 +1,4 @@
+const cvs = require("./cv.cjs");
 // Ready-made company and interview guides, matched the same way as the Mac app (Guides.swift).
 // A company without a guide is never guessed from its name. The user can ask their AI instead.
 const key = (s = "") =>
@@ -87,9 +88,9 @@ const prompts = {
   interview:
     'Find out how this company interviews for this kind of job, using the web. Return ONLY a JSON object with keys stages (array of [name, short detail] pairs in order), takes (how long it usually takes, or ""), prepare (array of 2-4 short tips for this role), by ("employer" if the company itself describes the process, otherwise "candidates"), reports (how many separate candidate accounts you actually read, a number, or null if you cannot count them), year (year of the newest source, a number), sources (array of URLs you used). Look at the company\'s own careers pages first, then public candidate reports. Summarise in your own words, don\'t copy reviews. If you find nothing solid, return empty stages. ' +
     safe,
-  prep: "Help an applicant prepare for an interview. No web search is needed. Return ONLY a JSON object with key yours: an array of 2-4 [talk_about, how] pairs. talk_about names one project or job from the CV and the interview stage or skill it suits. how is 1-2 short sentences on how to tell it: the problem, what they did, and the decision or trade-off to explain. Use ONLY what is written in the CV or projects. Name the project or job. Never add skills, numbers or results that aren't there.",
+  prep: "Help an applicant prepare for an interview. No web search is needed. Return ONLY a JSON object with key yours: an array of 2-4 [talk_about, how] pairs. Read every job and project in the CV first, including jobs outside this field, and pick the ones that suit this role best. talk_about names one of them and the interview stage or skill it suits. how is 2-3 short sentences on how to tell it: the problem, what they did and how, the result if the CV gives one, and the decision to explain. Use ONLY what is written in the CV or projects. Name the project or job. Never add skills, numbers or results that aren't there.",
   recruiter:
-    'Help a job applicant reach the right recruiter, using the web. Return ONLY a JSON object with keys name, title, profile_url (a PUBLIC profile page), source (the page where you found them), confidence ("confirmed", "unconfirmed" or "none", and with "none" leave the name empty), dm (a polite message under 90 words the applicant can send themselves). Never invent people or include private contact details. ' +
+    'Help a job applicant reach the right recruiter, using the web. Return ONLY a JSON object with keys name, title, profile_url (a PUBLIC profile page), source (the page where you found them), confidence ("confirmed", "unconfirmed" or "none", and with "none" leave the name empty), dm (a polite message under 90 words the applicant can send themselves, mentioning the one job or project from their CV that fits this role best, and only what the CV says). Never invent people or include private contact details. ' +
     safe,
 };
 const text = (v, n = 1200) => (typeof v === "string" ? v.slice(0, n) : "");
@@ -163,8 +164,10 @@ const origin = (g) =>
     : g.reports > 0
       ? "Reported by " + g.reports + " candidate" + (g.reports === 1 ? "" : "s")
       : "Reported by candidates") + (g.year ? " · " + g.year : "");
-// The CV as the AI gets it: no name, email, phone, links or address lines.
+// The CV as the AI gets it: jobs, projects, education and skills, with no name, email, phone, links or address.
 function anonymous(cv = "") {
+  const read = cvs.asText(cvs.digest(cv));
+  if (read) return read;
   const lines = cv
     .split(/\r?\n/)
     .map((l) => l.trim())
@@ -180,39 +183,8 @@ function anonymous(cv = "") {
     .join("\n")
     .slice(0, 9000);
 }
-const dull = new Set(
-  "communication leadership management project product research support customer engineering software data machine learning testing analysis design".split(
-    " ",
-  ),
-);
-// Lines of the CV that fit this job best, picked on this computer.
-function fromCV(cv, r, g, tokens) {
-  const wanted = new Set([
-    ...(r.jobTerms || []),
-    ...tokens(
-      [r.title || "", ...(g?.prepare || []), ...(g?.stages || []).flat()].join(
-        " ",
-      ),
-    ),
-  ]);
-  return (cv || "")
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => /^[-•*–]/.test(l) && l.length > 30)
-    .map((l) => {
-      const shared = tokens(l)
-        .filter((t) => wanted.has(t))
-        .sort();
-      return {
-        line: l.replace(/^[-•*– ]+/, ""),
-        shared,
-        score: shared.reduce((n, t) => n + (dull.has(t) ? 1 : 3), 0),
-      };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 3);
-}
+// The jobs and projects that fit this role best, picked on this computer.
+const fromCV = (cv, r, g, tokens) => cvs.picks(cvs.digest(cv), r, g, tokens);
 const slot = (kind, r) =>
   kind +
   "|" +

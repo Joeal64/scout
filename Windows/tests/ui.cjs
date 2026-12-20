@@ -243,19 +243,22 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await click("Completed");
   await see("Coding test");
   await click("Application Kit");
+  await p.getByText("Paste your CV instead").click();
   await p
     .getByLabel("CV text")
     .fill(
       "Example User\nSkills: Excel, analysis, finance\nExperience\n- Built Excel models for a student loan credit project",
     );
+  await p.getByText("Experience · 1", { exact: true }).click();
+  await p.getByText("Skills · 3", { exact: true }).waitFor();
+  await shot("cv-read");
   // With a CV in, the Interview tab says which of your own work to talk about.
   await click("Today");
   await click("Company & interview");
   await click("Interview");
   await p
-    .getByText(
-      "Talk about: Built Excel models for a student loan credit project",
-    )
+    .getByText("Built Excel models for a student loan credit project")
+    .first()
     .waitFor();
   await shot("guide-cv");
   await click("Close");

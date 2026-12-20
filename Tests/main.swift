@@ -306,3 +306,22 @@ var otherLocation = prepRole
 otherLocation.location = "London"
 precondition(InterviewPractice.slot(prepRole) != InterviewPractice.slot(otherLocation))
 print("Offline practice and location matching passed")
+
+struct CVCase: Decodable {
+    var name: String, lines: [String], contains: [String], skills: [String], best: String, role: Role
+    var entries: [[Cell]]
+    enum Cell: Decodable { case s(String), n(Int)
+        init(from d: Decoder) throws { let c = try d.singleValueContainer(); if let n = try? c.decode(Int.self) { self = .n(n) } else { self = .s(try c.decode(String.self)) } }
+        var text: String { switch self { case .s(let s): return s; case .n(let n): return String(n) } } }
+}
+let cvCases = try! JSONDecoder().decode([CVCase].self, from: Data(contentsOf: URL(fileURLWithPath: "Tests/cvs.json")))
+for c in cvCases {
+    let raw = c.lines.joined(separator: "\n"), d = CVDigest(raw)
+    precondition(d.entries.map { [$0.kind, $0.title, $0.dates, String($0.points.count)] } == c.entries.map { $0.map(\.text) }, "\(c.name): \(d.entries)")
+    precondition(d.skills == c.skills, "\(c.name): \(d.skills)")
+    for x in c.contains { precondition(d.text.contains(x), "\(c.name) lost: \(x)") }
+    precondition((d.picks(c.role, nil).first?.title ?? "") == c.best, "\(c.name): \(d.picks(c.role, nil))")
+    precondition(d.text.range(of: "example\\.com|07700|353|sampledev|M1 1AA|Sample ", options: .regularExpression) == nil, "\(c.name) kept private details")
+    precondition(CVDigest(CVDigest.clean(raw)) == d, "\(c.name) changes when read twice")
+}
+print("\(cvCases.count) made-up CVs read correctly")

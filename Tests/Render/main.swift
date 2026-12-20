@@ -98,6 +98,7 @@ let studio = model.kit.studio
 studio.replace(testCV,source:nil)
 let cvRoles = [Role(company:"North Quay",title:"Junior Data Analyst",url:"https://example.org/1",jobTerms:["python","sql","git","api"]),Role(company:"Example",title:"Junior Analyst",url:"https://example.org/2",jobTerms:["sql","excel"])]
 studio.shortlist(cvRoles)
+for dark in [false, true] { try! render(CVReadView(studio:studio).padding(20),"cv-read",620,420,dark) }
 while studio.ranking { RunLoop.current.run(until:Date().addingTimeInterval(0.1)) }
 var chatConfig = Config()
 chatConfig.ai.mode = "codex"

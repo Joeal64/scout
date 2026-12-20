@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Network,
@@ -304,7 +304,7 @@ async function importCV() {
           content = await page.getTextContent();
         text +=
           content.items
-            .map((item) => (item.str || "") + (item.hasEOL ? "\n" : " "))
+            .map((item) => (item.str || "") + (item.hasEOL ? "\n" : ""))
             .join("") + "\n";
       }
     } finally {
@@ -313,7 +313,7 @@ async function importCV() {
   }
   if (!text?.trim())
     throw Error("No readable text. Paste your CV or choose a text-based PDF.");
-  return text.trim().slice(0, 80000);
+  return cvTools.clean(text).slice(0, 80000);
 }
 function AI({ c, change, brief, full = false, usage = [] }) {
   const [status, setStatus] = useState({}),
@@ -1202,6 +1202,69 @@ function Chat({ close, c, live }) {
     </Dialog>
   );
 }
+// What Scout took from the CV, so anything it missed can be put right.
+function CVRead({ cv, update }) {
+  const d = useMemo(() => cvTools.digest(cv), [cv]);
+  return (
+    <div className="panel cv-read">
+      {cv && <b>What Scout read from your CV</b>}
+      {cv && !cvTools.has(d) && (
+        <p className="muted">
+          Scout couldn't find your experience. Put a heading like Experience or
+          Projects above each part in the text below.
+        </p>
+      )}
+      {[
+        ["experience", "Experience"],
+        ["projects", "Projects"],
+        ["education", "Education"],
+      ].map(([kind, label]) => {
+        const list = d.entries.filter((e) => e.kind === kind);
+        return (
+          list.length > 0 && (
+            <details key={kind}>
+              <summary>
+                {label} · {list.length}
+              </summary>
+              {list.map((e, i) => (
+                <div key={i}>
+                  <p>
+                    <b>{e.title || "Untitled"}</b>{" "}
+                    <small>
+                      {[e.detail, e.dates].filter(Boolean).join(" · ")}
+                    </small>
+                  </p>
+                  {e.points.length > 0 && (
+                    <ul>
+                      {e.points.map((p, n) => (
+                        <li key={n}>{p}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </details>
+          )
+        );
+      })}
+      {d.skills.length > 0 && (
+        <details>
+          <summary>Skills · {d.skills.length}</summary>
+          <p>{d.skills.join(", ")}</p>
+        </details>
+      )}
+      <details>
+        <summary>{cv ? "Edit the text" : "Paste your CV instead"}</summary>
+        <Field
+          area={10}
+          label="CV text"
+          value={cv}
+          set={(cv) => update({ cv })}
+        />
+      </details>
+    </div>
+  );
+}
 function Kit({ kit, update, studio }) {
   const [custom, name] = useState("");
   const { fields, cv } = kit;
@@ -1255,6 +1318,7 @@ function Kit({ kit, update, studio }) {
           Copy for extension
         </Btn>
       </div>
+      <CVRead {...{ cv, update }} />
       <section>
         {Object.entries({
           ...labels,
@@ -1293,7 +1357,6 @@ function Kit({ kit, update, studio }) {
           Add field
         </Btn>
       </div>
-      <Field area={8} label="CV text" value={cv} set={(cv) => update({ cv })} />
     </>
   );
 }
@@ -1634,6 +1697,7 @@ function JobFacts({ r }) {
   );
 }
 import guideTools from "./guides.cjs";
+import cvTools from "./cv.cjs";
 // Which of your own projects to talk about. Matching lines are picked on this PC; the AI only writes when asked.
 function FromCV({ r, g, cv, has, ai, saved, busy, look }) {
   const picks = guideTools.fromCV(cv, r, g, tokens);
@@ -1652,10 +1716,16 @@ function FromCV({ r, g, cv, has, ai, saved, busy, look }) {
         ))
       ) : picks.length ? (
         picks.map((p) => (
-          <p key={p.line}>
-            Talk about: {p.line}
+          <p key={p.title + p.line}>
+            <b>Talk about {p.title}</b>
             <br />
-            <small>Matches {p.shared.join(", ")}</small>
+            {p.line}
+            {p.shared.length > 0 && (
+              <>
+                <br />
+                <small>Matches {p.shared.join(", ")}</small>
+              </>
+            )}
           </p>
         ))
       ) : (
@@ -1749,7 +1819,7 @@ function CompanyTabs({ r: role, c, cv = "", school, start = "Company" }) {
         "research",
         kind,
         g ? { ...r, stages: g.stages } : r,
-        kind === "prep" ? cv : "",
+        ["prep", "recruiter"].includes(kind) ? cv : "",
       );
       set((x) => ({ ...x, found: { ...x.found, [kind]: v } }));
     } catch (e) {
@@ -1930,6 +2000,13 @@ function CompanyTabs({ r: role, c, cv = "", school, start = "Company" }) {
             rec,
             "Find a recruiter with AI",
             "Search again with AI",
+          )}
+          {ai && cv && (
+            <p>
+              <small>
+                Your AI gets your CV without your name or contact details.
+              </small>
+            </p>
           )}
         </>
       )}

@@ -164,9 +164,46 @@ final class KitModel: ObservableObject {
             let found = KitProfile.extract(cv)
             var count = 0
             for (key,value) in found where values[key,default:""].isEmpty { values[key] = value; count += 1 }
-            status = count == 0 ? "No new details detected. Enter them below." : "Filled \(count) empty fields. Check each value before copying."
+            let read = CVDigest.of(cv).found
+            status = [read.isEmpty ? "" : "Read \(read).", count == 0 ? "No new contact details found." : "Filled \(count) empty fields. Check each value before copying."].filter { !$0.isEmpty }.joined(separator: " ")
             return true
         } catch { status = "Couldn’t read this CV. Use a text-based PDF, DOCX or TXT under 10 MB."; return false }
+    }
+}
+
+/// What Scout took from the CV, so anything it missed can be put right.
+struct CVReadView: View {
+    @ObservedObject var studio: CVStudioModel
+    var body: some View {
+        let d = CVDigest.of(studio.text)
+        VStack(alignment: .leading, spacing: 10) {
+            if !studio.text.isEmpty { Text("What Scout read from your CV").font(.headline) }
+            if d.isEmpty, !studio.text.isEmpty { Text("Scout couldn't find your experience. Put a heading like Experience or Projects above each part in the text below.").foregroundStyle(.secondary) }
+            ForEach(Array(zip(["experience", "projects", "education"], ["Experience", "Projects", "Education"])), id: \.0) { kind, label in
+                let list = d.entries.filter { $0.kind == kind }
+                if !list.isEmpty {
+                    WideDisclosure("\(label) · \(list.count)") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            ForEach(list.indices, id: \.self) { i in
+                                VStack(alignment: .leading, spacing: 3) {
+                                    HStack(alignment: .firstTextBaseline) {
+                                        Text(list[i].title.isEmpty ? "Untitled" : list[i].title).fontWeight(.semibold)
+                                        Spacer()
+                                        Text(list[i].dates).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    if !list[i].detail.isEmpty { Text(list[i].detail).font(.callout).foregroundStyle(.secondary) }
+                                    ForEach(list[i].points.indices, id: \.self) { n in Text("• " + list[i].points[n]).font(.callout) }
+                                }.fixedSize(horizontal: false, vertical: true)
+                            }
+                        }.textSelection(.enabled).padding(.vertical, 6)
+                    }
+                }
+            }
+            if !d.skills.isEmpty { WideDisclosure("Skills · \(d.skills.count)") { Text(d.skills.joined(separator: ", ")).font(.callout).textSelection(.enabled).fixedSize(horizontal: false, vertical: true).padding(.vertical, 6) } }
+            WideDisclosure(studio.text.isEmpty ? "Paste your CV instead" : "Edit the text") {
+                TextEditor(text: Binding(get: { studio.text }, set: { studio.replace($0, source: studio.source) })).font(.callout).frame(height: 220).border(Color.secondary.opacity(0.3)).accessibilityLabel("CV text")
+            }
+        }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 9))
     }
 }
 
@@ -190,6 +227,7 @@ struct ApplicationKit: View {
                         CVLaunch(studio:kit.studio,kit:kit,roles:roles)
                         Button("Clear CV and fields") { kit.values = [:]; kit.status = ""; kit.studio.replace("",source:nil) }
                     }
+                    CVReadView(studio:kit.studio)
                     ForEach(KitProfile.fields.indices,id:\.self) { i in
                         let field = KitProfile.fields[i]
                         HStack {

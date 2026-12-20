@@ -26,7 +26,8 @@ const agents = require("./agents.cjs"),
   { scan, session, short } = require("./scanner.cjs");
 const workspace = require("./workspace.cjs"),
   updater = require("./updater.cjs"),
-  guides = require("./guides.cjs");
+  guides = require("./guides.cjs"),
+  cvs = require("./cv.cjs");
 let trustedFolder;
 const at = (f) => path.join(__dirname, f);
 if (process.env.SCOUT_DATA)
@@ -539,7 +540,9 @@ const api = {
     if (/\.pdf$/i.test(f)) return { pdf: new Uint8Array(buffer) };
     if (/\.docx$/i.test(f))
       return {
-        text: (await require("mammoth").extractRawText({ buffer })).value,
+        text: cvs.fromHTML(
+          (await require("mammoth").convertToHtml({ buffer })).value,
+        ),
       };
     return { text: buffer.toString("utf8") };
   },
@@ -674,9 +677,9 @@ const api = {
           posting: r.url,
           ...(kind === "prep" && { skills: r.jobTerms, stages: r.stages }),
         }) +
-        (kind === "prep"
+        (["prep", "recruiter"].includes(kind)
           ? "\nCV:\n" +
-            guides.anonymous(cv) +
+            (guides.anonymous(cv) || "none") +
             "\nProjects: " +
             (prefs.config.portfolio || "none listed")
           : ""),

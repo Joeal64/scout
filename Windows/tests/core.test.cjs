@@ -571,7 +571,7 @@ test("interview prep uses the CV without contact details", () => {
   );
 });
 test("local prep, city cache and regional sources", () => {
-  const {word}=require("../src/core.cjs");
+  const { word } = require("../src/core.cjs");
   const g = require("../src/guides.cjs"),
     r = {
       company: "Deloitte",
@@ -592,4 +592,43 @@ test("local prep, city cache and regional sources", () => {
     g.slot("interview", { ...r, location: "London" }),
   );
   assert(g.practice({}).length >= 3);
+});
+
+test("made-up CVs are read into jobs, projects and skills", () => {
+  const c = require("../src/cv.cjs"),
+    { tokens } = require("../src/core.cjs");
+  for (const t of require("../../Tests/cvs.json")) {
+    const raw = t.lines.join("\n"),
+      d = c.digest(raw),
+      sent = c.asText(d);
+    assert.deepEqual(
+      d.entries.map((e) => [e.kind, e.title, e.dates, e.points.length]),
+      t.entries,
+      t.name,
+    );
+    assert.deepEqual(d.skills, t.skills, t.name);
+    for (const x of t.contains) assert(sent.includes(x), t.name + ": " + x);
+    assert.equal(c.picks(d, t.role, null, tokens)[0]?.title || "", t.best);
+    assert(
+      !/example\.com|07700|353|sampledev|M1 1AA|Sample /.test(sent),
+      t.name,
+    );
+    assert.deepEqual(c.digest(c.clean(raw)), d, t.name);
+  }
+});
+
+test("Word CVs keep their bullets", () => {
+  const c = require("../src/cv.cjs");
+  const d = c.digest(
+    c.fromHTML(
+      "<p>Sample Person</p><p><strong>EXPERIENCE</strong></p><table><tr><td><p><strong>Barista</strong> | Example Cafe</p></td><td><p>2022 – 2024</p></td></tr></table><ul><li>Ran the till &amp; trained two staff</li><li>Ordered stock</li></ul>",
+    ),
+  );
+  assert.equal(d.entries.length, 1);
+  assert.equal(d.entries[0].title, "Barista, Example Cafe");
+  assert.equal(d.entries[0].dates, "2022 – 2024");
+  assert.deepEqual(d.entries[0].points, [
+    "Ran the till & trained two staff",
+    "Ordered stock",
+  ]);
 });

@@ -17,7 +17,7 @@ enum CVImport {
         }
         let text = source.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { throw ImportError.unreadable }
-        return text
+        return CVDigest.clean(text)
     }
     enum ImportError: Error { case tooLarge, unreadable }
 

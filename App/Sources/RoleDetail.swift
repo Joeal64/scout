@@ -133,8 +133,9 @@ final class RoleDetailModel: ObservableObject {
         let r = role, mine = background(c), stages = (guide?.stages ?? []).map { $0.joined(separator: ": ") }.joined(separator: "; ")
         let prompt = """
         Help an applicant prepare for an interview. No web search is needed. Return ONLY a JSON object with key yours:
-        an array of 2-4 [talk_about, how] pairs. talk_about names one project or job from the CV and the interview stage or skill it suits.
-        how is 1-2 short sentences on how to tell it: the problem, what they did, and the decision or trade-off to explain.
+        an array of 2-4 [talk_about, how] pairs. Read every job and project in the CV first, including jobs outside this field, and pick the ones that suit this role best.
+        talk_about names one of them and the interview stage or skill it suits.
+        how is 2-3 short sentences on how to tell it: the problem, what they did and how, the result if the CV gives one, and the decision to explain.
         \(Self.storyRule)
         Role: \(r.title ?? "") at \(r.company ?? ""). Skills in the post: \((r.jobTerms ?? []).joined(separator: ", ")). Interview stages: \(stages.isEmpty ? "unknown" : stages)
         \(mine)
@@ -184,7 +185,7 @@ final class RoleDetailModel: ObservableObject {
 
     func researchRecruiter(_ c: Config) {
         busy = "recruiter"; note = ""
-        let r = role
+        let r = role, mine = cv.isEmpty ? "" : "CV:\n" + Guides.anonymous(cv)
         let prompt = """
         Help a job applicant reach the right recruiter, using the web. Return ONLY a JSON object with keys:
         name, title, profile_url (a PUBLIC profile page, e.g. LinkedIn or the company site), source (the page where you found them),
@@ -200,6 +201,7 @@ final class RoleDetailModel: ObservableObject {
         Role: \(r.title ?? "") at \(r.company ?? "") (\(r.location ?? "")) · Posting: \(r.url ?? "")
         Applicant: \(Insights.candidate(c))
         Applicant's existing projects: \(c.portfolio.isEmpty ? "none listed" : c.portfolio)
+        Use the jobs and projects in the CV too, and never claim anything it doesn't say. \(mine.isEmpty ? "No CV given." : mine)
         """
         DispatchQueue.global().async {
             let (json, who) = Insights.ask(prompt, c, purpose: "Recruiter search")
@@ -344,7 +346,11 @@ struct RoleDetailView: View {
                 }
             } else if !picks.isEmpty {
                 ForEach(picks, id: \.line) { p in
-                    VStack(alignment: .leading, spacing: 2) { Text("Talk about: " + p.line).font(.callout); Text("Matches " + p.shared.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary) }.fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Talk about " + p.title).fontWeight(.semibold)
+                        Text(p.line).font(.callout)
+                        if !p.shared.isEmpty { Text("Matches " + p.shared.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary) }
+                    }.fixedSize(horizontal: false, vertical: true)
                 }
             } else { Text(has ? "Nothing in your CV clearly matches yet." : "Import your CV in Application Kit to see which of your projects to talk about.").font(.callout).foregroundStyle(.secondary) }
             if has {
@@ -419,6 +425,7 @@ struct RoleDetailView: View {
         } else {
             Text("Your AI can look for the right recruiter and draft a message you send yourself.").foregroundStyle(.secondary)
             researchButton("Find a recruiter with AI", busy: m.busy == "recruiter") { m.researchRecruiter($0) }
+            if !m.cv.isEmpty { Text("Your AI gets your CV without your name or contact details.").font(.caption).foregroundStyle(.secondary) }
         }
     }
 
