@@ -311,6 +311,9 @@
   "LightSpeed Build Technologies": [
    "Builds robots and AI tools for the construction industry.",
    ""
-  ]
+  ],
+  "Amazon": ["Operates an online marketplace, logistics network and cloud computing services through AWS.", "https://www.amazon.com"],
+  "Microsoft": ["Builds software and cloud services including Windows, Microsoft 365 and Azure.", "https://www.microsoft.com"],
+  "HubSpot": ["Makes customer management software for marketing, sales and support teams.", "https://www.hubspot.com"]
  }
 }

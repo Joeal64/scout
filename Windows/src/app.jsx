@@ -1841,27 +1841,35 @@ function CompanyTabs({ r: role, c, cv = "", school, start = "Company" }) {
               <InterviewSteps g={o} />
             </details>
           ))}
-          <p>What candidates say</p>
-          <div className="links">
-            <Link
-              url={google(
-                'site:glassdoor.com/Interview "' +
-                  r.company +
-                  '" ' +
-                  (r.title || "") +
-                  " interview",
-              )}
-            >
-              Glassdoor
-            </Link>
-            <Link
-              url={google(
-                'site:reddit.com "' + r.company + '" interview process',
-              )}
-            >
-              Reddit
-            </Link>
-          </div>
+          <details>
+            <summary>Practice questions</summary>
+            <p className="muted">
+              Practice prompts based on this role. These are not reported
+              interview questions.
+            </p>
+            {guideTools.practice(r).map(([, q, h]) => (
+              <details key={q}>
+                <summary>{q}</summary>
+                <p>{h}</p>
+              </details>
+            ))}
+          </details>
+          {r.company && (
+            <>
+              <p>Candidate experiences{r.location ? " · " + r.location : ""}</p>
+              <div className="links">
+                {guideTools.searches(r).map(([label, query]) => (
+                  <Link key={label} url={google(query)}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+              <small>
+                Search the web using the company, role and location. Check the
+                date and team before relying on a report.
+              </small>
+            </>
+          )}
           {button("interview", steps, "Find interview info with AI")}
         </>
       )}

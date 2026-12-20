@@ -4,6 +4,7 @@
 import Foundation
 
 struct InterviewGuide: Codable, Hashable {
+    var region: String? = nil
     var role: String?; var match: [String]?
     var by: String?                 // "employer" or "candidates"
     var year: Int?; var takes: String?
@@ -22,8 +23,8 @@ struct CompanyGuide: Codable {
     var credit: String?; var shared: Bool?; var interviews: [InterviewGuide]?
 
     /// The interview guide for this job title first, then the rest. Nil when none of them fits.
-    func interviews(for title: String) -> (best: InterviewGuide?, others: [InterviewGuide]) {
-        let all = interviews ?? []
+    func interviews(for title: String, location:String = "") -> (best: InterviewGuide?, others: [InterviewGuide]) {
+        let all = (interviews ?? []).filter { $0.region == nil || ($0.region == "Ireland" && InterviewPractice.ireland(location)) }
         let best = all.first { ScanEngine.hasWord(title, $0.match ?? []) } ?? all.first { ($0.match ?? []).isEmpty }
         return (best, all.filter { $0 != best })
     }

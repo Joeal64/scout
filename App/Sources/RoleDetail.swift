@@ -77,7 +77,7 @@ final class RoleDetailModel: ObservableObject {
     @Published var yours: [[String]]?       // how to talk about your own work, from the AI
     let guide: CompanyGuide?
     var cv: String { RoleDetailWindow.cv() }
-    private var slot: String { Insights.key((role.company ?? "").lowercased() + "|" + (role.title ?? "").lowercased()) }
+    private var slot: String { InterviewPractice.slot(role) }
     @Published var busy = ""
     @Published var note = ""
     init(role: Role) {
@@ -94,7 +94,7 @@ final class RoleDetailModel: ObservableObject {
                 if let f, !f.isEmpty, self.facts?.isEmpty != false { self.facts = f }
             }
         }
-        interview = Insights.load("interview-" + Insights.key((role.company ?? "").lowercased() + "|" + (role.title ?? "").lowercased()))
+        interview = Insights.load("interview-" + InterviewPractice.slot(role))
         company = Insights.load("company-" + Insights.key((role.company ?? "").lowercased()))
         recruiter = Insights.load("recruiter-" + Insights.key(role.key))
     }
@@ -176,7 +176,7 @@ final class RoleDetailModel: ObservableObject {
                     self.interview = info
                     if let y = info.yours?.filter({ $0.count == 2 }), !y.isEmpty { self.yours = y; Insights.save(y, "prep-" + self.slot) }
                     self.note = "Researched by \(who). Check with the recruiter too."
-                    Insights.save(info, "interview-" + Insights.key((r.company ?? "").lowercased() + "|" + (r.title ?? "").lowercased()))
+                    Insights.save(info, "interview-" + InterviewPractice.slot(r))
                 } else { self.note = json == nil ? who : info != nil ? "\(who) couldn't find anything reliable about this company's interviews." : "Couldn't read the results. Try again." }
             }
         }
@@ -297,7 +297,7 @@ struct RoleDetailView: View {
     }
 
     @ViewBuilder var interviewTab: some View {
-        let company = m.role.company ?? "", found = m.guide?.interviews(for: m.role.title ?? "")
+        let company = m.role.company ?? "", found = m.guide?.interviews(for: m.role.title ?? "",location:m.role.location ?? "")
         if let i = m.interview ?? found?.best {
             InterviewSteps(guide: i)
         } else if let others = found?.others, !others.isEmpty {
@@ -307,11 +307,26 @@ struct RoleDetailView: View {
         }
         mine(m.interview ?? found?.best)
         ForEach(found?.others ?? [], id: \.self) { o in WideDisclosure(o.role ?? "Other roles") { InterviewSteps(guide: o).padding(.top, 6) } }
+        let questions = InterviewPractice.select(m.role)
+        if !questions.isEmpty {
+            WideDisclosure("Practice questions") {
+                VStack(alignment:.leading,spacing:10) {
+                    Text("Practice prompts based on this role. These are not reported interview questions.").font(.callout).foregroundStyle(.secondary)
+                    ForEach(questions,id:\.prompt) { q in
+                        WideDisclosure(q.prompt) { Text(q.hint).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true) }
+                    }
+                }.padding(.top,6)
+            }
+        }
         if !company.isEmpty {
-            HStack {
-                Text("What candidates say").font(.callout).foregroundStyle(.secondary)
-                Button("Glassdoor ↗") { openURL(Guides.glassdoor(company, m.role.title ?? "")) }
-                Button("Reddit ↗") { openURL(Guides.reddit(company)) }
+            VStack(alignment:.leading,spacing:8) {
+                Text(["Candidate experiences",m.role.location ?? ""].filter{!$0.isEmpty}.joined(separator:" · ")).font(.headline)
+                LazyVGrid(columns:[GridItem(.adaptive(minimum:130),alignment:.leading)],alignment:.leading) {
+                    ForEach(InterviewPractice.searches(m.role),id:\.name) { link in
+                        Button(link.name+" ↗"){openURL(Guides.search(link.query))}.buttonStyle(InkLink())
+                    }
+                }
+                Text("Search the web using the company, role and location. Check the date and team before relying on a report.").font(.caption).foregroundStyle(.secondary)
             }
         }
         let have = m.interview != nil || found?.best != nil

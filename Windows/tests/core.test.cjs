@@ -570,3 +570,26 @@ test("interview prep uses the CV without contact details", () => {
     { yours: [["Library app", "Explain the design"]] },
   );
 });
+test("local prep, city cache and regional sources", () => {
+  const {word}=require("../src/core.cjs");
+  const g = require("../src/guides.cjs"),
+    r = {
+      company: "Deloitte",
+      title: "Graduate Software Engineer",
+      location: "Dublin, Ireland",
+      jobTerms: ["sql"],
+    },
+    f = require("../../Engine/guides.json");
+  const company = g.find(f, r.company);
+  assert(g.interviews(company, r.title, word, r.location).best);
+  assert.equal(g.interviews(company, r.title, word, "London").best, null);
+  assert.equal(g.interviews(company, r.title, word, "Dublin, Ohio").best, null);
+  assert(g.practice(r).some((x) => x[1].includes("join")));
+  assert(g.searches(r).some(([, q]) => q.includes("DevelEire")));
+  assert(g.searches(r)[0][1].includes("glassdoor.ie"));
+  assert.notEqual(
+    g.slot("interview", r),
+    g.slot("interview", { ...r, location: "London" }),
+  );
+  assert(g.practice({}).length >= 3);
+});

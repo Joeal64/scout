@@ -293,3 +293,16 @@ precondition(Guides.fromCV("",role:Role(company:"X",title:"Nurse"),guide:nil).is
 func origin(_ by:String,_ n:Int?) -> String { InterviewGuide(by:by,year:2026,reports:n).origin }
 precondition(origin("candidates",2) == "Reported by 2 candidates · 2026" && origin("candidates",1) == "Reported by 1 candidate · 2026" && origin("candidates",nil) == "Reported by candidates · 2026" && origin("candidates",0) == "Reported by candidates · 2026" && origin("employer",5) == "From the employer · 2026")
 print("Interview prep from your CV passed")
+
+let prepRole = Role(company:"Deloitte",title:"Graduate Software Engineer",location:"Dublin, Ireland",jobTerms:["sql"])
+let localGuide = Guides.find("Deloitte",url:nil)!.guide
+precondition(localGuide.interviews(for:prepRole.title!,location:prepRole.location!).best != nil)
+precondition(localGuide.interviews(for:prepRole.title!,location:"London").best == nil)
+precondition(localGuide.interviews(for:prepRole.title!,location:"Dublin, Ohio").best == nil)
+precondition(InterviewPractice.select(prepRole).contains{$0.prompt.contains("join")})
+precondition(InterviewPractice.select(Role()).count >= 3)
+precondition(InterviewPractice.searches(prepRole).contains{$0.query.contains("DevelEire")})
+var otherLocation = prepRole
+otherLocation.location = "London"
+precondition(InterviewPractice.slot(prepRole) != InterviewPractice.slot(otherLocation))
+print("Offline practice and location matching passed")

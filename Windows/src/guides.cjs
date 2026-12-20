@@ -45,8 +45,10 @@ function find(file, company, url = "") {
   );
 }
 // The interview guide for this job title first, then the rest.
-function interviews(guide, title, word) {
-  const all = guide?.interviews || [],
+function interviews(guide, title, word, location = "") {
+  const all = (guide?.interviews || []).filter(
+      (i) => !i.region || (i.region === "Ireland" && irish(location)),
+    ),
     best =
       all.find((i) => word(title || "", i.match || [])) ||
       all.find((i) => !i.match?.length) ||
@@ -215,7 +217,12 @@ const slot = (kind, r) =>
   kind +
   "|" +
   key(r.company) +
-  (kind === "company" ? "" : "|" + (r.title || "").toLowerCase().trim());
+  (kind === "company"
+    ? ""
+    : "|" +
+      JSON.stringify(
+        [r.title, r.location, r.url].map((x) => (x || "").trim().toLowerCase()),
+      ));
 module.exports = {
   key,
   newest,
@@ -230,3 +237,59 @@ module.exports = {
   anonymous,
   fromCV,
 };
+
+const bank = require("../../Engine/practice.json");
+function practice(r) {
+  const text = [r.title, ...(r.jobTerms || [])].join(" ");
+  const { word } = require("./core.cjs");
+  return bank
+    .filter(([terms]) => !terms.length || word(text, terms))
+    .slice(0, 5);
+}
+function irish(loc) {
+  return (
+    /\b(ireland|dublin|galway|cork|limerick|waterford|kilkenny|belfast|irl)\b/i.test(
+      loc,
+    ) && !/\b(ohio|california|usa|united states|oh|ca)\b/i.test(loc)
+  );
+}
+function searches(r) {
+  const clean = (v) => (v || "").replace(/["\r\n]/g, " ").trim();
+  const company = clean(r.company),
+    title = clean(r.title),
+    loc = clean(r.location);
+  if (!company) return [];
+  const ie = irish(loc);
+  const base = ['"' + company + '"', title, loc].filter(Boolean).join(" ");
+  const results = [
+    [
+      "Glassdoor",
+      "site:glassdoor." +
+        (ie ? "ie" : "com") +
+        "/Interview " +
+        base +
+        " interview",
+    ],
+    ["Reddit", "site:reddit.com " + base + " interview"],
+    ["Assessments", "site:reddit.com " + base + ' "online assessment"'],
+  ];
+  if (ie)
+    results.push([
+      "Ireland",
+      "site:reddit.com/r/" +
+        (/\b(software|developer|devops|data|programmer)\b/i.test(title)
+          ? "DevelEire"
+          : "AskIreland") +
+        ' "' +
+        company +
+        '" ' +
+        title +
+        " interview",
+    ]);
+  results.push([
+    "All locations",
+    'site:reddit.com "' + company + '" interview process',
+  ]);
+  return results;
+}
+Object.assign(module.exports, { practice, searches });

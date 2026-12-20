@@ -6,7 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.5.0] - 2026-12-20
 
-- **Company and interview info is ready when you open a role.** Guides for 254 companies, 28 of them with the interview stages and how to prepare. No AI needed. If a company has no guide, your AI can look it up when you ask, and Scout keeps the answer.
+- **Company and interview info is ready when you open a role.** Guides for 257 companies, 36 of them with the interview stages and how to prepare. No AI needed. If a company has no guide, your AI can look it up when you ask, and Scout keeps the answer.
+- **Free interview practice.** Open Interview to practise with prompts matched to the title and skills. Search candidate experiences by role and location. Saved research stays with the relevant posting.
 - **One Applications page**, split into applications, assessments and interviews. Click any of them, including ones you've already applied for, to see the company, its interviews and who to contact.
 - **Interview prep from your CV.** The Interview tab shows which of your own projects to talk about. Your AI can suggest how to tell each one, using only what your CV says.
 - **Pay and office days.** When a job post gives the pay, days in the office, contract or holiday, Scout shows it on the role. If the post doesn't say, Scout doesn't guess.

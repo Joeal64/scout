@@ -71,6 +71,9 @@ cache = os.path.join(here, "wikipedia.json")
 if "--refresh" in sys.argv:
     json.dump(wikipedia([n for n in names if n not in own["companies"] and n not in own["skip"]]), open(cache, "w"), indent=1, ensure_ascii=False, sort_keys=True)
 wiki = json.load(open(cache))
+# Explicit profiles also cover companies discovered on general boards.
+for n in talks:
+    if n in own["companies"]: names.setdefault(n, {})
 unknown = [n for n in talks if n not in names]
 if unknown: sys.exit("Interview guides for companies that aren't in packs.json: " + ", ".join(unknown))
 out, missing = {}, []

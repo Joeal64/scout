@@ -626,7 +626,12 @@ const api = {
       g = guides.find(guideBook(), r.company, r.url);
     return {
       guide: g,
-      interviews: guides.interviews(g, r.title, require("./core.cjs").word),
+      interviews: guides.interviews(
+        g,
+        r.title,
+        require("./core.cjs").word,
+        r.location,
+      ),
       found: Object.fromEntries(
         Object.keys(guides.prompts).map((k) => [k, saved[guides.slot(k, r)]]),
       ),

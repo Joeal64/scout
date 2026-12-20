@@ -43,7 +43,7 @@ It reads the job boards you pick once a day and shows only what's new, with link
 - **Shows what it ruled out,** with the reason, so you can check it didn't get one wrong.
 - **Keeps track of applications.** Mark a role as saved, applied, interview, offer or rejected. Online assessments and closing dates show up before they're due.
 - **Helps you apply.** It can compare your CV with today's roles and make drafts you edit and export. A browser extension copies your contact details into forms.
-- **Tells you about the company and its interviews.** Guides for 250 companies open straight away, and 28 of them cover the interview stages and how to prepare. For any other company, your AI can look it up when you ask.
+- **Tells you about the company and its interviews.** Guides for 257 companies open straight away, and 36 of them cover the interview stages and how to prepare. For any other company, your AI can look it up when you ask.
 - **Helps you find someone to message.** It shows a contact if the job post names one, and links to the company's recruiters. Your AI can suggest one and write a short draft.
 
 Scout never applies for a job or sends a message. You always do that part.

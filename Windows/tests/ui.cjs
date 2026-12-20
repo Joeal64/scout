@@ -126,6 +126,11 @@ const shot = (name) => p.screenshot({ path: output + "/" + name + ".png" });
   await see("From the employer · 2026");
   await see("Case study, 60 minutes");
   await shot("guide-interview");
+  await p.getByText("Practice questions", { exact: true }).click();
+  await see(
+    "Two sources disagree on a figure needed for a decision. How would you resolve it?",
+  );
+  await shot("offline-practice");
   await click("Recruiter");
   await see("Find people at Monzo");
   assert.equal(await p.getByText("TU Dublin").count(), 0);

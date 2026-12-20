@@ -1,0 +1,21 @@
+[
+  [["sql","database","data analyst"],"A report doubles its totals after a join. How would you find the cause?","Identify the grain of each table, check duplicate keys and reconcile against a known total."],
+  [["python"],"A Python script now has to process a file larger than memory. What would you change?","Compare streaming and batching. Explain how you would measure memory and verify the output."],
+  [["java","kotlin"],"Two requests try to reserve the last item. How would you avoid overselling?","Define the consistency rule, choose where to enforce it and describe a concurrent test."],
+  [["javascript","typescript","react","frontend"],"A search box sometimes shows results for an older query. What would you investigate?","Explain request ordering, cancellation, loading states and a reproducible test."],
+  [["api","backend","rest"],"A client retries a payment request after a timeout. How would you prevent a duplicate payment?","Discuss idempotency, persistent state and how the client learns the outcome."],
+  [["aws","azure","cloud","devops","kubernetes"],"Errors spike after a deployment. What would you do in the first ten minutes?","Explain how to limit impact, compare metrics, decide on rollback and keep others informed."],
+  [["machine learning","ml","ai","data scientist"],"A model scores well in testing but performs poorly in production. Where would you start?","Check data leakage, drift, evaluation metrics and a simple baseline."],
+  [["cybersecurity","security"],"How would you decide what access a new employee needs?","Discuss minimum permissions, approval, regular review and revocation."],
+  [["software","developer","programming","coding"],"How would you find the first repeated value in a large sequence?","Clarify what counts as first, compare time and space costs and test edge cases."],
+  [["finance","audit","accounting","credit","risk"],"Two sources disagree on a figure needed for a decision. How would you resolve it?","Check dates, definitions and source records. Explain how you would document remaining uncertainty."],
+  [["sales","customer","retail","support"],"A customer asks for an exception you cannot authorise. What would you do?","Show how you would listen, explain the limits and offer a realistic next step."],
+  [["nurse","clinical","healthcare","pharmacist","care assistant"],"Describe a time you raised a concern during a handover.","Keep details anonymous. Explain your scope, escalation and how you confirmed the message was understood."],
+  [["chef","kitchen","hospitality"],"A guest discloses an allergy during a busy service. How would you coordinate the response?","Explain verification, safety procedures, team communication and when you would stop service."],
+  [["marketing","campaign","growth"],"A campaign gets clicks but very few sign-ups. What would you test first?","Define the goal, check measurement and propose a test with a clear success criterion."],
+  [["project","product","manager"],"How would you prioritise two urgent requests with limited resources?","Compare impact, dependencies and risk, then explain the decision to both stakeholders."],
+  [[], "Which experience best shows you can handle the main responsibility in this role?", "Pick one concrete example. Separate your contribution from the team’s and explain what changed."],
+  [[], "Tell me about a time you had to learn something quickly.", "Explain the gap, who or what you consulted and how you checked your work."],
+  [[], "Describe a disagreement that changed how you worked.", "Present the other view fairly, explain the decision and give a specific outcome."],
+  [[], "What would you want to understand in your first month here?", "Connect your questions to the job description and explain why those answers matter."]
+]
