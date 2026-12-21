@@ -167,6 +167,15 @@ func job(_ t:String,_ provider:String = "GradIreland") -> Posting { Posting(prov
 precondition(!ScanEngine.check(job("Graduate Civil Engineer"),soft).0 && ScanEngine.check(job("Graduate Civil Engineer"),soft).2 != nil)
 precondition(ScanEngine.check(job("Software Engineer"),soft).0 && !ScanEngine.check(job("Software Engineer","Lever"),soft).0)
 precondition(ScanEngine.check(job("Graduate Manufacturing Data Engineer"),soft).0)
+// Changing the settings applies to roles a scan has already found.
+var dublin = soft; dublin.locations = ["Dublin"]; dublin.field_keywords = ["software"]; dublin.remote_ok = false
+func row(_ t:String,_ l:String) -> [String:Any] { ["title":t,"location":l,"company":"X","url":"u","provider":"Lever"] }
+precondition(ScanEngine.recheck(row("Graduate Software Engineer","Dublin, Ireland"),dublin).0)
+precondition(ScanEngine.recheck(row("Graduate Software Engineer","Leeds, UK (hybrid)"),dublin) == (false,"Not in your locations (Leeds, UK (hybrid))"))
+precondition(!ScanEngine.recheck(row("Junior Software Engineer","Dublin, Ireland"),dublin).0 && !ScanEngine.recheck(row("Graduate Software Engineer","Remote"),dublin).0)
+var added = row("Technology Analyst Programme","Dublin"); added["source"] = "reviewer"; precondition(ScanEngine.recheck(added,dublin).0)
+added["location"] = "Leeds, UK"; precondition(!ScanEngine.recheck(added,dublin).0)
+dublin.remote_ok = true; precondition(ScanEngine.recheck(row("Graduate Software Engineer","Remote"),dublin).0 && ScanEngine.recheck(row("Graduate Software Engineer",""),dublin).0)
 soft.field_keywords = ["mechanical"]; precondition(ScanEngine.check(job("Graduate Mechanical Engineer"),soft).0)
 let store2 = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
 try FileManager.default.createDirectory(at:store2.appendingPathComponent("runs/2030-01-01"),withIntermediateDirectories:true)

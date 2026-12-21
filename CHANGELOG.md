@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.4] - 2026-12-21
+
+### Fixed
+- **Changed settings now apply to roles you already have.** If you change your locations, titles or level and scan again the same day, earlier roles that no longer fit move to Ruled out with the reason. They come back if you change the settings back and scan again.
+
 ## [0.5.3] - 2026-12-20
 
 ### Added

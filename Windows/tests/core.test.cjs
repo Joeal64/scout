@@ -87,6 +87,23 @@ test("same-day repeats retain jobs, next-day suppresses seen jobs", async () => 
     0,
   );
 });
+test("changed settings apply to roles found earlier the same day", async () => {
+  const opts = { c: config(), packs, fetcher, today: "2026-03-01" };
+  const { summary, seen } = await scan(opts);
+  const c = { ...config(), locations: ["Tokyo"], remote_ok: false };
+  const moved = await scan({ ...opts, c, previous: summary, seen });
+  assert.equal(moved.summary.roles.length, 0);
+  const out = moved.summary.excluded.filter((r) => r.url === job.url);
+  assert.equal(out.length, 1);
+  assert.match(out[0].reason, /location/i);
+  // Switching back finds it again.
+  const back = await scan({
+    ...opts,
+    previous: moved.summary,
+    seen: moved.seen,
+  });
+  assert.equal(back.summary.roles.length, 1);
+});
 test("partial failure and cancelled scans stay distinct", async () => {
   const s = session();
   s.control("stop");

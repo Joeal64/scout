@@ -545,6 +545,17 @@ enum ScanEngine {
         return (true, note, nil)
     }
 
+    /// Checks a role from an earlier scan against the settings in use now, so changed settings apply to it too.
+    static func recheck(_ row: [String: Any], _ c: Config) -> (Bool, String?) {
+        func s(_ k: String) -> String { row[k] as? String ?? "" }
+        var c = c
+        // The second check judges a role from its description, so its title may not use your exact words.
+        if s("source") == "reviewer" { c.title_include = []; c.field_keywords = [] }
+        let r = check(Posting(provider: s("provider"), provider_url: s("provider_url"), company: s("company"), title: s("title"), location: s("location"),
+                              url: s("url"), posted: nil, remote: s("location").isEmpty || hasWord(s("location"), ["remote"]), description: ""), c)
+        return (r.0, r.2)
+    }
+
     // MARK: run
 
     static func write(_ obj: Any, _ path: String) {
@@ -639,6 +650,7 @@ enum ScanEngine {
         // A same-day rerun keeps the roles already in today's summary and adds any new ones.
         let earlier = (FileManager.default.contents(atPath: run + "/SUMMARY.json").flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] })?["roles"] as? [[String: Any]] ?? []
         let earlierURLs = Set(earlier.compactMap { $0["url"] as? String })
+        var dropped = Set<String>()      // earlier roles the current settings rule out
         let fresh = kept.filter { !seenBefore.contains($0.0.url) || earlierURLs.contains($0.0.url) }
 
         if retry == nil { write(kept.map { ["provider": $0.0.provider, "provider_url": $0.0.provider_url, "company": $0.0.company, "title": $0.0.title,
@@ -672,7 +684,17 @@ enum ScanEngine {
                 if let label = p.linkedinLabel { rows[i]["interest"] = ["label":label,"at":Date().timeIntervalSince1970*1000] as [String:Any] }
             }
             let urls = Set(rows.compactMap{$0["url"] as? String})
-            rows += earlier.filter { !urls.contains($0["url"] as? String ?? "") }
+            // Settings may have changed since that scan, so earlier roles have to match them as well.
+            let failedNow = Set(postings.map(\.url)).subtracting(kept.map(\.0.url)), listed = Set(ruledOut.compactMap { $0["url"] })
+            for r in earlier where !urls.contains(r["url"] as? String ?? "") {
+                let url = r["url"] as? String ?? "", (ok, reason) = recheck(r, c)
+                if ok && !failedNow.contains(url) { rows.append(r); continue }
+                dropped.insert(url)
+                if let reason, !listed.contains(url) {
+                    ruledOut.append(["company": r["company"] as? String ?? "", "title": r["title"] as? String ?? "", "location": r["location"] as? String ?? "", "url": url, "reason": reason])
+                }
+            }
+            summary["excluded"] = ruledOut
             summary["roles"] = rows
             if rows.count != fresh.count { summary["headline"] = "\(rows.count) matches today, including earlier results" }
         }
@@ -730,7 +752,8 @@ enum ScanEngine {
         if !errors.isEmpty { lines += ["", "## Sources that failed"] + errors.map { "- \($0)" } }
         try? (lines.joined(separator: "\n") + "\n").write(toFile: run + "/REPORT.md", atomically: true, encoding: .utf8)
         // Only remember roles as seen once the summary that shows them is saved.
-        write(Array(seenBefore.union(seenNow)).sorted(), seenPath)
+        // A role ruled out by the settings can come back if they change again.
+        write(Array(seenBefore.subtracting(dropped).union(seenNow)).sorted(), seenPath)
         session.stats.matches_so_far = finalRoles.count
         session.publish(session.stopped ? "Stopped early" : "Scan complete",state:"done")
         print(summary["headline"] as? String ?? "")

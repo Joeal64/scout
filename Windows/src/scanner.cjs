@@ -105,7 +105,17 @@ async function scan({
       });
     }
   };
-  if (same || retry) for (const r of previous.roles) add({ ...r });
+  // Settings may have changed since the earlier scan, so its roles have to match them as well.
+  const dropped = new Set();
+  if (same || retry)
+    for (const r of previous.roles) {
+      const info = retry || match(r, c, today);
+      if (info && typeof info !== "string") add({ ...r });
+      else {
+        dropped.add(r.url);
+        if (info) excluded.push({ ...short(r), reason: info });
+      }
+    }
   if (retry) {
     errors.push(...previous.errors);
     excluded.push(...previous.excluded);
@@ -138,7 +148,7 @@ async function scan({
           const info = match(p, c, today);
           if (!info) continue;
           if (typeof info === "string") {
-            if (excluded.length < 2500)
+            if (excluded.length < 2500 && !dropped.has(p.url))
               excluded.push({ ...short(p), reason: info });
             continue;
           }
@@ -362,6 +372,9 @@ async function scan({
     matches: result.length,
     reviewing: false,
   });
-  return { summary, seen: [...new Set([...seen, ...other, ...urls])] };
+  // A role ruled out by the settings can come back if they change again.
+  const known = new Set([...seen, ...other, ...urls]);
+  for (const u of dropped) if (!urls.has(u)) known.delete(u);
+  return { summary, seen: [...known] };
 }
 module.exports = { session, scan, short };

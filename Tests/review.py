@@ -34,7 +34,7 @@ exit 1""")
     assert start("claude").wait(timeout=10)==0
     s=json.loads(summary.read_text())
     assert "agentProblem" not in s and s["roles"][0]["why"]==["Fits"] and not (run/"results.json").exists(),s
-    fresh={"date":day,"roles":[{"title":"Developer","url":"https://example.org"}],"headline":"Saved","state":"success"}
+    fresh={"date":day,"roles":[{"title":"Graduate Developer","url":"https://example.org"}],"headline":"Saved","state":"success"}
     summary.write_text(json.dumps(fresh))
     agent("claude","exec sleep 60")
     p=start("claude")
