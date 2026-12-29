@@ -2,8 +2,9 @@
 (() => {
  if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl || navigator.webdriver) return
  const count = event => fetch('/count', {method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,headers:{'X-Scout-Event':event}}).catch(()=>{})
- const page = location.pathname.replace(/^\//,'').replace(/\.html$/,'').replace(/^index$/,'') || 'home'
- if (!['home','setup','updates','help','privacy','permissions'].includes(page))return
+ const path = location.pathname.replace(/^\//,'').replace(/\.html$/,'').replace(/^index$/,'') || 'home'
+ const page = path.startsWith('interviews') ? 'interviews' : path
+ if (!['home','setup','updates','help','privacy','permissions','interviews'].includes(page))return
  count(page)
  document.addEventListener('click', e=>{
    const a=e.target.closest('a[href]')

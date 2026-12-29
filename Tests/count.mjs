@@ -26,4 +26,8 @@ click({target:{closest:()=>new URL('https://github.com/Joeal64/scout/releases/la
 context.navigator.globalPrivacyControl=true
 vm.runInNewContext(js,context)
 assert.deepEqual(calls,['home','download'])
+calls=[];context.navigator={};context.location={pathname:'/interviews/monzo'}
+vm.runInNewContext(js,context)
+assert.deepEqual(calls,['interviews'])
+assert.equal(await send('interviews',{origin:site}),204)
 console.log("Website privacy and counter tests passed")
