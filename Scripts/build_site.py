@@ -171,14 +171,14 @@ for name, c in guides:
         body.append(f'<h{h}>Stages</h{h}><ol>' + ''.join(f'<li><b>{esc(a)}</b>' + (f'<br>{esc(b)}' if b else '') + '</li>' for a, b in g['stages']) + '</ol>')
         if g.get('prepare'): body.append(f'<h{h}>How to prepare</h{h}><ul>' + ''.join(f'<li>{esc(t)}</li>' for t in g['prepare']) + '</ul>')
         body.append('<p>Sources: ' + ', '.join(f'<a href="{html.escape(u)}" rel="nofollow">{host(u)}</a>' for u in g['sources']) + '</p>')
-    if c.get('jobs'): body.append(f'<h2>{esc(name)} jobs</h2><p><a href="{html.escape(c["jobs"])}" rel="nofollow">See open jobs on the {esc(name)} site</a>. <a href="/">Scout</a> is a free Mac and Windows app that can check it for you every morning and show you only the new jobs that fit.</p>')
+    if c.get('jobs'): body.append(f'<h2>{esc(name)} jobs</h2><p><a href="{html.escape(c["jobs"])}" rel="nofollow">See open jobs on the {esc(name)} site</a>.</p>')
     body.append(f'<p>Interviews change, so check with your recruiter. This page isn\'t made by {esc(name)}.</p>')
     first = c['interviews'][0]['stages']
     about = f'{name} interview stages in order: ' + ', '.join((lambda t: t[0].lower() + t[1:] if i else t)(re.split(r', (?:about |up to )?\d|, half a', a)[0]) for i, (a, _) in enumerate(first)) + '. Plus how to prepare, with sources.'
     path = f'interviews/{slug(name)}'
     (docs / f'{path}.html').write_text(interview_page(path, f'{name} interview process and how to prepare · Scout Jobs', about, '\n'.join(body)))
 (docs / 'interviews' / 'index.html').write_text(interview_page('interviews/', 'Interview guides: stages and how to prepare · Scout Jobs', f'How {len(guides)} companies interview, stage by stage, with how to prepare and where the information comes from.',
-    f'<h1>Interview guides</h1>\n<p>How {len(guides)} companies interview, stage by stage, and how to prepare. Every guide links to its sources.</p>\n<ul>' + ''.join(f'<li><a href="/interviews/{slug(n)}">{esc(n)}</a></li>' for n, _ in guides) + '</ul>\n<p>These guides are also in <a href="/">Scout</a>, a free Mac and Windows app that checks job boards every morning.</p>'))
+    f'<h1>Interview guides</h1>\n<p>How {len(guides)} companies interview, stage by stage, and how to prepare. Every guide links to its sources.</p>\n<ul>' + ''.join(f'<li><a href="/interviews/{slug(n)}">{esc(n)}</a></li>' for n, _ in guides) + '</ul>'))
 PAGES = [p for p, _, _ in SEO.values()] + ['interviews/'] + [f'interviews/{slug(n)}' for n, _ in guides]
 (docs / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}/{p}</loc></url>\n' for p in PAGES) + '</urlset>\n')
 (docs / 'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
