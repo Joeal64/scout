@@ -25,8 +25,4 @@ It works on Greenhouse, Lever and Ashby forms, and only fills empty boxes. Copy 
 Quit Scout and delete `~/Library/Application Support/Scout`. This removes your settings, results and applications.
 
 ### Still stuck?
-[Open an issue](https://github.com/Joeal64/scout/issues/new/choose) and say what you were doing when it happened.
-
-### Still stuck?
-
-Ask in the [Discord](https://discord.gg/znR86vvJeS).
+[Open an issue](https://github.com/Joeal64/scout/issues/new/choose) and say what you were doing when it happened, or ask in the [Discord](https://discord.gg/znR86vvJeS).

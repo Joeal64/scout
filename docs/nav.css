@@ -1,3 +1,9 @@
+/* Headings use National Park, drawn from the trail signs in US national parks. Both fonts are kept here, so no page asks Google for them. */
+@font-face { font-family: "National Park"; src: url(/assets/fonts/national-park.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Inter; src: url(/assets/fonts/inter.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+body h1, body h2, body h3, .site .home, .strip b { font-family: "National Park", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -0.012em; }
+
 /* The same menu on every page. */
 .site { position: sticky; top: 0; z-index: 10; backdrop-filter: saturate(160%) blur(14px); background: rgba(10,10,10,0.78); border-bottom: 1px solid rgba(255,255,255,0.10); font: 15px/1.4 Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
 .site > div { max-width: 1120px; margin: 0 auto; padding: 0 22px; min-height: 62px; display: flex; align-items: center; gap: 24px; }
