@@ -16,6 +16,9 @@ const fs = require("node:fs"),
   path = require("node:path");
 const {
   day,
+  due,
+  startsAt,
+  minuteOf,
   config,
   selected,
   validURL,
@@ -417,12 +420,7 @@ function tick() {
   if (!prefs.ready || current) return;
   const c = prefs.config,
     today = day();
-  if (
-    c.schedule.enabled &&
-    summary?.date !== today &&
-    new Date().getHours() >= c.schedule.earliest_hour
-  )
-    start();
+  if (summary?.date !== today && due(c.schedule)) start();
   if (
     c.notify.reminders &&
     prefs.reminded !== today &&
@@ -812,6 +810,10 @@ function boot() {
   powerMonitor.on("resume", tick);
   powerMonitor.on("unlock-screen", tick);
   setInterval(tick, 300000).unref();
+  // Start on the chosen minute, not up to five minutes after it.
+  setInterval(() => {
+    if (minuteOf(new Date()) === startsAt(prefs.config.schedule)) tick();
+  }, 60000).unref();
 }
 if (!app.requestSingleInstanceLock()) app.quit();
 else {

@@ -102,9 +102,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(forName: .scoutRunSetup, object: nil, queue: .main) { [weak self] _ in self?.showOnboarding() }
         if CommandLine.arguments.contains("--enable-login-item") { LoginItem.set(true) }
 
-        // Daily run: shortly after launch, every 5 minutes, and on the first wake or unlock.
+        // Daily run: at the chosen time, or if that has passed, shortly after launch, every 5 minutes, and on the first wake or unlock.
         DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.autoStart() }
         Timer.scheduledTimer(withTimeInterval: 300, repeats: true) { _ in self.autoStart() }
+        Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { _ in
+            if Config.Schedule.minutes(Date()) == self.model.config.schedule.minutes { self.autoStart() }
+        }
         let later = { DispatchQueue.main.asyncAfter(deadline: .now() + 45) { self.autoStart() } }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { _ in later() }
         DistributedNotificationCenter.default().addObserver(forName: NSNotification.Name("com.apple.screenIsUnlocked"), object: nil, queue: .main) { _ in later() }
@@ -112,9 +115,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func autoStart() {
         let c = model.config
-        guard c.schedule.enabled, !model.store.isFirstRun else { return }   // paused until setup is finished
+        guard c.schedule.due(), !model.store.isFirstRun else { return }   // paused until setup is finished
         guard !RunStore.alreadyRan(today(), c) else { return }
-        guard Calendar.current.component(.hour, from: Date()) >= c.schedule.earliest_hour else { return }
         DispatchQueue.global().async {   // network check off the main thread
             let online = shell("/usr/bin/curl -s -o /dev/null -m 10 -w '%{http_code}' https://api.github.com") != "000"
             DispatchQueue.main.async { if online && !RunStore.alreadyRan(today(), c) { self.model.startRun() } }

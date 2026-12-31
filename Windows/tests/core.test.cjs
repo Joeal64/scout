@@ -684,3 +684,19 @@ test("time left follows the clock, not the number of sources", () => {
   stopped.observe(40, false, true);
   assert.equal(stopped.finish(), null);
 });
+
+test("the daily scan starts at the chosen minute", () => {
+  const { due, startsAt, config } = require("../src/core.cjs");
+  const at = (h, m) => new Date(2027, 0, 4, h, m);
+  const s = config({
+    schedule: { enabled: true, earliest_hour: 18, earliest_minute: 25 },
+  }).schedule;
+  assert.equal(due(s, at(18, 24)), false);
+  assert.equal(due(s, at(18, 25)), true);
+  assert.equal(due(s, at(23, 0)), true);
+  assert.equal(due({ ...s, enabled: false }, at(23, 0)), false);
+  // Settings saved before minutes existed keep their hour.
+  const old = config({ schedule: { enabled: true, earliest_hour: 6 } });
+  assert.equal(startsAt(old.schedule), 360);
+  assert.equal(startsAt({ earliest_hour: 99, earliest_minute: -5 }), 1380);
+});

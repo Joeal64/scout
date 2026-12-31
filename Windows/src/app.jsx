@@ -909,23 +909,29 @@ function Settings({ c, change, packs, sharing, setSharing }) {
           set={(login) => change({ login })}
         />
         <Toggle
-          label="Run once a day while Scout is open"
+          label="Scan automatically each day"
           value={c.schedule.enabled}
           set={(enabled) => change({ schedule: { ...c.schedule, enabled } })}
         />
-        <Select
-          label="Scan after"
-          value={c.schedule.earliest_hour}
-          options={Object.fromEntries(
-            Array.from({ length: 24 }, (_, i) => [
-              i,
-              String(i).padStart(2, "0") + ":00",
-            ]),
-          )}
-          set={(v) =>
-            change({ schedule: { ...c.schedule, earliest_hour: +v } })
-          }
+        <Field
+          label="Scan at"
+          type="time"
+          required
+          disabled={!c.schedule.enabled}
+          value={[c.schedule.earliest_hour, c.schedule.earliest_minute]
+            .map((n) => String(n).padStart(2, "0"))
+            .join(":")}
+          set={(v) => {
+            const [earliest_hour, earliest_minute] = v.split(":").map(Number);
+            if (v)
+              change({
+                schedule: { ...c.schedule, earliest_hour, earliest_minute },
+              });
+          }}
         />
+        <small>
+          If your PC is off or asleep then, Scout scans when you're back.
+        </small>
         <small>
           Closing the window keeps Scout in your system tray. Quit from the tray
           to stop scheduled scans.
@@ -2775,7 +2781,7 @@ function App() {
     Applications: "Everything you’ve applied for, and what’s next",
     "Application Kit": "Review your contact details before filling a form",
     Setup: "Get Scout ready",
-    Settings: "What Scout looks for each morning",
+    Settings: "What Scout looks for each day",
     History: history.length + " saved runs",
     Report: (past || r)?.date || "Your latest scan",
     AI: "Choose who checks your matches",

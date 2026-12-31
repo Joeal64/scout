@@ -191,11 +191,10 @@ struct SettingsForm: View {
             }
             Section {
                 Toggle("Scan automatically each day", isOn: $model.c.schedule.enabled)
-                Picker("Not before", selection: $model.c.schedule.earliest_hour) {
-                    ForEach(0...12, id: \.self) { h in Text(String(format: "%02d:00", h)).tag(h) }
-                }.disabled(!model.c.schedule.enabled)
+                DatePicker("Scan at", selection: $model.c.schedule.time, displayedComponents: .hourAndMinute)
+                    .disabled(!model.c.schedule.enabled)
                 Toggle("Open at login", isOn: $model.launchAtLogin)
-            } header: { Text("Schedule") } footer: { Text("Scout scans the first time you use your Mac each day.") }
+            } header: { Text("Schedule") } footer: { Text("If your Mac is off or asleep then, Scout scans when you're back.") }
             Section {
                 ReminderSettings()
                 Toggle("Show a summary when a scan finishes", isOn: $model.c.notify.summary_popup)
@@ -276,7 +275,7 @@ struct SettingsPage: View {
     let onSaved: () -> Void
     var body: some View {
         VStack(spacing: 0) {
-            Header(title: "Settings", subtitle: model.c.usesWorkspace ? "Changes also update your agents' scan prompt" : "What Scout looks for each morning", icon: "slider.horizontal.3")
+            Header(title: "Settings", subtitle: model.c.usesWorkspace ? "Changes also update your agents' scan prompt" : "What Scout looks for each day", icon: "slider.horizontal.3")
             SettingsForm(model: model)
             Divider()
             HStack {

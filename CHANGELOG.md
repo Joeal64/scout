@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.5.5] - 2026-12-31
+
+### Added
+- **Choose when your daily scan runs.** Set any time under Settings, to the minute. If your computer is off or asleep then, Scout scans when you're back.
+
+### Changed
+- Interview guides for Visa and Flow Traders.
+
 ## [0.5.4] - 2026-12-21
 
 ### Fixed

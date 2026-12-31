@@ -58,7 +58,7 @@ const defaults = () => ({
     packs: ["big-tech", "ai-companies", "fintech-banking"],
     companies: [],
   },
-  schedule: { enabled: true, earliest_hour: 7 },
+  schedule: { enabled: true, earliest_hour: 7, earliest_minute: 0 },
   login: false,
   ai: {
     mode: "none",
@@ -80,6 +80,12 @@ const defaults = () => ({
   deadlines: [],
   workspace: "",
 });
+const clamp = (n, max) => Math.min(Math.max(Math.trunc(n) || 0, 0), max);
+// Minutes after midnight when the daily scan starts.
+const startsAt = (s) =>
+  clamp(s.earliest_hour, 23) * 60 + clamp(s.earliest_minute, 59);
+const minuteOf = (d) => d.getHours() * 60 + d.getMinutes();
+const due = (s, now = new Date()) => s.enabled && minuteOf(now) >= startsAt(s);
 const split = (s) =>
   s
     .split(",")
@@ -591,6 +597,9 @@ function latex(cv) {
 module.exports = {
   levelPreset,
   day,
+  due,
+  startsAt,
+  minuteOf,
   defaults,
   config,
   split,

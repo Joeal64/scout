@@ -22,7 +22,7 @@ Settings live in `~/Library/Application Support/Scout/config.json`. The app edit
       { "name": "Palantir", "ats": "lever", "id": "palantir" }
     ]
   },
-  "schedule": { "enabled": true, "earliest_hour": 7 },
+  "schedule": { "enabled": true, "earliest_hour": 7, "earliest_minute": 0 },
   "ai": { "mode": "none", "quick_review": true },
   "notify": { "summary_popup": true, "error_popup": true, "sound": true },
   "deadlines": [ { "company": "Example", "what": "Online assessment", "due": "2026-12-20", "url": "" } ]

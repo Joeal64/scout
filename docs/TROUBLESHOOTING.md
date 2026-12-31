@@ -5,7 +5,8 @@
 2. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
 ### Scout didn't scan this morning
-- In **Settings → Schedule**, check that the daily scan is on and the start time has passed.
+- In **Settings → Schedule**, check that the daily scan is on and the time you chose has passed.
+- If you already ran a scan today, the next automatic one is tomorrow.
 - Your Mac has to be online.
 - You can always run one yourself with **Run Scan** on Today.
 

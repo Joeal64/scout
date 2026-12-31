@@ -365,3 +365,16 @@ watch2.finish(ok: false); precondition(watch2.saved["k"]!.count == 1)
 let joined = paceScan(PaceWatch(file: paceFile), id: "c", from: 300)
 precondition(abs(joined[300]!!.left - 540) < 5, "opened halfway: \(joined[300]!!)")
 print("Time left follows the clock")
+
+// The daily scan starts at the chosen minute, and settings saved before minutes existed keep their hour.
+func clock(_ h: Int, _ m: Int) -> Date { Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 4, hour: h, minute: m))! }
+func schedule(_ json: String) -> Config.Schedule { try! JSONDecoder().decode(Config.Schedule.self, from: Data(json.utf8)) }
+var daily = schedule(#"{"enabled":true,"earliest_hour":6}"#)
+precondition(daily.minutes == 360 && !daily.due(clock(5, 59)) && daily.due(clock(6, 0)))
+daily.time = clock(18, 25)
+precondition(daily.earliest_hour == 18 && daily.earliest_minute == 25 && !daily.due(clock(18, 24)) && daily.due(clock(18, 25)))
+precondition(Config.Schedule.minutes(daily.time) == 1105)
+daily = try! JSONDecoder().decode(Config.Schedule.self, from: JSONEncoder().encode(daily)); precondition(daily.minutes == 1105)
+daily.enabled = false; precondition(!daily.due(clock(23, 0)))
+precondition(schedule(#"{"earliest_hour":99,"earliest_minute":-5}"#).minutes == 1380)
+print("Daily scan time")

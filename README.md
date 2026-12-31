@@ -37,7 +37,7 @@ It reads the job boards you pick once a day and shows only what's new, with link
 
 ## What it does
 
-- **Scans once a day.** It starts the first time you open your Mac, after an hour you choose. Press ⌘R to run one yourself.
+- **Scans once a day, at the time you choose.** If your computer is off or asleep then, it scans when you're back. Press ⌘R on a Mac to run one yourself.
 - **Shows what it's doing.** You can see which board it's on and how many matches it has, and pause or stop it. If you stop early, it keeps what it found.
 - **Tells you why a role matched.** You get two reasons, and a warning if the posting says something like "graduating by Summer 2026" or no visa sponsorship.
 - **Shows what it ruled out,** with the reason, so you can check it didn't get one wrong.

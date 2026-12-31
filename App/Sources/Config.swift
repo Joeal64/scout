@@ -40,10 +40,20 @@ struct Config: Codable {
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self); let z = Local()
             enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? z.enabled; areas = (try? c.decodeIfPresent(String.self, forKey: .areas)) ?? z.areas
             radius_km = (try? c.decodeIfPresent(Int.self, forKey: .radius_km)) ?? z.radius_km } }
-    struct Schedule: Codable { var enabled = true; var earliest_hour = 7
+    struct Schedule: Codable { var enabled = true; var earliest_hour = 7; var earliest_minute = 0
         init() {}
         init(from d: Decoder) throws { let c = try d.container(keyedBy: CodingKeys.self)
-            enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true; earliest_hour = (try? c.decodeIfPresent(Int.self, forKey: .earliest_hour)) ?? 7 } }
+            enabled = (try? c.decodeIfPresent(Bool.self, forKey: .enabled)) ?? true; earliest_hour = (try? c.decodeIfPresent(Int.self, forKey: .earliest_hour)) ?? 7
+            earliest_minute = (try? c.decodeIfPresent(Int.self, forKey: .earliest_minute)) ?? 0 }
+        /// Minutes after midnight when the daily scan starts.
+        var minutes: Int { min(max(earliest_hour, 0), 23) * 60 + min(max(earliest_minute, 0), 59) }
+        static func minutes(_ d: Date) -> Int { let t = Calendar.current.dateComponents([.hour, .minute], from: d); return t.hour! * 60 + t.minute! }
+        /// The same time as a date, for the time picker.
+        var time: Date {
+            get { Calendar.current.date(from: DateComponents(year: 2000, month: 1, day: 1, hour: minutes / 60, minute: minutes % 60))! }
+            set { earliest_hour = Self.minutes(newValue) / 60; earliest_minute = Self.minutes(newValue) % 60 }
+        }
+        func due(_ now: Date = Date()) -> Bool { enabled && Self.minutes(now) >= minutes } }
     struct AI: Codable { var model = ""; var endpoint = ""
          var mode = "none"; var second_check = false; var quick_review = true   // who runs the scan: none (rules only), claude, codex; alternate is workspace-only
         init() {}
