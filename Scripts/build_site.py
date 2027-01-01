@@ -167,7 +167,7 @@ for name, c in guides:
         h = 3 if several or g.get('role') else 2
         if h == 3: body.append(f'<h2>{esc(g.get("role") or "Other roles")}</h2>')
         origin = f'From what {esc(name)} says about its own process' if g['by'] == 'employer' else 'From what candidates have reported'
-        body.append('<p>' + origin + (f' in {g["year"]}' if g.get('year') else '') + '.' + (f' It usually takes {esc(g["takes"])}.' if g.get('takes') else '') + '</p>')
+        body.append('<p>' + origin + (f' in {g["year"]}' if g.get('year') else '') + '.</p>' + (f'<p>How long: {esc(g["takes"][0].lower() + g["takes"][1:])}.</p>' if g.get('takes') else ''))
         body.append(f'<h{h}>Stages</h{h}><ol>' + ''.join(f'<li><b>{esc(a)}</b>' + (f'<br>{esc(b)}' if b else '') + '</li>' for a, b in g['stages']) + '</ol>')
         if g.get('prepare'): body.append(f'<h{h}>How to prepare</h{h}><ul>' + ''.join(f'<li>{esc(t)}</li>' for t in g['prepare']) + '</ul>')
         body.append('<p>Sources: ' + ', '.join(f'<a href="{html.escape(u)}" rel="nofollow">{host(u)}</a>' for u in g['sources']) + '</p>')
